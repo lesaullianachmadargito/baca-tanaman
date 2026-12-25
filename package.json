@@ -1,0 +1,23 @@
+{
+  "name": "baca-tanaman",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "uji": "node --test uji/*.test.ts",
+    "data": "node skrip/unduh-pennycress.mjs && node skrip/olah-pennycress.ts"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

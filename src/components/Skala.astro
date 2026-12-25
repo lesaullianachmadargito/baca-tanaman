@@ -1,0 +1,9 @@
+---
+import data from '../data/pennycress.json';
+import { warnaSuhu } from '../lib/termal';
+const { min, maks } = data.skala;
+const henti = Array.from({ length: 13 }, (_, i) => warnaSuhu(min + ((maks - min) * i) / 12, min, maks));
+---
+<div class="skala" role="img" aria-label={`Skala warna dari ${min} sampai ${maks} derajat Celsius`}>
+  <span>{min} °C</span><i style={`background:linear-gradient(90deg,${henti.join(',')})`}></i><span>{maks} °C</span>
+</div>

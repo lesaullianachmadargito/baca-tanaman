@@ -1,0 +1,83 @@
+---
+import data from '../data/pennycress.json';
+import { angka1, derajat, warnaSuhu } from '../lib/termal';
+
+// Satu baris per kolom baki. Titik yang bertumpuk digeser ke atas atau ke bawah.
+// Ada dua ukuran gambar supaya teksnya tetap terbaca di layar sempit.
+const [a, b] = [21.5, 25.5], R = 13, ATAS = 8;
+function susun(kelas: string, L: number, KIRI: number, KANAN: number, tinggi: number) {
+  const sx = (t: number) => KIRI + ((t - a) / (b - a)) * (L - KIRI - KANAN);
+  const baris = [0, 1, 2, 3, 4].map((k) => {
+    const terpasang: { x: number; y: number }[] = [];
+    const titik = data.tanaman.filter((t) => (t.nomor - 1) % 5 === k).sort((p, q) => p.rata - q.rata).map((t) => {
+      const x = sx(t.rata);
+      const y = [0, -1, 1, -2, 2].map((n) => n * 14).find((c) => terpasang.every((p) => Math.hypot(p.x - x, p.y - c) >= 2 * R)) ?? 0;
+      terpasang.push({ x, y });
+      return { ...t, cx: x, cy: ATAS + tinggi * (k + 0.5) + y };
+    });
+    return { k, titik, y: ATAS + tinggi * (k + 0.5) + 5 };
+  });
+  return { kelas, L, sx, baris, T: ATAS + tinggi * 5 };
+}
+const versi = [susun('luas', 640, 84, 24, 62), susun('sempit', 320, 30, 14, 82)];
+---
+<figure class="sebaran">
+  <figcaption><h3>Suhu rata-rata daun tiap tanaman, menurut kolom di baki</h3></figcaption>
+  {versi.map(({ kelas, L, sx, baris, T }) => (
+    <svg class={kelas} viewBox={`0 0 ${L} ${T + 34}`} role="img" aria-label="Sebaran suhu daun per kolom. Kolom keempat paling hangat. Angka lengkap ada di tabel di bawah.">
+      {[22, 23, 24, 25].map((t) => (<g><line x1={sx(t)} x2={sx(t)} y1={ATAS} y2={T} stroke="#c3c8c6" /><text x={sx(t)} y={T + 24} text-anchor="middle">{t} °C</text></g>))}
+      {baris.map((r) => (
+        <g>
+          <text x="0" y={r.y}>{kelas === 'luas' ? `Kolom ${r.k + 1}` : `K${r.k + 1}`}</text>
+          {r.titik.map((t) => (
+            <g class="titik" data-teks={`Tanaman ${t.nomor}: ${derajat(t.rata)}, rentang ${angka1(t.min)} sampai ${derajat(t.maks)}`}>
+              <circle cx={t.cx} cy={t.cy} r="16" fill="transparent" />
+              <circle cx={t.cx} cy={t.cy} r={R} fill={warnaSuhu(t.rata, data.skala.min, data.skala.maks)} stroke="#f6f7f7" stroke-width="2" />
+              <text x={t.cx} y={t.cy + 5} text-anchor="middle" fill="#fff" class="no">{t.nomor}</text>
+            </g>
+          ))}
+        </g>
+      ))}
+    </svg>
+  ))}
+  <p class="kecil bacaan" aria-live="polite">Angka di dalam titik adalah nomor tanaman, dihitung dari kiri atas; K1 sampai K5 adalah kolom di baki. Sentuh titik untuk melihat suhunya.</p>
+  <details class="data">
+    <summary>Tampilkan sebagai tabel</summary>
+    <div class="gulir" tabindex="0" role="region" aria-label="Tabel suhu tanaman">
+      <table>
+        <thead><tr><th scope="col">Tanaman</th><th scope="col">Rata-rata</th><th scope="col">Terendah</th><th scope="col">Tertinggi</th></tr></thead>
+        <tbody>{data.tanaman.map((t) => <tr><th scope="row">{t.nomor}</th><td>{derajat(t.rata)}</td><td>{derajat(t.min)}</td><td>{derajat(t.maks)}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+
+<style>
+  .sebaran { margin-inline: 0; margin-bottom: 0; background: var(--kertas); border-radius: 6px; padding: clamp(1rem, 3vw, 2rem); display: grid; gap: 1rem; }
+  svg { width: 100%; font-size: 15px; fill: var(--tinta); overflow: visible; }
+  .no { font-weight: 700; font-size: 13px; pointer-events: none; }
+  .titik { cursor: pointer; }
+  .titik:hover circle:nth-child(2), .titik.aktif circle:nth-child(2) { stroke: var(--tinta); stroke-width: 3; }
+  .bacaan { min-height: 3em; }
+  .gulir { overflow-x: auto; padding: 0.4rem 1rem !important; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 0.35rem 0.8rem 0.35rem 0; border-bottom: 1px solid var(--garis); }
+  tbody th { font-weight: 600; }
+  .sempit { display: none; }
+  @media (max-width: 40rem) { .luas { display: none; } .sempit { display: block; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.sebaran').forEach((el) => {
+    const bacaan = el.querySelector<HTMLElement>('.bacaan')!;
+    const titik = el.querySelectorAll<SVGGElement>('.titik');
+    titik.forEach((t) => {
+      const tampil = () => {
+        titik.forEach((x) => x.classList.toggle('aktif', x === t));
+        bacaan.textContent = t.dataset.teks! + '.';
+      };
+      t.addEventListener('pointerenter', tampil);
+      t.addEventListener('click', tampil);
+    });
+  });
+</script>

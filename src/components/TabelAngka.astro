@@ -1,0 +1,70 @@
+---
+import { tautan } from '../lib/sumber';
+import data from '../data/pennycress.json';
+import Skala from './Skala.astro';
+---
+<div class="angka">
+  <div class="kiri">
+    <div class="panggung" style="--x:25%;--y:41%">
+      <img src={tautan('data/termal.webp')} width="1408" height="992" loading="lazy" alt="Citra termal dua puluh tanaman." />
+      <div class="bidik" role="slider" tabindex="0" aria-label="Kotak pembaca. Geser dengan tombol panah." aria-valuemin="0" aria-valuemax={data.potong.w * data.potong.h - 1} aria-valuenow="0" aria-valuetext="Memuat data suhu"></div>
+    </div>
+    <Skala />
+  </div>
+  <div class="kanan">
+    <div class="sel" aria-hidden="true"></div>
+    <p class="kecil lokasi">Geser kotak pada citra untuk membaca angkanya.</p>
+  </div>
+</div>
+
+<style>
+  .angka { display: grid; gap: 1.5rem; }
+  .kiri { display: grid; gap: 0.7rem; }
+  .bidik { position: absolute; left: var(--x); top: var(--y); width: 3rem; height: 3rem; transform: translate(-50%, -50%); touch-action: none; cursor: grab; }
+  .bidik::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: 1.5rem; height: 1.2rem; transform: translate(-50%, -50%); border: 3px solid #fff; outline: 1.5px solid var(--tinta); }
+  .sel { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; font-variant-numeric: tabular-nums; }
+  .sel :global(span) { aspect-ratio: 1.15; display: grid; place-items: center; font-size: clamp(0.75rem, 1.15vw, 0.95rem); }
+  .sel :global(.tengah) { outline: 3px solid var(--tinta); outline-offset: 1px; z-index: 1; font-weight: 750; }
+  .lokasi { margin-top: 0.9rem; min-height: 3em; }
+  @media (min-width: 62rem) { .angka { grid-template-columns: 1fr 1fr; align-items: start; } }
+</style>
+
+<script>
+  import { muatMatriks, pasangPegangan, data, LEBAR, TINGGI } from '../lib/matriks';
+  import { angka1, derajat, inferno, posisi } from '../lib/termal';
+
+  document.querySelectorAll<HTMLElement>('.angka').forEach(async (akar) => {
+    const kisi = akar.querySelector<HTMLElement>('.sel')!;
+    const lokasi = akar.querySelector<HTMLElement>('.lokasi')!;
+    const bidik = akar.querySelector<HTMLElement>('.bidik')!;
+    const petak = Array.from({ length: 63 }, (_, i) => {
+      const s = document.createElement('span');
+      if (i === 31) s.className = 'tengah';
+      kisi.append(s);
+      return s;
+    });
+    try {
+      const m = await muatMatriks();
+      pasangPegangan(akar.querySelector<HTMLElement>('.panggung')!, bidik, {
+        x: 88, y: 102,
+        saatPindah: (x, y) => {
+          petak.forEach((s, i) => {
+            const px = x + (i % 9) - 4, py = y + Math.floor(i / 9) - 3;
+            if (px < 0 || py < 0 || px >= LEBAR || py >= TINGGI) { s.textContent = ''; s.style.background = 'transparent'; return; }
+            const t = m.suhu(px, py);
+            const [r, g, b] = inferno(posisi(t, data.skala.min, data.skala.maks));
+            s.textContent = angka1(t);
+            s.style.background = `rgb(${r} ${g} ${b})`;
+            s.style.color = 0.2126 * (r / 255) ** 2.2 + 0.7152 * (g / 255) ** 2.2 + 0.0722 * (b / 255) ** 2.2 > 0.18 ? '#000' : '#fff';
+          });
+          const n = m.nomor(x, y);
+          const teks = `${derajat(m.suhu(x, y))} di ${n ? `daun tanaman ${n}` : 'alas atau tanah'}: baris ${y + data.potong.y + 1}, kolom ${x + data.potong.x + 1} pada FLIR0077.csv.`;
+          lokasi.textContent = teks;
+          bidik.setAttribute('aria-valuetext', teks);
+        },
+      });
+    } catch {
+      lokasi.textContent = 'Data suhu gagal dimuat. Muat ulang halaman untuk mencoba lagi.';
+    }
+  });
+</script>

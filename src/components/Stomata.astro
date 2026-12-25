@@ -1,0 +1,64 @@
+---
+---
+<figure class="stomata">
+  <svg viewBox="0 0 420 260" role="img" aria-labelledby="st-judul">
+    <title id="st-judul">Skema satu stomata dilihat dari atas, dengan uap air keluar lewat porinya</title>
+    <g class="uap" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      {[-2, -1, 0, 1, 2].map((i) => (
+        <g data-uap={Math.abs(i)} transform={`translate(${210 + i * 38} ${Math.abs(i) * 7})`}>
+          <path d="M0 74c-9-9 9-17 0-26s9-17 0-26M-7 29l7-8 7 8" />
+        </g>
+      ))}
+    </g>
+    <g transform="translate(210 168)">
+      <path class="pori" d="" fill="#1a1c1b" />
+      <path class="kiri" d="" fill="#8fa98a" stroke="#1a1c1b" stroke-width="2.5" />
+      <path class="kanan" d="" fill="#8fa98a" stroke="#1a1c1b" stroke-width="2.5" />
+    </g>
+    <g font-size="16" fill="currentColor">
+      <text x="300" y="172">sel penjaga</text>
+      <path d="M296 167h-14" stroke="currentColor" stroke-width="1.5" />
+      <text x="30" y="172">pori</text>
+      <path d="M64 167h142" stroke="currentColor" stroke-width="1.5" class="garis-pori" />
+    </g>
+  </svg>
+  <div class="atur">
+    <label for="air">Air yang tersedia untuk tanaman</label>
+    <input id="air" type="range" min="0" max="100" value="100" aria-describedby="st-hasil" />
+    <p id="st-hasil" aria-live="polite">Stomata terbuka lebar. Banyak air menguap, jadi daun tetap dingin.</p>
+  </div>
+  <figcaption class="asal"><b>Skema.</b> Pori sekecil ini tidak terlihat di citra termal, jadi kami menggambarnya. Bukaannya tidak berskala.</figcaption>
+</figure>
+
+<style>
+  .stomata { margin-inline: 0; margin-bottom: 0; background: var(--kertas); border-radius: 6px; padding: clamp(1rem, 3vw, 2rem); display: grid; gap: 1rem; }
+  svg { width: 100%; max-width: 34rem; margin-inline: auto; }
+  .atur label { font-weight: 600; }
+  .atur p { min-height: 3.2em; }
+  [data-uap] { transition: opacity 0.25s; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.stomata').forEach((el) => {
+    const geser = el.querySelector<HTMLInputElement>('input')!;
+    const hasil = el.querySelector<HTMLElement>('#st-hasil')!;
+    const gambar = () => {
+      const a = Number(geser.value) / 100;
+      const dalam = 1 + 27 * a, luar = 50 + 14 * a;
+      const sel = (s: number) => `M0-76C${s * luar}-84 ${s * luar} 84 0 76C${s * dalam} 46 ${s * dalam}-46 0-76Z`;
+      el.querySelector('.kiri')!.setAttribute('d', sel(-1));
+      el.querySelector('.kanan')!.setAttribute('d', sel(1));
+      el.querySelector('.pori')!.setAttribute('d', `M0-76C${dalam}-46 ${dalam} 46 0 76C${-dalam} 46 ${-dalam}-46 0-76Z`);
+      el.querySelectorAll<SVGGElement>('[data-uap]').forEach((u) => {
+        const batas = Number(u.dataset.uap) * 0.3 + 0.08;
+        u.style.opacity = a > batas ? '1' : '0.08';
+      });
+      const teks = a > 0.66 ? 'Stomata terbuka lebar. Banyak air menguap, jadi daun tetap dingin.'
+        : a > 0.25 ? 'Stomata menyempit. Penguapan berkurang dan daun mulai menghangat.'
+        : 'Stomata hampir tertutup. Air dihemat, tetapi daun kehilangan pendinginnya.';
+      if (hasil.textContent !== teks) hasil.textContent = teks;
+    };
+    geser.addEventListener('input', gambar);
+    gambar();
+  });
+</script>

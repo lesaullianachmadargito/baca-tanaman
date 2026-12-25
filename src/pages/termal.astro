@@ -1,0 +1,132 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import Kutip from '../components/Kutip.astro';
+import Sumber from '../components/Sumber.astro';
+import Stomata from '../components/Stomata.astro';
+import TabelAngka from '../components/TabelAngka.astro';
+import Rentang from '../components/Rentang.astro';
+import Cwsi from '../components/Cwsi.astro';
+import Sebaran from '../components/Sebaran.astro';
+import Tebak from '../components/Tebak.astro';
+import data from '../data/pennycress.json';
+import { angka1, angka2, derajat } from '../lib/termal';
+import { REPO, SUMBER, type KunciSumber } from '../lib/sumber';
+
+const sumber: KunciSumber[] = ['plantcv', 'messina', 'costa', 'ecostress'];
+const urut = [...data.tanaman].sort((a, b) => a.rata - b.rata);
+const dingin = urut[0], hangat = urut.at(-1)!;
+const tepi = data.tanaman.reduce((a, b) => (b.denganTepi - b.rata > a.denganTepi - a.rata ? b : a));
+const bagian = [
+  ['dasar', 'Konsep dasar'], ['sebab', 'Mengapa muncul pada tanaman'], ['ambil', 'Cara data diambil'], ['baca', 'Cara membacanya'],
+  ['tebak', 'Tebak dulu'], ['batas', 'Batas dan jebakan'], ['guna', 'Pemanfaatan'],
+];
+---
+<Dasar judul="Termal: membaca suhu daun | Baca Tanaman" halaman="termal" deskripsi="Mengapa daun yang kurang air menghangat, bagaimana kamera termal membacanya, dan kapan hasilnya menipu.">
+  <div class="wadah atas alur">
+    <h1>Daun yang berhenti berkeringat akan menghangat</h1>
+    <p>Kamera termal membaca suhu permukaan daun dari jauh. Dari suhu itu kita bisa menduga apakah tanaman masih mendinginkan dirinya dengan menguapkan air.</p>
+  </div>
+
+  <div class="wadah tata">
+    <nav class="daftar" aria-label="Isi halaman"><ol>{bagian.map(([id, j]) => <li><a href={`#${id}`}>{j}</a></li>)}</ol></nav>
+
+    <div class="isi">
+      <section id="dasar" class="alur">
+        <h2>Konsep dasar</h2>
+        <p>Keluar dari kolam saat ada angin terasa dingin karena air di kulitmu menguap dan membawa panas pergi. Daun memakai cara yang sama. Air menguap lewat pori kecil bernama stomata, dan daun menjadi lebih sejuk.</p>
+        <p>Semua benda memancarkan inframerah, dan jumlahnya bergantung pada suhu. Kamera termal menangkap pancaran itu, umumnya pada rentang 8 sampai 14 µm, lalu mengubahnya menjadi suhu<Kutip daftar={sumber} ke={['messina']} />.</p>
+        <p>Perhitungannya butuh satu angka lagi: <strong>emisivitas</strong>, yaitu seberapa baik suatu permukaan memancarkan panasnya. Tumbuhan berada di 0,96 sampai 0,99, sedangkan tanah sekitar 0,89<Kutip daftar={sumber} ke={['messina']} />. Memakai angka yang salah membuat suhu yang terbaca ikut salah.</p>
+      </section>
+
+      <section id="sebab" class="alur">
+        <h2>Mengapa muncul pada tanaman</h2>
+        <p>Stomata diapit dua sel penjaga. Saat air cukup, porinya terbuka: CO₂ masuk dan uap air keluar. Saat air berkurang, pori menutup, penguapan turun, dan suhu daun naik<Kutip daftar={sumber} ke={['messina']} />.</p>
+        <Stomata />
+      </section>
+
+      <section id="ambil" class="alur">
+        <h2>Cara data diambil</h2>
+        <p>Kamera diarahkan ke tanaman, dari jarak dekat, dari drone, atau dari satelit. Sensornya perlu waktu supaya bacaannya stabil, dari 20 menit sampai satu jam<Kutip daftar={sumber} ke={['messina']} />. Suhu udara, kelembapan, dan waktu pengambilan dicatat karena semuanya ikut menentukan suhu daun.</p>
+        <p>Hasilnya tampak seperti foto, padahal isinya tabel angka. Setiap piksel menyimpan satu suhu. Geser kotak pada citra ini dan baca angkanya.</p>
+        <TabelAngka />
+        <p class="asal"><b>Dari data.</b> {SUMBER.plantcv.teks} Tanamannya <i>pennycress</i>. <a href={SUMBER.plantcv.url}>Buka catatan datanya</a> atau <a href={`${REPO}/blob/main/skrip/olah-pennycress.ts`}>baca skrip pengolahnya</a>.</p>
+      </section>
+
+      <section id="baca" class="alur">
+        <h2>Cara membacanya</h2>
+        <h3>Periksa skala warnanya dulu</h3>
+        <p>Warna pada citra termal dipilih oleh pembuatnya. Data yang sama bisa tampak seragam atau penuh perbedaan, tergantung rentang yang dipakai.</p>
+        <Rentang />
+        <h3 class="jeda">Lalu bandingkan antartanaman</h3>
+        <p>Suhu satu daun sendirian sulit diartikan. Bandingkan tanaman yang difoto bersamaan: di sini yang paling dingin tanaman {dingin.nomor} dengan {derajat(dingin.rata)}, dan yang paling hangat tanaman {hangat.nomor} dengan {derajat(hangat.rata)}.</p>
+        <Sebaran />
+        <h3 class="jeda">Beri dua acuan: CWSI</h3>
+        <p>Angka 25 °C bisa berarti sejuk di siang terik dan hangat di pagi berawan. <i>Crop Water Stress Index</i> mengatasinya dengan dua pembanding di tempat yang sama: daun yang disemprot air dan daun yang dilapisi vaselin sehingga stomatanya tertutup<Kutip daftar={sumber} ke={['costa']} />.</p>
+        <p class="rumus">CWSI = (T<sub>daun</sub> − T<sub>basah</sub>) ÷ (T<sub>kering</sub> − T<sub>basah</sub>)</p>
+        <Cwsi />
+        <p class="asal"><b>Simulasi:</b> dataset ini tidak memuat suhu acuan, jadi kedua acuan kamu atur sendiri. Hasilnya melatih cara berhitung dan tidak menyatakan kondisi tanaman tersebut.</p>
+      </section>
+
+      <section id="tebak" class="alur">
+        <h2>Tebak dulu</h2>
+        <p>Tanpa kamera termal, tanaman mana yang paling hangat?</p>
+        <Tebak />
+      </section>
+
+      <section id="batas" class="alur">
+        <h2>Batas dan jebakan</h2>
+        <h3>Hangat belum tentu kurang air</h3>
+        <p>Kolom keempat pada baki tadi paling hangat. Sebabnya bisa perlakuan, jenis tanaman, atau letaknya. Dataset ini tidak mencatatnya, jadi kita berhenti di "lebih hangat".</p>
+        <h3>Cuaca ikut bicara</h3>
+        <p>Suhu udara, sinar matahari, kelembapan, dan angin masuk ke neraca panas daun<Kutip daftar={sumber} ke={['costa']} />. Awan yang lewat di antara dua foto bisa membuat perbandingannya tidak adil.</p>
+        <h3>Piksel tepi bercampur</h3>
+        <p>Piksel di pinggir daun menangkap sebagian daun dan sebagian alas. Pada tanaman {tepi.nomor}, memasukkan piksel tepi menaikkan rata-ratanya dari {angka2(tepi.rata)} menjadi {angka2(tepi.denganTepi)} °C. Semua suhu tanaman di halaman ini memakai piksel bagian dalam saja.</p>
+        <h3>Yang terukur hanya permukaannya</h3>
+        <p>Kamera melihat daun terluar. Daun di bawah tajuk, batang, dan akar tidak ikut terbaca.</p>
+      </section>
+
+      <section id="guna" class="alur">
+        <h2>Pemanfaatan</h2>
+        <div class="dua">
+          <div class="alur">
+            <h3>Sudah dipakai</h3>
+            <p><strong>Memantau stres air di lahan.</strong> Tinjauan tahun 2020 mencatat stres air dan pengelolaan irigasi sebagai penerapan kamera termal pada drone<Kutip daftar={sumber} ke={['messina']} />.</p>
+            <p><strong>Mengamati dari orbit.</strong> ECOSTRESS milik NASA bekerja di Stasiun Luar Angkasa Internasional sejak 2018 dan mengukur suhu tumbuhan di Bumi<Kutip daftar={sumber} ke={['ecostress']} />.</p>
+            <p><strong>Menyaring tanaman untuk pemuliaan.</strong> Kamera termal membandingkan banyak tanaman sekaligus di lapangan, dan sudah dicoba untuk memilih tebu pada tahap awal<Kutip daftar={sumber} ke={['messina', 'costa']} />.</p>
+          </div>
+          <div class="alur">
+            <h3>Masih riset</h3>
+            <p><strong>Menjadwalkan irigasi secara rutin.</strong> Tinjauan tahun 2013 menilai metodenya masih perlu dikembangkan<Kutip daftar={sumber} ke={['costa']} />.</p>
+            <p><strong>Mendeteksi penyakit lebih awal.</strong> Suhu tajuk dan CWSI termasuk penanda terbaik untuk <i>Verticillium dahliae</i> pada tahap awal, tetapi penelitian penyakit yang hanya mengandalkan kamera termal masih sedikit<Kutip daftar={sumber} ke={['messina']} />.</p>
+          </div>
+        </div>
+      </section>
+
+      <Sumber daftar={sumber} />
+    </div>
+  </div>
+</Dasar>
+
+<style>
+  .atas { padding-top: 1.5rem; }
+  .atas h1 { max-width: 21ch; }
+  .tata { margin-top: 3rem; }
+  .daftar ol { margin: 0; padding-left: 1.4rem; }
+  .daftar a { display: block; width: fit-content; padding-block: 0.45rem; }
+  .isi { display: grid; gap: clamp(4.5rem, 9vw, 7rem); margin-top: 3.5rem; min-width: 0; }
+  .isi > * { min-width: 0; }
+  section > h2 { margin-bottom: 1.4rem; }
+  section > h3 { margin-top: 2rem; }
+  section > h2 + h3 { margin-top: 0; }
+  section > h3.jeda { margin-top: 4rem; }
+  section > h3 + p { margin-top: 0.5rem; }
+  .rumus { font-size: clamp(1.1rem, 2.6vw, 1.6rem); font-weight: 650; max-width: none; }
+  .rumus sub { font-size: 0.7em; }
+  .dua { display: grid; gap: 2.5rem; }
+  @media (min-width: 48rem) { .dua { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+  @media (min-width: 66rem) {
+    .tata { display: grid; grid-template-columns: 13rem 1fr; gap: 4rem; }
+    .daftar ol { position: sticky; top: 1.5rem; font-size: 1rem; line-height: 1.35; }
+    .isi { margin-top: 0; }
+  }
+</style>

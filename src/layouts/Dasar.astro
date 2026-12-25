@@ -1,0 +1,38 @@
+---
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '../styles/global.css';
+import { REPO, tautan } from '../lib/sumber';
+interface Props { judul: string; deskripsi: string; halaman: 'beranda' | 'termal' }
+const { judul, deskripsi, halaman } = Astro.props;
+const gambar = new URL(tautan('data/termal.webp'), Astro.site);
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{judul}</title>
+    <meta name="description" content={deskripsi} />
+    <meta property="og:title" content={judul} />
+    <meta property="og:description" content={deskripsi} />
+    <meta property="og:image" content={gambar} />
+    <meta property="og:locale" content="id_ID" />
+    <meta name="theme-color" content="#dee1e0" />
+    <link rel="icon" type="image/svg+xml" href={tautan('ikon.svg')} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  </head>
+  <body>
+    <a class="lompat" href="#isi">Lompat ke isi</a>
+    <header class="wadah kepala">
+      <a class="nama" href={tautan('')}>Baca Tanaman</a>
+      <nav aria-label="Utama">
+        <a href={tautan('termal/')} aria-current={halaman === 'termal' ? 'page' : undefined}>Termal</a>
+        <a href="#sumber">Sumber</a>
+      </nav>
+    </header>
+    <main id="isi"><slot /></main>
+    <footer class="wadah kaki kecil redup">
+      <p>Situs ini tidak memasang pelacak dan tidak menyimpan data pengunjung. Kode dan skrip pengolah data ada di <a href={REPO}>GitHub</a>.</p>
+    </footer>
+  </body>
+</html>

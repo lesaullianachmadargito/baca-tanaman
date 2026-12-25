@@ -1,0 +1,241 @@
+{
+ "potong": {
+  "x": 176,
+  "y": 92,
+  "w": 352,
+  "h": 248
+ },
+ "dasar": 20.8,
+ "langkah": 0.05,
+ "skala": {
+  "min": 21,
+  "maks": 31
+ },
+ "alas": {
+  "median": 28.6,
+  "min": 22.83,
+  "maks": 31.3
+ },
+ "tanaman": [
+  {
+   "nomor": 1,
+   "x": 43,
+   "y": 47,
+   "rata": 22.01,
+   "denganTepi": 22.21,
+   "min": 21.03,
+   "maks": 24.01,
+   "piksel": 1071,
+   "ambang": 24.02
+  },
+  {
+   "nomor": 2,
+   "x": 107,
+   "y": 40,
+   "rata": 23.02,
+   "denganTepi": 23.19,
+   "min": 22.15,
+   "maks": 24.53,
+   "piksel": 869,
+   "ambang": 24.63
+  },
+  {
+   "nomor": 3,
+   "x": 174,
+   "y": 38,
+   "rata": 23.78,
+   "denganTepi": 23.92,
+   "min": 22.95,
+   "maks": 24.95,
+   "piksel": 891,
+   "ambang": 25.29
+  },
+  {
+   "nomor": 4,
+   "x": 241,
+   "y": 39,
+   "rata": 24.77,
+   "denganTepi": 24.96,
+   "min": 22.65,
+   "maks": 26.01,
+   "piksel": 782,
+   "ambang": 26.1
+  },
+  {
+   "nomor": 5,
+   "x": 298,
+   "y": 34,
+   "rata": 23.23,
+   "denganTepi": 23.48,
+   "min": 21.89,
+   "maks": 25.12,
+   "piksel": 858,
+   "ambang": 25.27
+  },
+  {
+   "nomor": 6,
+   "x": 47,
+   "y": 98,
+   "rata": 21.97,
+   "denganTepi": 22.16,
+   "min": 20.84,
+   "maks": 23.03,
+   "piksel": 585,
+   "ambang": 23.91
+  },
+  {
+   "nomor": 7,
+   "x": 114,
+   "y": 101,
+   "rata": 22.78,
+   "denganTepi": 22.93,
+   "min": 21.34,
+   "maks": 24.1,
+   "piksel": 1008,
+   "ambang": 24.31
+  },
+  {
+   "nomor": 8,
+   "x": 192,
+   "y": 93,
+   "rata": 23.83,
+   "denganTepi": 23.96,
+   "min": 22.94,
+   "maks": 25.07,
+   "piksel": 929,
+   "ambang": 25.12
+  },
+  {
+   "nomor": 9,
+   "x": 244,
+   "y": 86,
+   "rata": 24.96,
+   "denganTepi": 25.01,
+   "min": 24.09,
+   "maks": 25.66,
+   "piksel": 943,
+   "ambang": 25.78
+  },
+  {
+   "nomor": 10,
+   "x": 302,
+   "y": 84,
+   "rata": 22.46,
+   "denganTepi": 22.62,
+   "min": 21.37,
+   "maks": 23.73,
+   "piksel": 900,
+   "ambang": 24.18
+  },
+  {
+   "nomor": 11,
+   "x": 53,
+   "y": 157,
+   "rata": 21.92,
+   "denganTepi": 22.12,
+   "min": 20.87,
+   "maks": 23.29,
+   "piksel": 672,
+   "ambang": 23.92
+  },
+  {
+   "nomor": 12,
+   "x": 115,
+   "y": 165,
+   "rata": 23.09,
+   "denganTepi": 23.24,
+   "min": 21.59,
+   "maks": 24.14,
+   "piksel": 646,
+   "ambang": 24.57
+  },
+  {
+   "nomor": 13,
+   "x": 191,
+   "y": 164,
+   "rata": 24.02,
+   "denganTepi": 24.15,
+   "min": 23.24,
+   "maks": 24.79,
+   "piksel": 650,
+   "ambang": 25.3
+  },
+  {
+   "nomor": 14,
+   "x": 242,
+   "y": 156,
+   "rata": 24.26,
+   "denganTepi": 24.34,
+   "min": 21.38,
+   "maks": 25.28,
+   "piksel": 851,
+   "ambang": 25.39
+  },
+  {
+   "nomor": 15,
+   "x": 311,
+   "y": 156,
+   "rata": 22.08,
+   "denganTepi": 22.29,
+   "min": 20.87,
+   "maks": 23.75,
+   "piksel": 952,
+   "ambang": 23.84
+  },
+  {
+   "nomor": 16,
+   "x": 53,
+   "y": 209,
+   "rata": 23.57,
+   "denganTepi": 23.72,
+   "min": 22.19,
+   "maks": 25.34,
+   "piksel": 1296,
+   "ambang": 25.43
+  },
+  {
+   "nomor": 17,
+   "x": 117,
+   "y": 214,
+   "rata": 23.46,
+   "denganTepi": 23.58,
+   "min": 22.68,
+   "maks": 24.98,
+   "piksel": 1081,
+   "ambang": 25.03
+  },
+  {
+   "nomor": 18,
+   "x": 183,
+   "y": 211,
+   "rata": 24.09,
+   "denganTepi": 24.18,
+   "min": 23.15,
+   "maks": 25.24,
+   "piksel": 1149,
+   "ambang": 25.3
+  },
+  {
+   "nomor": 19,
+   "x": 247,
+   "y": 210,
+   "rata": 24.32,
+   "denganTepi": 24.41,
+   "min": 23.02,
+   "maks": 25.33,
+   "piksel": 934,
+   "ambang": 25.56
+  },
+  {
+   "nomor": 20,
+   "x": 314,
+   "y": 211,
+   "rata": 22.09,
+   "denganTepi": 22.28,
+   "min": 21.03,
+   "maks": 23.61,
+   "piksel": 785,
+   "ambang": 23.97
+  }
+ ]
+}

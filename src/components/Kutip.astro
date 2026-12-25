@@ -1,0 +1,6 @@
+---
+import type { KunciSumber } from '../lib/sumber';
+interface Props { daftar: readonly KunciSumber[]; ke: KunciSumber[] }
+const { daftar, ke } = Astro.props;
+---
+<sup>{ke.map((k) => <a href={`#s-${k}`} aria-label={`Sumber ${daftar.indexOf(k) + 1}`}>{daftar.indexOf(k) + 1}</a>)}</sup>
