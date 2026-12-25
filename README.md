@@ -42,6 +42,8 @@ npm run uji
 npm run build
 ```
 
+Setelah memasang atau mencopot paket di Windows, jalankan `npx npm@latest ci --dry-run --os=linux --cpu=x64 --libc=glibc`. npm di Windows kadang membuang paket `@emnapi` dari lockfile, dan pembangunan di GitHub jadi gagal.
+
 Setiap dorongan ke cabang `main` menjalankan uji, membangun situs, lalu menerbitkannya ke GitHub Pages.
 
 ## Data dan lisensi
