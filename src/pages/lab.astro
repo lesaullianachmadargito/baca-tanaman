@@ -1,0 +1,43 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import Adegan from '../components/Adegan.astro';
+import Kutip from '../components/Kutip.astro';
+import Ikon from '../components/Ikon.astro';
+import KameraGerak from '../components/mengukur/KameraGerak.astro';
+import Triase from '../components/mengukur/Triase.astro';
+import BacaRekaman from '../components/mengukur/BacaRekaman.astro';
+import { tautan } from '../lib/sumber';
+const MEJA = [
+  ['#kecepatan', 'kamera', 'Ukur kecepatan sinyal', 'Dari video putri malu', 'langit'],
+  ['#triase', 'sinyal', 'Sinyal atau gangguan?', 'Enam rekaman, enam keputusan', 'bunga'],
+  ['#baca', 'unggah', 'Baca rekamanmu', 'Berkas CSV atau WAV', 'tunas'],
+] as const;
+const LAIN = [['kasus/#flytrap', 'Dorong rambut Venus flytrap'], ['jenis/#ambang', 'Cari ambang potensial aksi'], ['jenis/#rintangan', 'Kirim sinyal lewat jaringan mati'], ['jenis/#balapan', 'Balapan tujuh sinyal'], ['mengukur/#alat', 'Rusak alat ukurnya'], ['pemanfaatan/#akurasi', 'Bongkar akurasi 98%']];
+---
+<Dasar judul="Lab: ukur, pilah, dan baca sinyal tanaman" deskripsi="Ukur kecepatan sinyal putri malu dari video HP, bedakan sinyal dari gangguan, dan baca rekaman CSV atau WAV milikmu." halaman="lab" latar="langit">
+  <section class="panggung l-langit buka"><div class="wadah">
+    <h1>Meja lab</h1><p class="pengantar">Tiga alat yang bekerja dengan datamu sendiri. Semuanya berjalan di perangkatmu.</p>
+    <div class="meja">{MEJA.map(([ke, ikon, nama, isi, latar]) => <a class={`l-${latar}`} href={ke}><span class="ikon-besar"><Ikon n={ikon} u={38} /></span><b class="judul">{nama}</b><span>{isi}</span></a>)}</div>
+  </div></section>
+  <Adegan id="kecepatan" judul="Ukur kecepatan sinyal dari video" dalam="Kenapa gerak bisa menggantikan elektroda">
+    <p>Letakkan penggaris di samping daun putri malu, sandarkan HP supaya diam, rekam, lalu sentuh ujung daunnya. Belum punya video? Putar contohnya.</p>
+    <KameraGerak slot="alat" />
+    <p slot="dalam">Kamera tidak bisa melihat listrik. Tetapi pada putri malu, anak daun menutup berurutan mengikuti sinyal yang lewat, dengan jeda paling lama sekitar 0,15 detik <Kutip k="hagihara2022" />. Jadi urutan gerak di video bisa dipakai untuk menaksir kecepatan sinyalnya.</p>
+  </Adegan>
+  <Adegan id="triase" latar="bunga" judul="Sinyal atau gangguan?">
+    <p>Enam rekaman masuk ke mejamu. Tidak semuanya dari tanaman. Putuskan satu per satu.</p>
+    <Triase slot="alat" />
+  </Adegan>
+  <Adegan id="baca" judul="Baca rekamanmu">
+    <p>Buka berkas dari alat apa pun. Halaman ini mencari perubahan yang menonjol, menaksir jenisnya, lalu memberi tahu cara membuktikannya.</p>
+    <BacaRekaman slot="alat" />
+  </Adegan>
+  <section class="panggung l-langit lain"><div class="wadah"><h2>Percobaan lain di dalam bab</h2><ul role="list">{LAIN.map(([ke, nama]) => <li><a class="tombol" href={tautan(ke)}>{nama}</a></li>)}</ul></div></section>
+</Dasar>
+<style>
+  .buka { margin-top: calc(var(--kepala) * -1); padding-block: calc(var(--kepala) + 2rem) clamp(3.5rem, 7vw, 6rem); } .buka .wadah { display: grid; gap: 1.5rem; }
+  .meja { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem; } .meja a { display: grid; gap: 0.5rem; align-content: start; padding: 1.6rem; margin-bottom: 10px; border-radius: 2rem; background: var(--putih); box-shadow: 0 10px 0 var(--langit-tua); text-decoration: none; line-height: 1.35; transition: transform 160ms var(--loncat), box-shadow 160ms var(--loncat); } .meja a:hover { transform: translateY(-3px); box-shadow: 0 13px 0 var(--langit-tua); } .meja a:active { transform: translateY(8px); box-shadow: 0 2px 0 var(--langit-tua); }
+  .meja .judul { font-size: clamp(1.5rem, 2.4vw, 2.1rem); margin-top: 1.4rem; } .ikon-besar { display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 1.6rem; background: var(--latar); box-shadow: 0 6px 0 var(--latar-tua), inset 0 2px 0 rgb(255 255 255 / 0.5); }
+  .lain { padding-block: clamp(3.5rem, 7vw, 6rem); } .lain ul { list-style: none; margin: 2rem 0 0; padding: 0; max-width: none; display: flex; flex-wrap: wrap; gap: 0.9rem; } .lain .tombol { --kt: var(--langit-tua); }
+  @media (max-width: 52rem) { .meja { grid-template-columns: minmax(0, 1fr); } .meja .judul { margin-top: 0.6rem; } }
+</style>

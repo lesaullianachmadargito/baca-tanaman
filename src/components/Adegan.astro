@@ -1,0 +1,17 @@
+---
+/** Satu gagasan: judul, kalimat pendek, satu alat, lalu penjelasan dalam yang terbuka sendiri di tingkat Ahli. */
+interface Props { id: string; judul: string; latar?: 'bunga' | 'kuning' | 'langit' | 'jingga' | 'tunas'; tata?: 'atas' | 'samping'; dalam?: string }
+const { id, judul, latar, tata = 'atas', dalam } = Astro.props;
+---
+<section class:list={['adegan', tata, latar ? `panggung di-warna l-${latar}` : 'di-putih']} id={id}>
+  <div class="wadah">
+    <div class="kata"><h2>{judul}</h2><div class="alur"><slot /></div></div>
+    {Astro.slots.has('alat') && <div class="alatnya"><slot name="alat" /></div>}
+    {Astro.slots.has('dalam') && <details class="dalam"><summary>{dalam ?? 'Lebih dalam'}</summary><div class="isi"><slot name="dalam" /></div></details>}
+  </div>
+</section>
+<style>
+  .adegan { padding-block: clamp(3.75rem, 8vw, 7rem); scroll-margin-top: 0; } .wadah { display: grid; gap: clamp(1.75rem, 3.5vw, 2.75rem); } .wadah > * { min-width: 0; }
+  .kata { display: grid; gap: 1.1rem 4rem; } h2 { max-width: 17ch; } .alur { font-size: clamp(1.125rem, 1.5vw, 1.25rem); max-width: 52ch; } .alatnya { display: grid; gap: 1.5rem; } .alatnya > :global(*) { min-width: 0; }
+  @media (min-width: 62rem) { .atas .kata { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } .samping .wadah { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 4rem; align-items: start; } .samping .kata { position: sticky; top: 7rem; } .samping h2 { font-size: clamp(2rem, 3.4vw, 3rem); } .samping .dalam { grid-column: 1 / -1; } }
+</style>

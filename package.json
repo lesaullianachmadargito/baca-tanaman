@@ -14,9 +14,10 @@
     "node": ">=22.23.4"
   },
   "dependencies": {
-    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
-    "@fontsource-variable/familjen-grotesk": "^6.0.0",
-    "astro": "^7.5.3"
+    "@fontsource-variable/mona-sans": "^6.0.0",
+    "astro": "^7.5.3",
+    "onnxruntime-web": "^1.31.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "sharp": "^0.35.6"

@@ -1,0 +1,24 @@
+---
+import Kutip from '../Kutip.astro';
+---
+<section class="dulu wadah" aria-labelledby="dulu-judul">
+  <h2 id="dulu-judul">Listriknya berubah sebelum daunnya</h2>
+  <div class="isi">
+    <div class="garis" role="img" aria-label="Garis waktu infeksi jamur pada tomat. Sinyal listrik berbeda lebih dulu. Gejala terlihat 3,2 hari kemudian, dan baru saat itu kamera bisa menebak.">
+      <span class="ruas listrik"><b>Elektroda sudah bisa membedakan</b></span><span class="ruas kamera"><b>Kamera baru bisa menebak</b></span>
+      <span class="tanda a">Listrik berbeda</span><span class="jeda">3,2 hari</span><span class="tanda b">Gejala terlihat</span>
+    </div>
+    <div class="alur"><p class="pengantar">Pada tomat yang ditulari jamur embun tepung, tegangan batangnya sudah berbeda 3,2 hari sebelum ada gejala yang terlihat <Kutip k="matic2025" />.</p><p>Jadi kamera dan elektroda menjawab pertanyaan yang berbeda. Kamera membaca kerusakan yang sudah tampak. Elektroda membaca tanggapan tanaman yang sedang berlangsung.</p>
+      <details class="dalam"><summary>Sekuat apa buktinya?</summary><div class="isi"><p>Percobaannya kecil: enam tanaman untuk tiap jenis media tanam, setengahnya ditulari, lalu diulang dua kali. Elektrodanya ditanam di batang, dan tegangannya dibaca kira-kira tiap 200 detik selama 15 hari <Kutip k="matic2025data" />. Angka 3,2 hari berlaku untuk satu jamur pada tomat, bukan untuk semua penyakit.</p></div></details></div>
+  </div>
+</section>
+<style>
+  .dulu { padding-block: clamp(4.5rem, 9vw, 8rem); display: grid; gap: 3rem; } .isi { display: grid; gap: 3rem; } h2 { max-width: 16ch; }
+  .garis { position: relative; display: grid; grid-template-columns: 38fr 62fr; padding-block: 3rem 3.2rem; font-weight: 700; line-height: 1.2; }
+  .ruas { min-height: 6.5rem; display: flex; align-items: end; padding: 1rem 1.2rem; } .ruas b { max-width: 14ch; }
+  .listrik { grid-row: 1; grid-column: 1 / -1; background: var(--malam); color: var(--kuning); border-radius: 1.5rem; } .kamera { grid-row: 1; grid-column: 2; background: var(--kuning); color: var(--tinta); border-radius: 0 1.5rem 1.5rem 0; }
+  .tanda { position: absolute; top: 0; padding-left: 0.6rem; border-left: 3px solid var(--tinta); height: 3rem; } .tanda.a { left: 0; } .tanda.b { left: 38%; }
+  .jeda { position: absolute; bottom: 0; left: 0; width: 38%; text-align: center; font-size: clamp(1.3rem, 2.4vw, 1.9rem); font-weight: 820; letter-spacing: -0.04em; border-top: 3px solid var(--tinta); padding-top: 0.3rem; bottom: 0.2rem; }
+  @media (min-width: 62rem) { .isi { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; column-gap: 4rem; } .dalam .isi { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) { .ruas { padding: 0.8rem; font-size: 0.9375rem; min-height: 8rem; } .listrik b { max-width: 7.5rem; } .tanda { font-size: 0.9375rem; } }
+</style>

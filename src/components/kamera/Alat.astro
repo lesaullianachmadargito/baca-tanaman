@@ -1,0 +1,105 @@
+---
+import Ikon from '../Ikon.astro';
+import Kutip from '../Kutip.astro';
+import { tautan } from '../../lib/sumber';
+import contoh from '../../data/contoh-daun.json';
+---
+<div class="alat" id="alat-kamera" data-cara="kondisi" data-dasar={tautan('model/')}>
+  <div class="mainan-kamera">
+    <div class="layar">
+      <video playsinline muted hidden></video>
+      <canvas class="foto" width="720" height="720"></canvas>
+      <div class="malam" aria-hidden="true"></div>
+      <canvas class="lapis" width="240" height="240" aria-hidden="true"></canvas>
+      <div class="kosong"><img src={tautan('gambar/3d/telepon.webp')} width="301" height="513" alt="" /><p>Isi bingkai dengan satu daun</p></div>
+      <div class="sudut" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <span class="titik rangsang" hidden></span>
+      <button class="titik elektroda" type="button" hidden aria-label="Elektroda. Geser, atau pakai tombol panah."><Ikon n="sinyal" u={20} /></button>
+      <p class="chip" role="status" hidden></p>
+      <div class="muat" hidden><span></span><p>Menyiapkan kamera pintar</p></div>
+    </div>
+    <div class="tuts">
+      <label class="kunci kecil-k"><input class="sembunyi" type="file" accept="image/*" /><Ikon n="unggah" u={26} /><span>Pilih foto</span></label>
+      <button class="rana" type="button" data-aksi="mulai"><span class="bulat"><Ikon n="kamera" u={34} /></span><span class="tulisan">Nyalakan kamera</span></button>
+      <button class="kunci kecil-k" type="button" data-aksi="balik" disabled><Ikon n="ulang" u={26} /><span>Balik kamera</span></button>
+    </div>
+  </div>
+
+  <div class="hasil">
+    <div class="awal">
+      <h1>Periksa daunmu</h1>
+      <ol><li>Potret satu daun dari dekat.</li><li>Baca tebakan kondisinya.</li><li>Sentuh daun di foto, lihat perkiraan jalan sinyalnya.</li></ol>
+      <p class="kecil">Foto diolah di perangkatmu dan tidak dikirim ke mana pun. Pemakaian pertama mengunduh sekitar 6 MB.</p>
+    </div>
+    <div class="sesudah" hidden>
+      <fieldset class="segmen cara"><legend class="sembunyi">Yang ditampilkan</legend><div class="isi"><label><input type="radio" name="cara" value="kondisi" checked />Kondisi daun</label><label><input type="radio" name="cara" value="sinyal" />Sinyal listrik</label></div></fieldset>
+      <section class="kartu kondisi" aria-live="polite">
+        <h2 class="nama-kondisi"></h2>
+        <p class="yakin"><span class="tangga" aria-hidden="true"><i></i><i></i><i></i></span><b></b></p>
+        <p class="arti"></p>
+        <p class="cek"><b>Cek langsung:</b> <span></span></p>
+        <div class="tombol-tombol"><button class="tombol utama" type="button" data-aksi="ke-sinyal"><Ikon n="sinyal" />Lihat sinyalnya</button><button class="tombol" type="button" data-aksi="sorot" aria-pressed="false"><Ikon n="mata" />Sorot buktinya</button></div>
+        <details class="dalam"><summary>Semua kemungkinan</summary><div class="isi"><ul class="batang" role="list"></ul><p class="kecil">Peluang dari model, bukan diagnosis. <a href="#model">Seberapa tepat tebakannya</a></p></div></details>
+      </section>
+      <section class="kartu sinyal" hidden>
+        <h2 class="ajakan">Ketuk daun di foto</h2>
+        <p class="arti">Titik kuning tempat rangsangnya, kotak putih elektrodanya. Keduanya bisa kamu pindah.</p>
+        <fieldset class="segmen"><legend>Rangsangnya</legend><div class="isi"><label><input type="radio" name="rangsang-foto" value="es" checked />Air es</label><label><input type="radio" name="rangsang-foto" value="luka" />Luka bakar</label></div></fieldset>
+        <label class="geseran"><span>Panjang daun aslinya <output>10 cm</output></span><input type="range" name="panjang" min="2" max="30" step="1" value="10" /></label>
+        <div class="ramalan" hidden>
+          <p class="tiba" role="status"></p>
+          <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path class="nol" d="M0 60H1000" /><path class="jejak" /></svg>
+          <p class="catatan"></p>
+          <button class="tombol" type="button" data-aksi="ulang"><Ikon n="ulang" />Putar lagi</button>
+        </div>
+        <p class="asal"><b>Simulasi</b> Kamera tidak bisa melihat listrik. Waktu tiba dihitung dari bentuk daun di fotomu dan kecepatan sinyal di penelitian <span class="s-es"><Kutip k="fromm2013" /></span><span class="s-luka" hidden><Kutip k="sukhova2021" /></span>.</p>
+      </section>
+    </div>
+    <div class="contoh"><p>Tidak ada daun di dekatmu? Pakai foto contoh.</p><div class="deret">{contoh.map((c) => <button type="button" data-foto={tautan(`gambar/contoh/${c.berkas}`)} data-panjang={c.panjang}><img src={tautan(`gambar/contoh/${c.berkas}`)} width="160" height="160" loading="lazy" alt={c.alt} /></button>)}</div></div>
+  </div>
+</div>
+<script>
+  import { jalankan } from '../../lib/daun/alat';
+  jalankan(document.querySelector<HTMLElement>('#alat-kamera')!);
+</script>
+<style>
+  .alat { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 5rem); align-items: start; }
+  .mainan-kamera { padding: clamp(0.8rem, 1.6vw, 1.25rem); border-radius: 2.75rem; background: var(--tinta); box-shadow: 0 14px 0 #041f1b, inset 0 3px 0 rgb(255 255 255 / 0.16); margin-bottom: 14px; }
+  .layar { position: relative; aspect-ratio: 1; border-radius: 1.9rem; overflow: hidden; background: var(--bunga); container-type: inline-size; isolation: isolate; touch-action: pan-y; }
+  .layar canvas, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .alat[data-depan] video { transform: scaleX(-1); }
+  .malam { position: absolute; inset: 0; background: #0a4a41; mix-blend-mode: multiply; opacity: 0; transition: opacity 600ms var(--gerak); pointer-events: none; }
+  .alat[data-cara='sinyal'] .malam { opacity: 0.86; } .alat[data-sorot] .malam { opacity: 0.7; }
+  .lapis { mix-blend-mode: screen; pointer-events: none; }
+  .alat[data-cara='sinyal'][data-ada] .foto { cursor: crosshair; }
+  .kosong { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 1rem; color: var(--tinta); font-weight: 750; } .kosong { gap: 0.6rem; } .kosong img { height: 50cqw; width: auto; } .kosong p { max-width: 16ch; text-align: center; line-height: 1.15; }
+  .alat[data-ada] .kosong, .alat[data-langsung] .kosong { display: none; }
+  .sudut i { position: absolute; width: 2.6rem; height: 2.6rem; border: 5px solid var(--putih); border-right: 0; border-bottom: 0; border-radius: 1rem 0 0 0; } .sudut i:nth-child(1) { left: 1.1rem; top: 1.1rem; } .sudut i:nth-child(2) { right: 1.1rem; top: 1.1rem; rotate: 90deg; } .sudut i:nth-child(3) { right: 1.1rem; bottom: 1.1rem; rotate: 180deg; } .sudut i:nth-child(4) { left: 1.1rem; bottom: 1.1rem; rotate: 270deg; }
+  .alat[data-ada]:not([data-langsung]) .sudut { display: none; }
+  .titik { position: absolute; translate: -50% -50%; z-index: 2; border-radius: 50%; }
+  .rangsang { width: 1.5rem; height: 1.5rem; border: 4px solid var(--putih); background: var(--kuning); pointer-events: none; } .alat[data-rangsang='luka'] .rangsang { background: #ff8a3d; }
+  .elektroda { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 1rem; background: var(--putih); color: var(--tinta); box-shadow: 0 5px 0 #b9cdc7; cursor: grab; touch-action: none; } .elektroda:active { cursor: grabbing; }
+  .elektroda.kena { background: var(--kuning); box-shadow: 0 5px 0 var(--kuning-tua), 0 0 0 10px rgb(255 225 74 / 0.35); }
+  .alat[data-cara='kondisi'] .titik { display: none; }
+  .chip { position: absolute; left: 50%; bottom: 1.3rem; translate: -50% 0; width: max-content; max-width: 84%; padding: 0.5rem 1.1rem; border-radius: 1rem; background: var(--putih); font-weight: 750; text-align: center; line-height: 1.25; z-index: 2; pointer-events: none; } .alat[data-cara='sinyal'][data-chip-atas] .chip { bottom: auto; top: 1.3rem; }
+  .muat { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 1rem; background: rgb(10 74 65 / 0.82); color: var(--putih); font-weight: 700; z-index: 3; } .muat span { width: 62%; height: 14px; border-radius: 7px; background: linear-gradient(var(--kuning) 0 0) 0 / calc(var(--n, 0) * 100%) no-repeat rgb(255 255 255 / 0.22); }
+  .tuts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 0.8rem; margin-top: clamp(0.8rem, 1.6vw, 1.25rem); }
+  .kecil-k { flex-direction: column; gap: 0.25rem; min-height: 5.25rem; padding: 0.5rem 0.3rem; font-size: 0.875rem; text-align: center; --kt: #b9cdc7; position: relative; } .kecil-k:has(:focus-visible) { outline: 3px solid var(--kuning); outline-offset: 3px; } .kecil-k:disabled { opacity: 0.35; pointer-events: none; }
+  .rana { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 5.25rem; margin-bottom: 6px; padding: 0.5rem 0.8rem; border: 0; border-radius: 1.5rem; background: var(--kuning); box-shadow: 0 6px 0 var(--kuning-tua), inset 0 2px 0 rgb(255 255 255 / 0.6); font-weight: 780; line-height: 1.1; cursor: pointer; transition: transform 160ms var(--loncat), box-shadow 160ms var(--loncat); } .rana:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--kuning-tua); }
+  .mainan-kamera :focus-visible { outline-color: var(--putih); }
+  .hasil { display: grid; gap: 2rem; }
+  h1 { font-size: clamp(2.7rem, 5.4vw, 5rem); }
+  ol { margin: 1.5rem 0; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 0.75rem; font-size: 1.1875rem; font-weight: 600; } ol li { counter-increment: n; display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; align-items: center; line-height: 1.3; } ol li::before { content: counter(n); display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 0.75rem; background: var(--tinta); color: var(--putih); font-weight: 800; }
+  .kartu { display: grid; gap: 1.1rem; margin-top: 1.1rem; padding: clamp(1.25rem, 2.6vw, 2rem); border-radius: 1.75rem; background: var(--putih); } .kartu > * { min-width: 0; }
+  .kartu .tombol:not(.utama, [aria-pressed='true']) { --k: var(--kabut); }
+  .kartu h2 { font-size: clamp(1.9rem, 3.3vw, 2.9rem); }
+  .yakin { display: flex; align-items: center; gap: 0.7rem; } .tangga { display: flex; gap: 4px; align-items: flex-end; } .tangga i { width: 0.7rem; height: 0.7rem; border-radius: 3px; background: var(--garis); } .tangga i:nth-child(2) { height: 1.05rem; } .tangga i:nth-child(3) { height: 1.4rem; }
+  .yakin[data-n='1'] i:nth-child(-n+1), .yakin[data-n='2'] i:nth-child(-n+2), .yakin[data-n='3'] i { background: var(--tinta); }
+  .batang { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; max-width: none; } .batang :global(li) { display: grid; grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr) 3rem; gap: 0.7rem; align-items: center; font-size: 1rem; font-weight: 600; line-height: 1.2; } .batang :global(i) { height: 0.8rem; border-radius: 0.3rem; background: linear-gradient(var(--tinta) 0 0) 0 / calc(var(--p) * 100%) no-repeat var(--garis); } .batang :global(span:last-child) { text-align: right; }
+  .ramalan { display: grid; gap: 0.7rem; justify-items: start; padding-top: 1rem; border-top: 1.5px solid var(--garis); } .tiba { font-size: 1.1875rem; font-weight: 650; line-height: 1.35; } .tiba :global(b) { display: block; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 820; font-stretch: 116%; letter-spacing: -0.05em; line-height: 1.05; }
+  .ramalan svg { width: 100%; height: 5.5rem; overflow: visible; } .ramalan path { fill: none; vector-effect: non-scaling-stroke; stroke-width: 3.5; stroke-linejoin: round; } .ramalan .nol { stroke: var(--garis); stroke-width: 1.5; } .jejak { stroke: var(--aksi); clip-path: inset(-20% calc(100% - var(--t, 1) * 100%) -20% 0); } .alat[data-rangsang='luka'] .jejak { stroke: var(--variasi); }
+  .asal > b:first-child { background: transparent; color: var(--tinta); outline: 1.5px dashed var(--tinta); outline-offset: -1.5px; }
+  .contoh > p { font-weight: 700; margin-bottom: 0.7rem; } .deret { display: grid; grid-template-columns: repeat(4, minmax(0, 5.25rem)); gap: 0.75rem; } .deret button { width: 100%; aspect-ratio: 1; padding: 0; border: 4px solid var(--putih); border-radius: 1.35rem; overflow: hidden; background: var(--putih); box-shadow: 0 5px 0 var(--kuning-tua); cursor: pointer; transition: transform 160ms var(--loncat), box-shadow 160ms var(--loncat); } .deret button:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--kuning-tua); } .deret button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--kuning-tua); } .deret img { width: 100%; height: 100%; object-fit: cover; border-radius: 1rem; }
+  @media (max-width: 62rem) { .alat { grid-template-columns: minmax(0, 1fr); justify-items: center; } .mainan-kamera, .hasil { width: 100%; max-width: 34rem; } .awal h1 { font-size: 2.6rem; } }
+  @media (max-width: 30rem) { .rana { flex-direction: column; gap: 0.2rem; font-size: 0.9375rem; } .batang :global(li) { grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) 2.6rem; } }
+</style>

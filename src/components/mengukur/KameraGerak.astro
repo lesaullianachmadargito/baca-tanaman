@@ -2,7 +2,7 @@
 import Kutip from '../Kutip.astro';
 ---
 <div class="kertas simulasi kamera" id="kamera-gerak">
-  <div class="panggung">
+  <div class="wadah-gambar">
     <canvas width="640" height="400" role="img" aria-label="Gambar tangkai daun putri malu dengan anak daun yang menutup berurutan"></canvas>
     <button class="titik a" type="button" aria-label="Titik A. Geser atau pakai tombol panah.">A</button>
     <button class="titik b" type="button" aria-label="Titik B. Geser atau pakai tombol panah.">B</button>
@@ -22,7 +22,7 @@ import Kutip from '../Kutip.astro';
     <span class="patok pa"><b>A</b></span><span class="patok pb"><b>B</b></span>
     <p class="akhir angka"></p>
   </div>
-  <p class="asal"><b>Contohnya simulasi</b>, dengan sinyal 5,5 mm per detik seperti yang terukur di poros anak daun putri malu yang disentuh <Kutip k="hagihara2022" />. Videomu diolah di perangkatmu sendiri dan tidak dikirim ke mana pun.</p>
+  <p class="asal"><b>Contohnya simulasi.</b> Sinyalnya 5,5 mm per detik, seperti yang terukur di poros anak daun putri malu yang disentuh <Kutip k="hagihara2022" />. Videomu diolah di perangkatmu sendiri dan tidak dikirim ke mana pun.</p>
 </div>
 <script>
   import { angka, jalur, type Titik } from '../../lib/grafik';
@@ -85,7 +85,7 @@ import Kutip from '../Kutip.astro';
   };
 
   tombolContoh.addEventListener('click', () => {
-    cancelAnimationFrame(jalan); urutan++; tombolHitung.disabled = false; pakaiVideo = false; tombolHitung.hidden = true; video.pause(); kanvas.width = 640; kanvas.height = 400; akar.querySelector<HTMLElement>('.panggung')!.style.aspectRatio = '640 / 400'; mulaiUkur(); hasil.textContent = 'Ujung daun disentuh…';
+    cancelAnimationFrame(jalan); urutan++; tombolHitung.disabled = false; pakaiVideo = false; tombolHitung.hidden = true; video.pause(); kanvas.width = 640; kanvas.height = 400; akar.querySelector<HTMLElement>('.wadah-gambar')!.style.aspectRatio = '640 / 400'; mulaiUkur(); hasil.textContent = 'Ujung daun disentuh…';
     const AKHIR = 8; const L = 1 / 15; let n = 0;
     if (tenang) { for (; n * L <= AKHIR; n++) { contoh(n * L); catat(n * L); } simpulkan(); return; }
     const awal = performance.now();
@@ -100,7 +100,7 @@ import Kutip from '../Kutip.astro';
     video.onerror = () => { hasil.textContent = 'Video ini tidak bisa dibuka di peramban ini. Coba simpan ulang sebagai MP4.'; };
     video.onloadeddata = () => {
       pakaiVideo = true; const s = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight)); kanvas.width = Math.round(video.videoWidth * s); kanvas.height = Math.round(video.videoHeight * s);
-      akar.querySelector<HTMLElement>('.panggung')!.style.aspectRatio = `${kanvas.width} / ${kanvas.height}`; gambarVideo(); mulaiUkur(); tombolHitung.hidden = false;
+      akar.querySelector<HTMLElement>('.wadah-gambar')!.style.aspectRatio = `${kanvas.width} / ${kanvas.height}`; gambarVideo(); mulaiUkur(); tombolHitung.hidden = false;
       hasil.textContent = 'Geser A dan B ke dua anak daun, isi jaraknya, lalu tekan Hitung dari video.';
     };
   });
@@ -127,8 +127,8 @@ import Kutip from '../Kutip.astro';
 </script>
 <style>
   .kamera { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 2.5rem; align-items: start; }
-  .panggung { position: relative; aspect-ratio: 640 / 400; max-height: 70vh; justify-self: center; max-width: 100%; width: 100%; }
-  canvas { width: 100%; height: 100%; border-radius: 8px; background: var(--polos); }
+  .wadah-gambar { position: relative; aspect-ratio: 640 / 400; max-height: 70vh; justify-self: center; max-width: 100%; width: 100%; }
+  canvas { width: 100%; height: 100%; border-radius: 8px; background: #eaf3ee; }
   .titik { position: absolute; width: 3rem; height: 3rem; margin: -1.5rem; border: 4px solid var(--aksi); border-radius: 50%; background: rgb(255 255 255 / 0.55); font-weight: 700; cursor: grab; touch-action: none; padding: 0; line-height: 1; }
   .titik.b { border-color: var(--variasi); }
   .kendali { display: grid; gap: 1rem; }

@@ -12,7 +12,7 @@ const lajur: { nama: string; v: number; teks: string; warna: string; k: KunciSum
   { nama: 'Potensial sistem', v: 0.9, teks: '5,4 cm per menit', warna: 'sistem', k: 'zimmermann2016' },
 ];
 ---
-<div class="kertas simulasi balap" id="balapan">
+<div class="kertas simulasi balap" id="alat-balapan">
   <div class="atas">
     <button class="tombol utama" type="button" data-mulai>Mulai balapan</button>
     <p class="jam angka" aria-hidden="true">0,0 detik</p>
@@ -38,7 +38,7 @@ const lajur: { nama: string; v: number; teks: string; warna: string; k: KunciSum
 </div>
 <script>
   import { angka } from '../../lib/grafik';
-  const akar = document.querySelector<HTMLElement>('#balapan')!;
+  const akar = document.querySelector<HTMLElement>('#alat-balapan')!;
   const kartu = akar.querySelector<HTMLElement>('.kartu')!;
   const ukuran = akar.querySelector<HTMLInputElement>('.cocok input')!;
   const lajur = [...akar.querySelectorAll<HTMLElement>('.lajur')];

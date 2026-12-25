@@ -12,7 +12,7 @@ const langkah = [
     <div class="isi">{langkah.map((l, i) => <label><input type="radio" name="gaya" value={l.id} checked={i === 0} />{i + 1}. {l.nama}</label>)}</div>
   </fieldset>
   <p class="cerita" role="status"></p>
-  <div class="panggung">
+  <div class="wadah-gambar">
     <canvas role="img" aria-label="Membran sel dengan ion kalium di luar dan di dalam sel"></canvas>
     <span class="sisi luar">Luar sel</span><span class="sisi dalam">Dalam sel</span>
   </div>
@@ -158,7 +158,7 @@ const langkah = [
 <style>
   .dua { display: grid; gap: 1.1rem; }
   .cerita { min-height: 6.6em; max-width: 72ch; }
-  .panggung { position: relative; border-radius: 8px; overflow: hidden; }
+  .wadah-gambar { position: relative; border-radius: 8px; overflow: hidden; }
   canvas { width: 100%; height: clamp(19rem, 40vw, 24rem); }
   .sisi { position: absolute; bottom: 0.6rem; font-weight: 600; font-size: 1rem; background: rgb(255 255 255 / 0.9); padding: 0.1rem 0.5rem; border-radius: 4px; }
   .luar { left: 0.6rem; } .dalam { right: 0.6rem; }

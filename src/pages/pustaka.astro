@@ -1,0 +1,33 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import Adegan from '../components/Adegan.astro';
+import Banding from '../components/Banding.astro';
+import Istilah from '../components/latihan/Istilah.astro';
+import foto from '../data/foto-latih.json';
+import { SUMBER, REPO } from '../lib/sumber';
+const pustaka = Object.values(SUMBER).sort((a, b) => a.penulis.localeCompare(b.penulis, 'id'));
+---
+<Dasar judul="Istilah dan sumber" deskripsi="Arti istilah sinyal listrik tanaman dalam bahasa Indonesia dan Inggris, serta semua sumber, rekaman, dan lisensi yang dipakai situs ini." halaman="pustaka" latar="tunas">
+  <section class="panggung l-tunas buka"><div class="wadah"><h1>Istilah dan sumber</h1><p class="pengantar">Nama Inggrisnya ikut ditulis, karena hampir semua makalahnya berbahasa Inggris.</p></div></section>
+  <section class="wadah istilah-istilah" id="istilah"><h2 class="sembunyi">Istilah</h2><Istilah /></section>
+  <Adegan id="sumber" latar="tunas" judul="Dari mana semua ini"><p>Label <b>Rekaman asli</b> berarti hasil pengukuran sungguhan. <b>Simulasi</b> berarti dihitung atau digambar. Rekamannya berasal dari lima makalah berlisensi terbuka.</p>
+    <Fragment slot="alat">
+    <Banding keterangan="Rekaman yang dipakai dan lisensinya" kolom={['Dari makalah', 'Lisensi', 'Yang diubah']} baris={[
+      ['Venus flytrap', 'Burri dkk. 2020, data terbuka dan foto alat', 'CC&nbsp;BY&nbsp;4.0', 'Titik dikurangi, garis awal digeser ke nol, foto dipotong'],
+      ['Putri malu', 'de Bakker dan Coronel 2023', 'CC&nbsp;BY&nbsp;4.0', 'Dibaca ulang dari gambar, waktu rangsang digeser ke nol'],
+      ['Jagung', 'Fromm dkk. 2013', 'CC&nbsp;BY&nbsp;3.0', 'Dibaca ulang dari gambar'],
+      ['Gandum', 'Yudina dkk. 2023', 'CC&nbsp;BY&nbsp;4.0', 'Dibaca ulang dari gambar, waktu rangsang digeser ke nol'],
+      ['Kacang babi', 'Li dkk. 2019', 'CC&nbsp;BY', 'Dibaca ulang dari gambar'],
+    ]} />
+    <p>Titik yang dibaca ulang dari gambar tidak seteliti data mentahnya. Bentuk dan waktunya bisa dipercaya, angka di belakang koma tidak.</p>
+    <details class="lipat"><summary>Semua sumber ({pustaka.length})</summary><ul class="pustaka">{pustaka.map((p) => <li>{p.penulis} ({p.tahun}). <a href={p.url}>{p.judul}</a>. {p.wadah}.</li>)}</ul></details>
+    <p>Menemukan angka yang keliru? Tulis di <a href={`${REPO}/issues`}>halaman isu GitHub</a>, lengkap dengan sumber yang benar.</p>
+    <p>Kamera daun memakai MobileNetV4 dari pustaka timm, lisensi Apache 2.0, dijalankan dengan ONNX Runtime Web, lisensi MIT. Foto latihnya berlisensi CC BY 4.0: {foto.map((f, i) => <Fragment>{i > 0 && ', '}<a href={f.url}>{f.nama}</a></Fragment>)}. Foto benda sehari-hari dari Open Images, CC BY 2.0. Semua benda 3D dibuat dengan kode untuk situs ini.</p></Fragment>
+  </Adegan>
+</Dasar>
+<style>
+  .buka { margin-top: calc(var(--kepala) * -1); padding-block: calc(var(--kepala) + 2rem) clamp(3rem, 6vw, 5rem); } .buka .wadah { display: grid; gap: 1.25rem; } .istilah-istilah { padding-block: clamp(3rem, 6vw, 5rem); }
+  .loncat { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; font-size: 1.0625rem; font-weight: 600; } .loncat a { padding-block: 0.4rem; }
+  .pustaka { list-style: none; margin: 1rem 0 0; padding: 0; columns: 2 28rem; column-gap: 3rem; max-width: none; }
+  .pustaka li { break-inside: avoid; padding-block: 0.5rem; font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+</style>

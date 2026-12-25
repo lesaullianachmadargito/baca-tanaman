@@ -16,8 +16,8 @@ const item: Item[] = [
   { teks: 'Satu elektroda di dalam floem jagung', x: [-40, 150], y: [-160, -50], lama: '190 detik', sinyal: true, k: 'fromm2013', garis: [{ w: 'aksi', d: potong(ambil('jagung-es', 'V'), [-40, 150]) }], balasan: 'Sinyal. Satu lonjakan belasan detik yang kembali tepat ke garis awal, ciri khas potensial aksi.' },
 ];
 ---
-<div class="triase" id="triase">
-  <p class="skor" role="status">Enam rekaman, tiga di antaranya gangguan. Kertasnya baru berwarna setelah kamu menjawab: merah muda berarti rekaman asli, putih berarti buatan.</p>
+<div class="triase" id="alat-triase">
+  <p class="skor" role="status">Enam rekaman, tiga di antaranya gangguan. Labelnya muncul setelah kamu menjawab.</p>
   <ol>
     {item.map((s, i) => (
       <li class="kertas" data-sinyal={String(s.sinyal)}>
@@ -32,7 +32,7 @@ const item: Item[] = [
   </ol>
 </div>
 <script>
-  const akar = document.querySelector<HTMLElement>('#triase')!;
+  const akar = document.querySelector<HTMLElement>('#alat-triase')!;
   let benar = 0; let dijawab = 0;
   akar.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-j]'); if (!b) return;
@@ -48,15 +48,15 @@ const item: Item[] = [
 <style>
   .triase { display: grid; gap: 1.25rem; }
   .skor { font-weight: 550; min-height: 3.2em; }
-  ol { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.25rem; }
-  li { display: grid; gap: 0.75rem; grid-template-rows: auto auto auto auto minmax(6.8em, auto); }
-  li:not([data-hasil]) { background: var(--polos); }
+  ol { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.5rem; align-items: start; }
+  li { display: grid; gap: 0.75rem; grid-template-rows: auto; }
+  li { background: var(--putih); align-content: start; transition: transform 200ms var(--loncat); } li[data-hasil='benar'] { box-shadow: 0 8px 0 #1f9e52; transform: translateY(-4px); } li[data-hasil='salah'] { box-shadow: 0 8px 0 var(--variasi); transform: translateY(-4px); }
   .nama { font-weight: 600; line-height: 1.3; min-height: 2.6em; }
   svg { width: 100%; height: 9rem; border-bottom: 1.5px solid var(--tinta); }
   path { fill: none; stroke: var(--w); stroke-width: 2.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
   .lama { font-size: 0.9375rem; text-align: right; margin-top: -0.5rem; }
   .jawab { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
   .jawab .tombol[aria-disabled] { cursor: default; } li[data-hasil] .tombol[aria-pressed='false'] { opacity: 0.5; }
-  .balasan { font-size: 1.0625rem; line-height: 1.45; visibility: hidden; } li[data-hasil] .balasan { visibility: visible; }
-  @media (max-width: 40rem) { li { grid-template-rows: none; } .nama { min-height: 0; } li:not([data-hasil]) .balasan { display: none; } }
+  .balasan { font-size: 1.0625rem; line-height: 1.45; display: none; } li[data-hasil] .balasan { display: block; animation: buka 400ms var(--loncat); }
+  @media (max-width: 40rem) { .nama { min-height: 0; } }
 </style>

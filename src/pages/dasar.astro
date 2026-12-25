@@ -1,6 +1,7 @@
 ---
 import Dasar from '../layouts/Dasar.astro';
-import Pembuka from '../components/Pembuka.astro';
+import Kepala from '../components/Kepala.astro';
+import Adegan from '../components/Adegan.astro';
 import Penggaris from '../components/dasar/Penggaris.astro';
 import DuaGaya from '../components/dasar/DuaGaya.astro';
 import LangkahAksi from '../components/dasar/LangkahAksi.astro';
@@ -8,51 +9,39 @@ import Banding from '../components/Banding.astro';
 import Tanya from '../components/Tanya.astro';
 import Kutip from '../components/Kutip.astro';
 import Lanjut from '../components/Lanjut.astro';
-import data from '../data/rekaman/grafik.json';
-import type { Titik } from '../lib/grafik';
 ---
-<Dasar judul="Dasar: dari mana listrik tanaman berasal" deskripsi="Tegangan membran, dua gaya pada ion, pompa proton, dan urutan ion pada potensial aksi tumbuhan." halaman="dasar">
-  <Pembuka judul="Dari mana listriknya" titik={data['jagung-es'].V as Titik[]} x={[-40, 150]} y={[-150, -55]} warna="aksi">
-    <p>Tidak ada baterai di dalam daun. Yang ada adalah garam yang terlarut, membran tipis, dan pompa yang bekerja tanpa henti. Dari tiga hal itu, setiap sel tumbuhan membuat tegangannya sendiri.</p>
-    <p>Listrik di sini bukan saraf. Tumbuhan tidak punya saraf atau otak, dan sinyal listrik bukan bukti bahwa ia merasa sakit <Kutip k="draguhn2020" />.</p>
-    <Fragment slot="asal">Satu potensial aksi di daun jagung yang ujungnya didinginkan dengan es <Kutip k="fromm2013" />, CC BY 3.0.</Fragment>
-  </Pembuka>
+<Dasar judul="Dari mana listrik tanaman berasal" deskripsi="Tegangan membran, dua gaya pada ion, pompa proton, dan urutan ion pada potensial aksi tumbuhan." halaman="dasar" latar="langit">
+  <Kepala bab="dasar" adegan={[['baterai', 'Baterai kecil'], ['gaya', 'Dua gaya'], ['denyut', 'Satu denyut'], ['saraf', 'Bukan saraf']]}><p>Tidak ada baterai di dalam daun. Yang ada garam, selaput tipis, dan pompa yang bekerja tanpa henti.</p></Kepala>
 
-  <section class="wadah bagian">
-    <div class="alur">
-      <h2>Setiap sel seperti baterai kecil</h2>
-      <p>Tusukkan elektroda sangat halus ke dalam sel, lalu bandingkan dengan cairan di luarnya. Bagian dalam hampir selalu negatif. Selisih ini disebut <b>potensial membran</b>, dan nilainya saat sel tenang disebut <b>potensial istirahat</b>.</p>
-    </div>
-    <Penggaris />
-  </section>
+  <Adegan id="baterai" judul="Setiap sel seperti baterai kecil" dalam="Istilahnya dan cara mengukurnya">
+    <p>Bagian dalam sel hampir selalu lebih negatif daripada luarnya. Selisih itulah tegangannya.</p>
+    <Penggaris slot="alat" />
+    <div slot="dalam" class="alur"><p>Selisih ini disebut <b>potensial membran</b>. Nilainya saat sel tenang disebut <b>potensial istirahat</b>. Peneliti mengukurnya dengan menusukkan elektroda sangat halus ke dalam sel, lalu membandingkannya dengan cairan di luar.</p><p>Tegangannya dijaga oleh pompa H⁺ yang memakai ATP. Kalau tenaganya habis, tegangan selnya ikut menyusut.</p></div>
+  </Adegan>
 
-  <section class="wadah bagian">
-    <div class="alur">
-      <h2>Dua gaya yang saling menahan</h2>
-      <p>Ion bergerak karena dua sebab: jumlahnya tidak sama di dua sisi membran, dan ia bermuatan. Lihat masing-masing gaya sendirian dulu, baru keduanya sekaligus.</p>
-    </div>
-    <DuaGaya />
-    <Tanya nama="gaya-tanya" soal="Kalium di luar sel naik dari 1 menjadi 10 mM. Apa yang terjadi pada tegangan imbang kalium?" pilihan={[
+  <Adegan id="gaya" latar="langit" judul="Dua gaya yang saling menahan" dalam="Uji pemahaman: kalium dinaikkan">
+    <p>Ion didorong oleh jumlahnya dan ditarik oleh muatannya. Lihat satu per satu, lalu keduanya sekaligus.</p>
+    <DuaGaya slot="alat" />
+    <Fragment slot="dalam"><Tanya nama="gaya-tanya" soal="Kalium di luar sel naik dari 1 menjadi 10 mM. Apa yang terjadi pada tegangan imbang kalium?" pilihan={[
       { teks: 'Makin negatif', balasan: 'Coba geser penggeser pada langkah 3. Selisih jumlah mengecil, jadi dorongan keluar melemah dan tarikan yang dibutuhkan untuk menahannya juga lebih kecil.' },
       { teks: 'Kurang negatif', benar: true, balasan: 'Selisih jumlah mengecil dari 100 kali menjadi 10 kali, sehingga tegangan imbangnya bergeser dari −116 ke −58 mV.' },
       { teks: 'Tidak berubah', balasan: 'Tegangan imbang bergantung pada perbandingan jumlah di luar dan di dalam. Kalau perbandingannya berubah, tegangannya ikut berubah.' },
-    ]} />
-  </section>
+    ]} /></Fragment>
+  </Adegan>
 
-  <section class="wadah bagian">
-    <div class="alur">
-      <h2>Satu denyut, empat tahap</h2>
-      <p>Saat rangsang cukup kuat, ion melintasi membran dalam urutan yang tetap. Hasilnya satu lonjakan tegangan yang disebut <b>potensial aksi</b>. Pada tumbuhan, lonjakan ini berlangsung dalam hitungan detik.</p>
-    </div>
-    <LangkahAksi />
-  </section>
+  <Adegan id="denyut" judul="Satu denyut, empat tahap">
+    <p>Begitu rangsangnya cukup kuat, ion menyeberang dalam urutan yang tetap. Lonjakan yang muncul disebut <b>potensial aksi</b>.</p>
+    <LangkahAksi slot="alat" />
+  </Adegan>
 
-  <section class="wadah bagian">
-    <div class="alur">
-      <h2>Mirip saraf, tetapi bukan saraf</h2>
-      <p>Aturannya sama: lonjakan muncul utuh atau tidak muncul sama sekali. Bahan dan akibatnya berbeda.</p>
-    </div>
-    <Banding keterangan="Perbandingan potensial aksi tumbuhan dan saraf hewan" kolom={['Tumbuhan', 'Saraf hewan']} baris={[
+  <Adegan id="saraf" latar="langit" judul="Mirip saraf, tetapi bukan saraf" dalam="Bandingkan baris demi baris">
+    <p>Tumbuhan tidak punya saraf atau otak. Sinyal listriknya bukan bukti bahwa ia merasa sakit <Kutip k="draguhn2020" />.</p>
+    <div slot="alat" class="kertas"><Tanya nama="saraf-tanya" soal="Kenapa keluarnya klorida justru menaikkan tegangan di dalam sel?" pilihan={[
+      { teks: 'Klorida bermuatan negatif, jadi bagian dalam kehilangan muatan negatif', benar: true, balasan: 'Kehilangan muatan negatif sama akibatnya dengan mendapat muatan positif: tegangan di dalam sel naik.' },
+      { teks: 'Klorida mendorong natrium masuk ke dalam sel', balasan: 'Natrium berperan pada saraf hewan. Pada potensial aksi tumbuhan, peran itu dipegang klorida yang keluar.' },
+      { teks: 'Klorida bermuatan positif', balasan: 'Perhatikan tandanya: Cl⁻ bermuatan negatif.' },
+    ]} /></div>
+    <Fragment slot="dalam"><Banding keterangan="Perbandingan potensial aksi tumbuhan dan saraf hewan" kolom={['Tumbuhan', 'Saraf hewan']} baris={[
       ['Yang menaikkan tegangan', 'Klorida keluar, dipicu kalsium', 'Natrium masuk'],
       ['Yang menurunkannya lagi', 'Kalium keluar, dibantu pompa H⁺', 'Kalium keluar'],
       ['Lama satu denyut', 'Lebih dari 10 detik pada Arabidopsis, sekitar 1 detik pada Venus flytrap', 'Sekitar 0,001 detik'],
@@ -60,12 +49,7 @@ import type { Titik } from '../lib/grafik';
       ['Akibat pada sel', 'Garam ikut keluar, tekanan air di sel bisa turun', 'Garam yang hilang sangat sedikit'],
     ]} />
     <p class="asal">Sumber: <Kutip k={['klejchova2021', 'cuin2018', 'hedrich2023']} /></p>
-    <p>Baris terakhir menjelaskan gerak putri malu. Garam keluar dari sel di pangkal tangkai, air menyusul, sel kehilangan tekanan, lalu tangkai terkulai <Kutip k="hagihara2020" />.</p>
-    <Tanya nama="saraf-tanya" soal="Kenapa keluarnya klorida justru menaikkan tegangan di dalam sel?" pilihan={[
-      { teks: 'Klorida bermuatan negatif, jadi bagian dalam kehilangan muatan negatif', benar: true, balasan: 'Kehilangan muatan negatif sama akibatnya dengan mendapat muatan positif: tegangan di dalam sel naik.' },
-      { teks: 'Klorida mendorong natrium masuk ke dalam sel', balasan: 'Natrium berperan pada saraf hewan. Pada potensial aksi tumbuhan, peran itu dipegang klorida yang keluar.' },
-      { teks: 'Klorida bermuatan positif', balasan: 'Perhatikan tandanya: Cl⁻ bermuatan negatif.' },
-    ]} />
-  </section>
+    <p>Baris terakhir menjelaskan gerak putri malu. Garam keluar dari sel di pangkal tangkai, air menyusul, sel kehilangan tekanan, lalu tangkai terkulai <Kutip k="hagihara2020" />.</p></Fragment>
+  </Adegan>
   <Lanjut dari="dasar" />
 </Dasar>

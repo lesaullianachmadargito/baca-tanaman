@@ -1,15 +1,21 @@
 ---
+/** Akhir bab: mencatat bab sebagai sudah dibaca, lalu mengajak ke perhentian berikutnya. */
 import { BAB, type SlugBab } from '../lib/bab';
 import { tautan } from '../lib/sumber';
+import Ikon from './Ikon.astro';
 interface Props { dari: SlugBab }
-const b = BAB[BAB.findIndex((x) => x.slug === Astro.props.dari) + 1];
+const { dari } = Astro.props;
+const b = BAB[BAB.findIndex((x) => x.slug === dari) + 1];
+const ke = b ? { url: `${b.slug}/`, judul: b.judul, isi: b.isi, gambar: b.gambar, l: b.l, t: b.t, latar: b.latar, kata: 'Lanjut ke perhentian berikutnya' } : { url: 'kuis/', judul: 'Tebak sinyalnya', isi: 'Lima perhentian selesai. Sekarang baca rekaman asli tanpa petunjuk.', gambar: 'gelombang', l: 594, t: 491, latar: 'bunga', kata: 'Terakhir, uji dirimu' };
 ---
-<nav class="wadah" aria-label="Bab berikutnya">
-  <a href={tautan(`${b.slug}/`)}><span class="kecil">Bab berikutnya: {b.judul}</span><span class="judul">{b.tanya}</span></a>
+<nav class={`lanjut panggung l-${ke.latar}`} aria-label="Bab berikutnya" data-tamat={dari}>
+  <a class="wadah" href={tautan(ke.url)}><span class="teks"><span class="kata">{ke.kata}</span><span class="judul">{ke.judul}</span><span>{ke.isi}</span><span class="tombol gelap-t">Buka<Ikon n="maju" /></span></span><img class="lompat-keluar" src={tautan(`gambar/3d/${ke.gambar}.webp`)} width={ke.l} height={ke.t} loading="lazy" alt="" /></a>
 </nav>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tamat]').forEach((n) => new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); try { const s = new Set<string>(JSON.parse(localStorage.getItem('selesai') ?? '[]')); s.add(n.dataset.tamat!); localStorage.setItem('selesai', JSON.stringify([...s])); } catch {} }, { threshold: 0.4 }).observe(n));
+</script>
 <style>
-  nav { margin-top: clamp(4rem, 9vw, 7rem); }
-  a { display: grid; gap: 0.5rem; text-decoration: none; background: var(--tinta); color: var(--putih); border-radius: 12px; padding: clamp(1.5rem, 4vw, 3rem); }
-  .judul { font-size: clamp(1.6rem, 3.4vw, 2.5rem); max-width: 24ch; }
-  a:hover .judul { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.14em; }
+  a { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem; align-items: center; padding-block: clamp(3rem, 6vw, 5rem); text-decoration: none; } .teks { display: grid; gap: 0.8rem; justify-items: start; font-size: 1.1875rem; line-height: 1.4; } .kata { font-weight: 700; } .judul { font-size: clamp(2.3rem, 5vw, 4.25rem); letter-spacing: -0.05em; line-height: 0.96; } .tombol { margin-top: 0.8rem; }
+  img { width: 100%; height: auto; max-height: 22rem; object-fit: contain; } a:hover .tombol { transform: translateY(-2px); }
+  @media (max-width: 48rem) { a { grid-template-columns: minmax(0, 1fr); } img { max-height: 13rem; } }
 </style>

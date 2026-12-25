@@ -1,0 +1,34 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import Adegan from '../components/Adegan.astro';
+import Tanya from '../components/Tanya.astro';
+import TebakSinyal from '../components/latihan/TebakSinyal.astro';
+---
+<Dasar judul="Kuis: tebak sinyalnya" deskripsi="Tebak jenis sinyal dari tujuh rekaman asli, lalu uji pemahamanmu dengan empat soal." halaman="kuis" latar="jingga">
+  <section class="panggung di-warna l-jingga buka"><div class="wadah"><h1>Tebak sinyalnya</h1><p class="pengantar">Tujuh rekaman tanpa nama. Kamu hanya punya bentuk garis, jam, dan letak elektrodanya, sama seperti peneliti saat pertama membuka data.</p><TebakSinyal /></div></section>
+  <Adegan id="paham" judul="Empat soal lagi"><p>Masing-masing dari bab yang berbeda. Tidak ada nilai, dan setiap jawaban diberi penjelasan.</p><div slot="alat" class="soal">
+    <Tanya nama="l1" soal="Dari mana tenaga yang membuat bagian dalam sel tanaman negatif?" pilihan={[
+      { teks: 'Dari pompa yang mendorong H⁺ keluar', benar: true, balasan: 'Pompa itu memakai ATP. Kalau tenaganya habis, tegangan selnya ikut menyusut.' },
+      { teks: 'Dari elektron yang mengalir lewat batang', balasan: 'Listrik di tanaman dibawa ion yang menyeberangi membran, bukan elektron yang mengalir seperti di kabel.' },
+      { teks: 'Dari listrik di dalam tanah', balasan: 'Setiap sel membuat tegangannya sendiri, juga sel yang tidak menyentuh tanah.' },
+    ]} />
+    <Tanya nama="l2" soal="Rambut Venus flytrap tersentuh sekali, lalu tidak ada apa-apa lagi. Kenapa jebakannya biasanya tetap terbuka?" pilihan={[
+      { teks: 'Karena satu sentuhan tidak pernah membuat sinyal', balasan: 'Satu sentuhan yang cukup kuat sudah membuat potensial aksi. Yang kurang adalah hitungan keduanya.' },
+      { teks: 'Karena kalsiumnya belum mencapai ambang, lalu surut', benar: true, balasan: 'Tiap potensial aksi menambah kalsium. Tanpa yang kedua dalam waktu dekat, kalsiumnya turun lagi dan hitungannya hilang.' },
+      { teks: 'Karena jebakannya hanya menutup di malam hari', balasan: 'Yang dihitung adalah potensial aksinya, bukan jamnya.' },
+    ]} />
+    <Tanya nama="l3" soal="Garis rekamanmu bergetar rapi 50 kali per detik. Apa dugaan pertamamu?" pilihan={[
+      { teks: 'Tanamannya sedang stres', balasan: 'Sinyal tanaman berlangsung sekitar satu detik sampai berjam-jam. Getaran 50 kali per detik jauh terlalu cepat.' },
+      { teks: 'Dengung dari listrik rumah', benar: true, balasan: 'Listrik PLN bergetar 50 kali per detik. Cabut pengisi daya, pendekkan kabel, lalu rekam lagi.' },
+      { teks: 'Potensial aksi beruntun', balasan: 'Potensial aksi tanaman butuh jeda untuk pulih, jadi tidak mungkin menyala 50 kali per detik.' },
+    ]} />
+    <Tanya nama="l4" soal="Berita menulis: AI mengenali tanaman haus dengan akurasi 99%. Apa yang pertama kamu tanyakan?" pilihan={[
+      { teks: 'Berapa tanamannya, dan apakah tanaman ujinya baru', benar: true, balasan: 'Bila potongan rekaman dari tanaman yang sama ada di data latih dan data uji, model bisa menghafal tanamannya, bukan mengenali hausnya.' },
+      { teks: 'Seberapa mahal komputernya', balasan: 'Harga komputer tidak mengubah cara mengujinya.' },
+      { teks: 'Berapa juta potongan rekamannya', balasan: 'Sejuta potongan dari lima tanaman tetap hanya lima tanaman.' },
+    ]} />
+  </div></Adegan>
+</Dasar>
+<style>
+  .buka { margin-top: calc(var(--kepala) * -1); padding-block: calc(var(--kepala) + 2rem) clamp(3.5rem, 7vw, 6rem); } .buka .wadah { display: grid; gap: 1.75rem; } .pengantar { max-width: 46ch; } .soal { display: grid; gap: 3.5rem; }
+</style>

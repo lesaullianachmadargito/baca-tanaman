@@ -1,91 +1,82 @@
 ---
 import Dasar from '../layouts/Dasar.astro';
-import Pembuka from '../components/Pembuka.astro';
+import Kepala from '../components/Kepala.astro';
+import Adegan from '../components/Adegan.astro';
 import Kutip from '../components/Kutip.astro';
+import Banding from '../components/Banding.astro';
+import Lanjut from '../components/Lanjut.astro';
 import Grafik from '../components/Grafik.astro';
 import Batang from '../components/Batang.astro';
-import Banding from '../components/Banding.astro';
 import Tanya from '../components/Tanya.astro';
-import Lanjut from '../components/Lanjut.astro';
 import LabFlytrap from '../components/kasus/LabFlytrap.astro';
 import Hitungan from '../components/kasus/Hitungan.astro';
 import DaunLuka from '../components/kasus/DaunLuka.astro';
-import { ambil, MULAI, titikFlytrap } from '../lib/rekaman';
+import { ambil, MULAI } from '../lib/rekaman';
 import type { Titik } from '../lib/grafik';
 import { tautan } from '../lib/sumber';
 // Dibaca tangan dari Gambar 2 Fromm dkk. 2013 (sumbu kanan).
 const co2Es: Titik[] = [[-4, 15.4], [1, 15.3], [7, 15.4], [13, 15.5], [19, 15.3], [24, 15.3], [30, 15.4]];
 const co2Potong: Titik[] = [[-5, 14.7], [0, 14.7], [6, 14.9], [12, 14.6], [18, 13.8], [24, 11.2], [30, 7.1]];
 const kering = (n: 'gandum-panas-cahaya' | 'gandum-kering7' | 'gandum-kering14') => ambil(n, 'dU', MULAI[n]);
-const bab = [['flytrap', 'Venus flytrap'], ['putri-malu', 'Putri malu'], ['jagung', 'Jagung'], ['gandum', 'Gandum'], ['luka', 'Daun yang digigit'], ['indonesia', 'Tanaman di sekitar kita']];
 ---
-<Dasar judul="Kasus nyata: sinyal listrik pada tanaman sungguhan" deskripsi="Rekaman asli dari Venus flytrap, putri malu, jagung, dan gandum, serta apa yang sudah diketahui pada padi, tomat, cabai, dan sawit." halaman="kasus">
-  <Pembuka judul="Kasus dari tanaman sungguhan" titik={titikFlytrap('kuat')} x={[0, 4.05]} y={[-38, 10]} warna="aksi">
-    <p>Setiap kasus di sini berangkat dari satu pertanyaan dan satu percobaan yang bisa kamu periksa datanya. Tebak dulu sebelum melihat hasilnya. Tebakan yang salah pun membantu ingatan.</p>
-    <nav aria-label="Kasus di halaman ini" class="loncat">{bab.map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
-    <Fragment slot="asal">Dua potensial aksi beruntun pada Venus flytrap, dalam empat detik <Kutip k="burri2020" />, CC BY 4.0.</Fragment>
-  </Pembuka>
+<Dasar judul="Kisah nyata: tanaman yang menghitung" deskripsi="Rekaman asli dari Venus flytrap, putri malu, jagung, dan gandum, serta apa yang sudah diketahui pada padi, tomat, cabai, dan sawit." halaman="kasus" latar="kuning">
+  <Kepala bab="kasus" adegan={[['flytrap', 'Venus flytrap'], ['putri-malu', 'Putri malu'], ['jagung', 'Jagung'], ['gandum', 'Gandum'], ['luka', 'Daun yang digigit'], ['indonesia', 'Di sekitar kita']]}><p>Enam tanaman, enam percobaan. Tebak dulu sebelum melihat hasilnya, karena tebakan yang salah pun membantu ingatan.</p></Kepala>
 
-  <section class="wadah bagian" id="flytrap">
-    <div class="alur"><h2>Venus flytrap menghitung denyut</h2><p>Di permukaan dalam jebakannya ada beberapa rambut peraba. Mencerna mangsa itu mahal, jadi jebakan perlu yakin bahwa yang datang memang mangsa. Caranya dengan menghitung.</p><p>Peneliti di Swiss mendorong satu rambut dengan alat yang gerakannya diatur komputer, sambil merekam tegangannya. Lima rekaman itu ada di bawah.</p></div>
-    <figure class="foto"><img src={tautan('gambar/flytrap-alat.webp')} width="1500" height="930" loading="lazy" alt="Foto dekat jebakan Venus flytrap yang terbuka, diapit dua batang logam, dengan ujung alat pengukur gaya menyentuh salah satu rambut peraba di permukaan merahnya" /><figcaption class="asal">Percobaan aslinya. Dua batang logam (<i lang="en">metal levers</i>) mengukur gaya katupan, ujung alat biru mendorong rambut peraba (<i lang="en">sensory hairs</i>). Foto: <Kutip k="burri2020" />, CC BY 4.0, dipotong dari Gambar 1.</figcaption></figure>
-    <LabFlytrap />
-    <div class="alur"><h3>Ingatan yang terbuat dari kalsium</h3><p>Kenapa dua denyut, dan kenapa harus berdekatan? Setiap potensial aksi menaikkan kalsium di dalam sel, lalu kadarnya turun lagi. Denyut kedua yang datang cukup cepat menumpuk di atas sisa yang pertama. Ini hitungan kimia, bukan pikiran.</p></div>
-    <Hitungan />
-  </section>
+  <Adegan id="flytrap" latar="kuning" judul="Venus flytrap menghitung sampai dua" dalam="Ingatan yang terbuat dari kalsium, dan foto percobaannya">
+    <p>Mencerna mangsa itu mahal. Jadi jebakannya menunggu bukti kedua sebelum menutup. Dorong rambutnya, lihat denyutnya.</p>
+    <LabFlytrap slot="alat" />
+    <Fragment slot="dalam"><div class="alur"><p>Kenapa dua denyut, dan kenapa harus berdekatan? Setiap potensial aksi menaikkan kalsium di dalam sel, lalu kadarnya turun lagi. Denyut kedua yang datang cukup cepat menumpuk di atas sisa yang pertama. Ini hitungan kimia, bukan pikiran.</p></div><Hitungan />
+    <figure class="foto"><img src={tautan('gambar/flytrap-alat.webp')} width="1500" height="930" loading="lazy" alt="Foto dekat jebakan Venus flytrap yang terbuka, diapit dua batang logam, dengan ujung alat pengukur gaya menyentuh salah satu rambut peraba di permukaan merahnya" /><figcaption class="asal">Percobaan aslinya. Dua batang logam (<i lang="en">metal levers</i>) mengukur gaya katupan, ujung alat biru mendorong rambut peraba (<i lang="en">sensory hairs</i>). Foto: <Kutip k="burri2020" />, CC BY 4.0, dipotong dari Gambar 1.</figcaption></figure></Fragment>
+  </Adegan>
 
-  <section class="wadah bagian" id="putri-malu">
-    <div class="alur"><h2>Putri malu dan gunanya terkulai</h2><p>Percobaan di beranda memakai rekaman ini. Dengan air es, sinyal melewati E1 dan E2 di tangkai lalu berhenti sebelum batang. Dengan api, sinyal menembus sampai E3 di batang.</p></div>
-    <div class="dua">
-      <Grafik judul="Setetes air es" uraian="E1 turun sampai minus 137 milivolt dan E2 sampai minus 82 milivolt dalam dua detik, E3 di batang tetap mendatar." jenis="rekaman" seri={[{ id: 'e1', nama: 'E1', warna: 'aksi', titik: ambil('mimosa-es', 'E1', MULAI['mimosa-es']) }, { id: 'e2', nama: 'E2', warna: 'cahaya', titik: ambil('mimosa-es', 'E2', MULAI['mimosa-es']) }, { id: 'e3', nama: 'E3, batang', warna: 'tinta', titik: ambil('mimosa-es', 'E3', MULAI['mimosa-es']) }]} x={[-1, 16]} y={[-150, 10]} langkahX={5} langkahY={50}><Fragment slot="asal"><Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar.</Fragment></Grafik>
-      <Grafik judul="Nyala api" uraian="E1 dan E2 turun dalam empat detik dan tetap rendah. E3 di batang menyusul turun sampai minus 96 milivolt." jenis="rekaman" seri={[{ id: 'e1', nama: 'E1', warna: 'aksi', titik: ambil('mimosa-api', 'E1', MULAI['mimosa-api']) }, { id: 'e2', nama: 'E2', warna: 'cahaya', titik: ambil('mimosa-api', 'E2', MULAI['mimosa-api']) }, { id: 'e3', nama: 'E3, batang', warna: 'tinta', titik: ambil('mimosa-api', 'E3', MULAI['mimosa-api']) }]} x={[-1, 16]} y={[-150, 10]} langkahX={5} langkahY={50}><Fragment slot="asal"><Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar.</Fragment></Grafik>
-    </div>
-    <Tanya nama="k-malu" soal="Apa keuntungan terkulai bagi putri malu?" pilihan={[
+  <Adegan id="putri-malu" judul="Putri malu terkulai supaya tidak dimakan" dalam="Rekaman lengkapnya di tiga elektroda">
+    <p>Terkulai butuh tenaga dan membuat daun berhenti menangkap cahaya sebentar. Pasti ada gunanya.</p>
+    <Fragment slot="alat"><Tanya nama="k-malu" soal="Apa keuntungan terkulai bagi putri malu?" pilihan={[
       { teks: 'Menghemat air saat siang', balasan: 'Itu gagasan yang masuk akal, tetapi bukan yang diuji di percobaan berikut. Lihat datanya di bawah.' },
       { teks: 'Belalang makan lebih sedikit', benar: true, balasan: 'Daun yang tidak bisa bergerak kehilangan bobot sekitar dua kali lebih banyak, dan belalang bertahan lebih lama di sana.' },
       { teks: 'Tidak ada, hanya kebetulan', balasan: 'Ada percobaan yang mengukurnya langsung. Lihat datanya di bawah.' },
     ]} />
-    <Batang judul="Bobot daun yang hilang dimakan belalang" satuan=" %" desimal={1} maks={45} grup={[
+    <div class="tunggu"><Batang judul="Bobot daun yang hilang dimakan belalang" satuan=" %" desimal={1} maks={45} grup={[
       { nama: 'Gerak daun dihentikan dengan zat kimia', isi: [{ nama: 'Tidak bisa bergerak', v: 38.0, warna: 'variasi' }, { nama: 'Bisa bergerak', v: 18.9, warna: 'tinta' }] },
       { nama: 'Gerak daun dihentikan dengan penyuntingan gen', isi: [{ nama: 'Tidak bisa bergerak', v: 30.7, warna: 'variasi' }, { nama: 'Bisa bergerak', v: 15.3, warna: 'tinta' }] },
-    ]}><b>Hasil pengukuran.</b> <Kutip k="hagihara2022" /></Batang>
-  </section>
+    ]}><b>Hasil pengukuran.</b> <Kutip k="hagihara2022" /></Batang></div></Fragment>
+    <Fragment slot="dalam"><p>Percobaan di beranda memakai rekaman ini. Dengan air es, sinyal melewati E1 dan E2 di tangkai lalu berhenti sebelum batang. Dengan api, sinyal menembus sampai E3 di batang.</p>
+    <div class="dua"><Grafik judul="Setetes air es" uraian="E1 turun sampai minus 137 milivolt dan E2 sampai minus 82 milivolt dalam dua detik, E3 di batang tetap mendatar." jenis="rekaman" seri={[{ id: 'e1', nama: 'E1', warna: 'aksi', titik: ambil('mimosa-es', 'E1', MULAI['mimosa-es']) }, { id: 'e2', nama: 'E2', warna: 'cahaya', titik: ambil('mimosa-es', 'E2', MULAI['mimosa-es']) }, { id: 'e3', nama: 'E3, batang', warna: 'tinta', titik: ambil('mimosa-es', 'E3', MULAI['mimosa-es']) }]} x={[-1, 16]} y={[-150, 10]} langkahX={5} langkahY={50}><Fragment slot="asal"><Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar.</Fragment></Grafik>
+    <Grafik judul="Nyala api" uraian="E1 dan E2 turun dalam empat detik dan tetap rendah. E3 di batang menyusul turun sampai minus 96 milivolt." jenis="rekaman" seri={[{ id: 'e1', nama: 'E1', warna: 'aksi', titik: ambil('mimosa-api', 'E1', MULAI['mimosa-api']) }, { id: 'e2', nama: 'E2', warna: 'cahaya', titik: ambil('mimosa-api', 'E2', MULAI['mimosa-api']) }, { id: 'e3', nama: 'E3, batang', warna: 'tinta', titik: ambil('mimosa-api', 'E3', MULAI['mimosa-api']) }]} x={[-1, 16]} y={[-150, 10]} langkahX={5} langkahY={50}><Fragment slot="asal"><Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar.</Fragment></Grafik></div></Fragment>
+  </Adegan>
 
-  <section class="wadah bagian" id="jagung">
-    <div class="alur"><h2>Dua sinyal di daun jagung, dua akibat</h2><p>Ujung daun jagung diberi es atau dipotong. Sepuluh sentimeter dari sana, tegangan di dalam floem, pembuluh pengangkut gula, direkam. Alatnya tidak biasa: jarum mulut kutu daun yang sudah menancap di floem dipotong, lalu dipakai sebagai kawat penghubung.</p></div>
-    <Tanya nama="k-jagung" soal="Mana yang membuat daun menyerap lebih sedikit CO₂?" pilihan={[
+  <Adegan id="jagung" latar="kuning" judul="Dua sinyal di jagung, dua akibat" dalam="Cara merekamnya, dan satu hal yang mengganjal">
+    <p>Ujung daunnya diberi es atau dipotong. Satu di antaranya membuat seluruh daun berhenti bekerja sebentar.</p>
+    <Fragment slot="alat"><div class="kertas"><Tanya nama="k-jagung" soal="Mana yang membuat daun menyerap lebih sedikit CO₂?" pilihan={[
       { teks: 'Es, karena lonjakannya paling tinggi', balasan: 'Lonjakannya memang tinggi dan cepat, tetapi penyerapan CO₂ tidak berubah. Besar lonjakan tidak sama dengan besar akibat.' },
       { teks: 'Potongan', benar: true, balasan: 'Sesudah dipotong, penyerapan CO₂ turun menjadi kira-kira separuhnya dalam 30 menit.' },
       { teks: 'Keduanya sama', balasan: 'Datanya berbeda jelas. Bandingkan dua garis di grafik CO₂.' },
-    ]} />
-    <div class="dua">
-      <Grafik judul="Tegangan di dalam floem" uraian="Es memicu satu lonjakan pendek ke arah atas. Potongan memicu perubahan lambat ke arah bawah yang bertahan ratusan detik." jenis="rekaman" seri={[{ id: 'es', nama: 'Diberi es', warna: 'aksi', titik: ambil('jagung-es', 'V') }, { id: 'potong', nama: 'Dipotong', warna: 'variasi', titik: ambil('jagung-potong', 'V') }]} x={[-40, 300]} y={[-200, -50]} langkahX={100} langkahY={50}><Fragment slot="asal"><Kutip k="fromm2013" />, CC BY 3.0, dibaca ulang dari gambar. Dua daun berbeda. Lonjakan sangat singkat tepat saat daun dipotong tidak ikut dibaca ulang.</Fragment></Grafik>
-      <Grafik judul="Penyerapan CO₂ sesudahnya" uraian="Setelah es penyerapan CO2 tetap sekitar 15. Setelah dipotong turun dari 15 menjadi 7 dalam 30 menit." jenis="rekaman" seri={[{ id: 'es', nama: 'Diberi es', warna: 'aksi', titik: co2Es }, { id: 'potong', nama: 'Dipotong', warna: 'variasi', titik: co2Potong }]} x={[-5, 30]} y={[0, 18]} langkahX={10} langkahY={5} waktu="menit" satuan="µmol" labelY="CO₂ (µmol per m² per detik)" desimal={0} desimalY={1}><Fragment slot="asal"><Kutip k="fromm2013" />, CC BY 3.0, rata-rata, dibaca ulang dari gambar.</Fragment></Grafik>
-    </div>
-    <p>Ada satu hal yang mengganjal. Penulisnya menyebut sinyal potongan ini potensial variasi, padahal bagian panjangnya bergerak ke bawah, menjadi lebih negatif. Mereka sendiri menulis bahwa penyebabnya belum jelas. Penamaan sinyal tanaman belum serapi buku pelajaran, jadi periksa bentuk dan arahnya, bukan hanya namanya.</p>
-  </section>
+    ]} /></div>
+    <div class="dua tunggu"><Grafik judul="Tegangan di dalam floem" uraian="Es memicu satu lonjakan pendek ke arah atas. Potongan memicu perubahan lambat ke arah bawah yang bertahan ratusan detik." jenis="rekaman" seri={[{ id: 'es', nama: 'Diberi es', warna: 'aksi', titik: ambil('jagung-es', 'V') }, { id: 'potong', nama: 'Dipotong', warna: 'variasi', titik: ambil('jagung-potong', 'V') }]} x={[-40, 300]} y={[-200, -50]} langkahX={100} langkahY={50}><Fragment slot="asal"><Kutip k="fromm2013" />, CC BY 3.0, dibaca ulang dari gambar. Dua daun berbeda. Lonjakan sangat singkat tepat saat daun dipotong tidak ikut dibaca ulang.</Fragment></Grafik>
+    <Grafik judul="Penyerapan CO₂ sesudahnya" uraian="Setelah es penyerapan CO2 tetap sekitar 15. Setelah dipotong turun dari 15 menjadi 7 dalam 30 menit." jenis="rekaman" seri={[{ id: 'es', nama: 'Diberi es', warna: 'aksi', titik: co2Es }, { id: 'potong', nama: 'Dipotong', warna: 'variasi', titik: co2Potong }]} x={[-5, 30]} y={[0, 18]} langkahX={10} langkahY={5} waktu="menit" satuan="µmol" labelY="CO₂ (µmol per m² per detik)" desimal={0} desimalY={1}><Fragment slot="asal"><Kutip k="fromm2013" />, CC BY 3.0, rata-rata, dibaca ulang dari gambar.</Fragment></Grafik></div></Fragment>
+    <div slot="dalam" class="alur"><p>Tegangannya direkam di dalam floem, pembuluh pengangkut gula, sepuluh sentimeter dari ujung daun. Alatnya tidak biasa: jarum mulut kutu daun yang sudah menancap di floem dipotong, lalu dipakai sebagai kawat penghubung.</p><p>Penulisnya menyebut sinyal potongan ini potensial variasi, padahal bagian panjangnya bergerak ke bawah, menjadi lebih negatif. Mereka sendiri menulis bahwa penyebabnya belum jelas. Penamaan sinyal tanaman belum serapi buku pelajaran, jadi periksa bentuk dan arahnya, bukan hanya namanya.</p></div>
+  </Adegan>
 
-  <section class="wadah bagian" id="gandum">
-    <div class="alur"><h2>Gandum yang kehausan</h2><p>Sebagian daun gandum dihangatkan dan disinari cahaya biru, lalu sinyalnya direkam 5 cm dari sana. Percobaan diulang pada tanaman yang disiram, yang tanahnya kering 7 hari, dan yang kering 14 hari.</p></div>
-    <Grafik judul="Rangsang sama, tanah berbeda" uraian="Pada tanaman disiram sinyal mencapai sekitar 8 milivolt. Pada kekeringan 7 hari sekitar 20 milivolt. Pada kekeringan 14 hari hampir tidak ada sinyal." jenis="rekaman" seri={[{ id: 'k7', nama: 'Kering 7 hari', warna: 'sistem', titik: kering('gandum-kering7') }, { id: 'siram', nama: 'Disiram', warna: 'aksi', titik: kering('gandum-panas-cahaya') }, { id: 'k14', nama: 'Kering 14 hari', warna: 'variasi', titik: kering('gandum-kering14') }]} x={[-6, 30]} y={[0, 22]} langkahX={10} langkahY={5} waktu="menit" desimalY={1} labelY="Hiperpolarisasi (mV)" penanda={[{ t: 0, teks: 'rangsang' }]}><Fragment slot="asal"><Kutip k="yudina2023" />, CC BY 4.0, satu contoh rekaman tiap perlakuan, dibaca ulang dari gambar.</Fragment></Grafik>
-    <p>Pada contoh ini sinyalnya membesar setelah kering 7 hari dan hampir hilang setelah 14 hari. Rata-rata semua tanamannya searah, tetapi kenaikan di hari ke-7 belum cukup kuat secara statistik. Kalau polanya benar, sinyal yang kecil bisa berarti tanaman sehat, bisa juga berarti tanaman sudah terlalu kering. Membaca sinyal butuh konteks.</p>
-  </section>
+  <Adegan id="gandum" judul="Gandum yang kehausan" tata="samping" dalam="Seberapa kuat buktinya">
+    <p>Rangsangnya sama: hangat dan cahaya biru. Yang berbeda hanya kapan tanahnya terakhir disiram.</p><p>Sinyalnya membesar setelah kering 7 hari, lalu hampir hilang setelah 14 hari.</p>
+    <Fragment slot="alat"><Grafik judul="Rangsang sama, tanah berbeda" uraian="Pada tanaman disiram sinyal mencapai sekitar 8 milivolt. Pada kekeringan 7 hari sekitar 20 milivolt. Pada kekeringan 14 hari hampir tidak ada sinyal." jenis="rekaman" seri={[{ id: 'k7', nama: 'Kering 7 hari', warna: 'sistem', titik: kering('gandum-kering7') }, { id: 'siram', nama: 'Disiram', warna: 'aksi', titik: kering('gandum-panas-cahaya') }, { id: 'k14', nama: 'Kering 14 hari', warna: 'variasi', titik: kering('gandum-kering14') }]} x={[-6, 30]} y={[0, 22]} langkahX={10} langkahY={5} waktu="menit" desimalY={1} labelY="Hiperpolarisasi (mV)" penanda={[{ t: 0, teks: 'rangsang' }]}><Fragment slot="asal"><Kutip k="yudina2023" />, CC BY 4.0, satu contoh rekaman tiap perlakuan, dibaca ulang dari gambar.</Fragment></Grafik></Fragment>
+    <p slot="dalam">Sinyalnya direkam 5 cm dari titik rangsang. Rata-rata semua tanamannya searah dengan contoh ini, tetapi kenaikan di hari ke-7 belum cukup kuat secara statistik. Kalau polanya benar, sinyal yang kecil bisa berarti tanaman sehat, bisa juga berarti tanaman sudah terlalu kering. Membaca sinyal butuh konteks.</p>
+  </Adegan>
 
-  <section class="wadah bagian" id="luka">
-    <div class="alur"><h2>Satu daun digigit, daun lain bersiap</h2><p>Pada Arabidopsis, tanaman kecil andalan laboratorium, luka di satu daun mengubah tegangan di daun lain. Daun yang menerima sinyal itu kemudian membuat hormon pertahanan <Kutip k="mousavi2013" />.</p></div>
-    <DaunLuka />
-    <div class="alur"><h3>Apa yang sebenarnya membawa kabarnya?</h3><p>Pertanyaan ini belum selesai. Ada tiga jawaban yang sedang diuji, dan ketiganya punya data.</p></div>
-    <Banding keterangan="Tiga usulan pembawa sinyal luka" kolom={['Gagasannya', 'Yang perlu diingat']} baris={[
+  <Adegan id="luka" latar="kuning" judul="Satu daun digigit, daun lain bersiap" dalam="Apa yang sebenarnya membawa kabarnya?">
+    <p>Pada Arabidopsis, luka di satu daun mengubah tegangan di daun lain. Daun penerimanya lalu membuat hormon pertahanan <Kutip k="mousavi2013" />.</p>
+    <DaunLuka slot="alat" />
+    <Fragment slot="dalam"><p>Pertanyaan ini belum selesai. Ada tiga jawaban yang sedang diuji, dan ketiganya punya data.</p><Banding keterangan="Tiga usulan pembawa sinyal luka" kolom={['Gagasannya', 'Yang perlu diingat']} baris={[
       ['Glutamat', 'Asam amino yang bocor dari luka membuka saluran ion di sel penerima (Toyota dkk. 2018)', 'Kadar yang dipakai di percobaan jauh di atas perkiraan kadar alaminya'],
       ['Asam amino yang hanyut', 'Gelombang kalsium hanya jejak dari zat yang menyebar dan terbawa aliran air (Bellandi dkk. 2022)', 'Menjelaskan perambatan tanpa perlu estafet dari sel ke sel'],
       ['Enzim TGG1 dan TGG2', 'Protein dari luka terbawa pembuluh kayu dan memicu sinyal di daun lain (Gao dkk. 2023)', 'Enzim ini khas kerabat kubis, jadi belum tentu berlaku pada semua tanaman'],
     ]} />
-    <p class="asal">Sumber: <Kutip k={['toyota2018', 'klejchova2021', 'bellandi2022', 'gao2023']} /></p>
-  </section>
+    <p class="asal">Sumber: <Kutip k={['toyota2018', 'klejchova2021', 'bellandi2022', 'gao2023']} /></p></Fragment>
+  </Adegan>
 
-  <section class="wadah bagian" id="indonesia">
-    <div class="alur"><h2>Tanaman di sekitar kita</h2><p>Banyak alat dijual atau dilaporkan sebagai pembaca sinyal tanaman, padahal yang diukur sifat listrik jaringannya. Dua hal itu berbeda. Kolom kedua menjelaskan mana yang mana.</p></div>
-    <Banding keterangan="Apa yang sudah diketahui pada tanaman budidaya" kolom={['Yang diukur', 'Temuan']} baris={[
+  <Adegan id="indonesia" judul="Tanaman di sekitar kita">
+    <p>Banyak alat disebut pembaca sinyal, padahal yang diukur sifat jaringannya. Kolom kedua menjelaskan mana yang mana.</p>
+    <Fragment slot="alat"><Banding keterangan="Apa yang sudah diketahui pada tanaman budidaya" kolom={['Yang diukur', 'Temuan']} baris={[
       ['Padi', 'Sinyal dari tanaman', 'Akar yang dilukai memicu sinyal di daun. Tanaman tanpa gen OsGLR3.4 menanggapinya lebih lemah (Yu dkk. 2021)'],
       ['Jagung', 'Sinyal dari tanaman', 'Es dan potongan menghasilkan sinyal berbeda dengan akibat berbeda (Fromm dkk. 2013)'],
       ['Tomat', 'Sinyal dari tanaman', 'Tegangan di tangkai buah berubah saat buah dimakan ulat (Reissig dkk. 2021)'],
@@ -94,15 +85,11 @@ const bab = [['flytrap', 'Venus flytrap'], ['putri-malu', 'Putri malu'], ['jagun
       ['Kelapa sawit', 'Impedansi daun', 'Dicoba untuk mengenali busuk pangkal batang. Ini sifat jaringan, bukan sinyal (Khaled dkk. 2018)'],
       ['Kakao, pisang, singkong', 'Belum ketemu', 'Pencarianku di Europe PMC tidak menemukan kajian sinyal listriknya. Bisa jadi ada yang terlewat, bisa jadi ini ruang riset yang kosong'],
     ]} />
-    <p class="asal">Sumber: <Kutip k={['yu2021', 'fromm2013', 'reissig2021', 'gil2008', 'gil2009', 'kim2023', 'khaled2018']} /></p>
-  </section>
+    <p class="asal">Sumber: <Kutip k={['yu2021', 'fromm2013', 'reissig2021', 'gil2008', 'gil2009', 'kim2023', 'khaled2018']} /></p></Fragment>
+  </Adegan>
   <Lanjut dari="kasus" />
 </Dasar>
 <style>
-  .loncat { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; font-size: 1.0625rem; font-weight: 600; }
-  .loncat a { padding-block: 0.4rem; }
-  .foto { display: grid; gap: 0.75rem; }
-  .foto img { width: 100%; height: auto; border-radius: 12px;  }
-  .dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
-  @media (max-width: 60rem) { .dua { grid-template-columns: minmax(0, 1fr); } }
+  .foto { display: grid; gap: 0.75rem; } .foto img { width: 100%; height: auto; border-radius: 1.25rem; }
+  .dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; } .dua.tunggu::before { grid-column: 1 / -1; } @media (max-width: 60rem) { .dua { grid-template-columns: minmax(0, 1fr); } }
 </style>

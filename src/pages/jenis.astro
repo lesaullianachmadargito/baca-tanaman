@@ -1,6 +1,7 @@
 ---
 import Dasar from '../layouts/Dasar.astro';
-import Pembuka from '../components/Pembuka.astro';
+import Kepala from '../components/Kepala.astro';
+import Adegan from '../components/Adegan.astro';
 import Kutip from '../components/Kutip.astro';
 import Grafik from '../components/Grafik.astro';
 import Tanya from '../components/Tanya.astro';
@@ -9,6 +10,7 @@ import Lanjut from '../components/Lanjut.astro';
 import PetaWaktu from '../components/jenis/PetaWaktu.astro';
 import LuarDalam from '../components/jenis/LuarDalam.astro';
 import Jenis from '../components/jenis/Jenis.astro';
+import Keluarga from '../components/jenis/Keluarga.astro';
 import Ambang from '../components/jenis/Ambang.astro';
 import Jalur from '../components/jenis/Jalur.astro';
 import Balapan from '../components/jenis/Balapan.astro';
@@ -16,27 +18,13 @@ import { ambil, MULAI } from '../lib/rekaman';
 import { potong } from '../lib/grafik';
 const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mimosa-potong']), [-4, 64]);
 ---
-<Dasar judul="Jenis sinyal listrik tanaman" deskripsi="Potensial aksi, potensial variasi, potensial sistem, respons cahaya, dan sinyal lokal: bentuk, pemicu, lama, dan kecepatannya." halaman="jenis">
-  <Pembuka judul="Jenis-jenis sinyal" titik={potongan('E1')} x={[-4, 64]} y={[-100, 8]} warna="variasi">
-    <p>Tanaman tidak punya satu sinyal listrik, melainkan sekeluarga sinyal. Ada yang selesai dalam satu detik, ada yang berayun mengikuti siang dan malam.</p>
-    <p>Bab ini membedakan mereka lewat empat pertanyaan: ke arah mana tegangannya, berapa lama, apa pemicunya, dan bagaimana ia berjalan.</p>
-    <Fragment slot="asal">Tangkai putri malu setelah daunnya dipotong <Kutip k="debakker2023" />, CC BY 4.0. Lonjakan pertama potensial aksi, gelombang panjang sesudahnya potensial variasi.</Fragment>
-  </Pembuka>
+<Dasar judul="Empat macam sinyal listrik tanaman" deskripsi="Potensial aksi, potensial variasi, potensial sistem, dan respons cahaya: bentuk, pemicu, lama, dan kecepatannya." halaman="jenis" latar="bunga">
+  <Kepala bab="jenis" adegan={[['keluarga', 'Kenali bentuknya'], ['lama', 'Berapa lama'], ['ambang', 'Cari ambangnya'], ['rintangan', 'Rintangan'], ['balapan', 'Balapan'], ['cek', 'Cek pemahaman']]}><p>Ada yang selesai dalam satu detik, ada yang berayun mengikuti siang dan malam. Bentuknya memberi tahu apa yang terjadi.</p></Kepala>
 
-  <section class="wadah bagian">
-    <div class="alur"><h2>Dari seperseribu detik sampai sehari penuh</h2><p>Cara tercepat mengenali sinyal tanaman adalah melihat jamnya. Lamanya berbeda sampai ribuan kali lipat.</p></div>
-    <PetaWaktu />
-  </section>
-
-  <section class="wadah bagian">
-    <div class="alur"><h2>Kenapa grafiknya kadang terbalik</h2><p>Elektroda bisa ditaruh di dalam sel atau di permukaan tanaman. Sinyal yang sama terlihat naik dari dalam, tetapi turun dari luar <Kutip k="zimmermann2016" />. Elektroda permukaan juga menangkap jumlah dari banyak sel sekaligus, jadi ukurannya bukan tegangan membran satu sel.</p><p>Setiap kali membaca grafik sinyal tanaman, tanyakan dulu di mana elektrodanya.</p></div>
-    <LuarDalam />
-  </section>
-
-  <section class="wadah bagian keluarga">
-    <div class="alur"><h2>Keluarga sinyalnya</h2><p>Tiga jenis pertama bisa berjalan jauh di dalam tanaman. Kelompok terakhir umumnya tinggal di tempat rangsang datang.</p></div>
-
-    <Jenis id="aksi" nama="Potensial aksi" inggris="action potential, AP" warna="aksi" fakta={[
+  <Adegan id="keluarga" latar="bunga" judul="Kenali dari bentuknya" dalam="Bandingkan ketiganya, dan sinyal lain yang tidak berjalan jauh">
+    <p>Tekan satu bentuk. Semua garis di bawahnya rekaman dari tanaman sungguhan.</p>
+    <Keluarga slot="alat">
+    <Jenis aktif id="aksi" nama="Potensial aksi" inggris="action potential, AP" warna="aksi" fakta={[
       ['Arah', 'Depolarisasi: bagian dalam sel jadi kurang negatif'],
       ['Pemicu', 'Sentuhan, dingin, arus listrik, cahaya yang menyala atau padam'],
       ['Tinggi', 'Puluhan sampai lebih dari 100 mV'],
@@ -49,7 +37,6 @@ const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mim
         <Fragment slot="asal">Direkam lewat mulut kutu daun yang menancap di floem, 10 cm dari ujung daun <Kutip k="fromm2013" />, CC BY 3.0, dibaca ulang dari gambar.</Fragment>
       </Grafik>
     </Jenis>
-
     <Jenis id="variasi" nama="Potensial variasi" inggris="variation potential, VP; juga disebut slow wave potential, SWP" warna="variasi" fakta={[
       ['Arah', 'Depolarisasi, bentuknya tidak teratur'],
       ['Pemicu', 'Luka: terbakar, terpotong, tergencet'],
@@ -63,7 +50,6 @@ const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mim
         <Fragment slot="asal">Elektroda di permukaan, jadi arahnya terbalik <Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar.</Fragment>
       </Grafik>
     </Jenis>
-
     <Jenis id="sistem" nama="Potensial sistem" inggris="system potential, SP" warna="sistem" fakta={[
       ['Arah', '<b>Hiper</b>polarisasi: bagian dalam sel jadi lebih negatif'],
       ['Pemicu', 'Luka yang disertai garam tertentu, gigitan ulat, pemanasan ringan'],
@@ -77,7 +63,6 @@ const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mim
         <Fragment slot="asal">Penulisnya menggambar hiperpolarisasi ke arah atas dan menggolongkan sinyal ini sebagai potensial sistem <Kutip k="yudina2023" />, CC BY 4.0, dibaca ulang dari gambar.</Fragment>
       </Grafik>
     </Jenis>
-
     <Jenis id="cahaya" nama="Respons cahaya" inggris="light-induced potential" warna="cahaya" fakta={[
       ['Arah', 'Berubah cepat saat terang, lalu pindah ke arah sebaliknya'],
       ['Pemicu', 'Lampu menyala atau padam'],
@@ -91,47 +76,46 @@ const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mim
         <Fragment slot="asal">Elektroda di permukaan daun. Penulis juga merekam daun mati dan alat tanpa daun sebagai pembanding <Kutip k="li2019" />, CC BY, dibaca ulang dari gambar.</Fragment>
       </Grafik>
     </Jenis>
-
-    <section class="lokal w-tinta" id="lokal">
-      <h3><span class="cincin" aria-hidden="true"></span>Sinyal lokal dan ayunan lambat</h3>
-      <div class="daftar">
-        <div><h4>Potensial reseptor</h4><p>Perubahan kecil tepat di sel yang dirangsang, sebanding dengan kuatnya rangsang. Pada sel peraba Venus flytrap, perubahan 15 sampai 19 mV sudah cukup untuk menyalakan potensial aksi <Kutip k="suda2025" />.</p></div>
-        <div><h4>Sinyal gravitasi di akar</h4><p>Dua detik setelah akar <i>Lepidium</i>, kerabat sawi, direbahkan, sel di sisi bawahnya berubah dari sekitar −118 menjadi −93 mV <Kutip k="sievers1984" />.</p></div>
-        <div><h4>Ritme harian</h4><p>Tegangan sel penggerak daun kacang berayun mengikuti siang dan malam <Kutip k="freudling1980" />. Batang pohon juga menunjukkan ayunan harian, tetapi sebabnya masih diperdebatkan <Kutip k="hao2020" />.</p></div>
-        <div><h4>Elektrom</h4><p>Istilah untuk semua kegiatan listrik tanaman yang terekam sekaligus, termasuk derau kecil yang selalu ada <Kutip k="kozlova2025" />.</p></div>
-      </div>
-    </section>
-  </section>
-
-  <section class="wadah bagian">
-    <div class="alur"><h2>Tiga sinyal jarak jauh, berdampingan</h2><p>Bila bingung, periksa baris pertama dan baris terakhir dulu. Dua baris itu paling membedakan.</p></div>
-    <Banding keterangan="Perbandingan tiga sinyal jarak jauh" kolom={['Potensial aksi', 'Potensial variasi', 'Potensial sistem']} warna={['aksi', 'variasi', 'sistem']} baris={[
+    </Keluarga>
+    <Fragment slot="dalam"><Banding keterangan="Perbandingan tiga sinyal jarak jauh" kolom={['Potensial aksi', 'Potensial variasi', 'Potensial sistem']} warna={['aksi', 'variasi', 'sistem']} baris={[
       ['Bagian dalam sel', 'Kurang negatif', 'Kurang negatif', 'Lebih negatif'],
       ['Bila rangsang diperkuat', 'Tinggi tetap sama', 'Ikut membesar', 'Ikut membesar'],
       ['Contoh pemicu', 'Sentuhan, es', 'Api, potongan', 'Luka dan garam, hangat ringan'],
       ['Lama', 'Detik', 'Satu sampai puluhan menit', 'Menit sampai lebih dari satu jam'],
       ['Yang berjalan', 'Listriknya sendiri', 'Tekanan dan zat dari luka, listrik mengikuti', 'Masih diperdebatkan'],
     ]} />
-  </section>
+    <div id="lokal" class="lokal"><div class="daftar">
+        <div><h4>Potensial reseptor</h4><p>Perubahan kecil tepat di sel yang dirangsang, sebanding dengan kuatnya rangsang. Pada sel peraba Venus flytrap, perubahan 15 sampai 19 mV sudah cukup untuk menyalakan potensial aksi <Kutip k="suda2025" />.</p></div>
+        <div><h4>Sinyal gravitasi di akar</h4><p>Dua detik setelah akar <i>Lepidium</i>, kerabat sawi, direbahkan, sel di sisi bawahnya berubah dari sekitar −118 menjadi −93 mV <Kutip k="sievers1984" />.</p></div>
+        <div><h4>Ritme harian</h4><p>Tegangan sel penggerak daun kacang berayun mengikuti siang dan malam <Kutip k="freudling1980" />. Batang pohon juga menunjukkan ayunan harian, tetapi sebabnya masih diperdebatkan <Kutip k="hao2020" />.</p></div>
+        <div><h4>Elektrom</h4><p>Istilah untuk semua kegiatan listrik tanaman yang terekam sekaligus, termasuk derau kecil yang selalu ada <Kutip k="kozlova2025" />.</p></div>
+      </div></div></Fragment>
+  </Adegan>
 
-  <section class="wadah bagian">
-    <div class="alur"><h2>Cari ambangnya</h2><p>Di dekat rangsang, tegangan naik sedikit demi sedikit. Lalu pada satu titik semuanya berubah. Temukan titik itu.</p></div>
-    <Ambang />
-  </section>
+  <Adegan id="lama" judul="Seperseribu detik sampai sehari" dalam="Kenapa grafiknya kadang terbalik">
+    <p>Cara tercepat mengenali sinyal tanaman adalah melihat jamnya. Lamanya berbeda sampai ribuan kali lipat.</p>
+    <PetaWaktu slot="alat" />
+    <Fragment slot="dalam"><div class="alur"><p>Elektroda bisa ditaruh di dalam sel atau di permukaan tanaman. Sinyal yang sama terlihat naik dari dalam, tetapi turun dari luar <Kutip k="zimmermann2016" />. Elektroda permukaan juga menangkap jumlah dari banyak sel sekaligus, jadi ukurannya bukan tegangan membran satu sel.</p><p>Setiap kali membaca grafik sinyal tanaman, tanyakan dulu di mana elektrodanya.</p></div><LuarDalam /></Fragment>
+  </Adegan>
 
-  <section class="wadah bagian">
-    <div class="alur"><h2>Rintangan di tengah jalan</h2><p>Dua sinyal dikirim lewat tangkai yang sama. Apa yang terjadi kalau di tengahnya ada jaringan mati?</p></div>
-    <Jalur />
-  </section>
+  <Adegan id="ambang" latar="bunga" judul="Cari ambangnya">
+    <p>Di dekat rangsang, tegangan naik sedikit demi sedikit. Lalu di satu titik semuanya berubah. Temukan titik itu.</p>
+    <Ambang slot="alat" />
+  </Adegan>
 
-  <section class="wadah bagian">
-    <div class="alur"><h2>Balapan dengan kecepatan sebenarnya</h2><p>Angka seperti 5,4 cm per menit sulit dibayangkan. Tekan mulai dan lihat sendiri di layarmu.</p></div>
-    <Balapan />
-  </section>
+  <Adegan id="rintangan" judul="Rintangan di tengah jalan">
+    <p>Dua sinyal dikirim lewat tangkai yang sama. Apa yang terjadi kalau di tengahnya ada jaringan mati?</p>
+    <Jalur slot="alat" />
+  </Adegan>
 
-  <section class="wadah bagian">
-    <div class="alur"><h2>Cek pemahaman</h2></div>
-    <Tanya nama="j1" soal="Sebuah rekaman dari dalam sel menunjukkan tegangan turun dari −120 ke −135 mV dan bertahan 20 menit. Jenis apa yang paling mungkin?" pilihan={[
+  <Adegan id="balapan" latar="bunga" judul="Balapan dengan kecepatan sebenarnya">
+    <p>5,4 cm per menit sulit dibayangkan. Tekan mulai dan lihat di layarmu.</p>
+    <Balapan slot="alat" />
+  </Adegan>
+
+  <Adegan id="cek" judul="Cek pemahaman">
+    <p>Dua soal. Jawaban yang salah juga dijelaskan.</p>
+    <div slot="alat" class="soal"><Tanya nama="j1" soal="Sebuah rekaman dari dalam sel menunjukkan tegangan turun dari −120 ke −135 mV dan bertahan 20 menit. Jenis apa yang paling mungkin?" pilihan={[
       { teks: 'Potensial aksi', balasan: 'Potensial aksi membuat bagian dalam kurang negatif dan selesai dalam hitungan detik.' },
       { teks: 'Potensial variasi', balasan: 'Lamanya cocok, tetapi arahnya tidak. Potensial variasi membuat bagian dalam kurang negatif.' },
       { teks: 'Potensial sistem', benar: true, balasan: 'Dari −120 ke −135 berarti lebih negatif, yaitu hiperpolarisasi, dan berlangsung dalam hitungan menit.' },
@@ -140,15 +124,11 @@ const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mim
       { teks: 'Alatnya rusak', balasan: 'Belum tentu. Ada jenis sinyal yang memang tingginya tetap setelah ambang terlewati.' },
       { teks: 'Sinyalnya mengikuti aturan utuh atau tidak sama sekali', benar: true, balasan: 'Itu ciri potensial aksi. Kuatnya rangsang tidak dibawa oleh tinggi satu denyut.' },
       { teks: 'Sinyalnya potensial variasi', balasan: 'Potensial variasi justru bertingkat, jadi ikut membesar saat lukanya lebih berat.' },
-    ]} />
-  </section>
+    ]} /></div>
+  </Adegan>
   <Lanjut dari="jenis" />
 </Dasar>
 <style>
-  .keluarga { gap: clamp(3rem, 6vw, 5rem); }
-  .lokal { border-top: 6px solid var(--tinta); padding-top: 1.5rem; display: grid; gap: 1.5rem; }
-  .lokal h3 { font-size: clamp(1.6rem, 2.6vw, 2.125rem); display: flex; align-items: center; gap: 0.7rem; }
-  .lokal .cincin { font-size: 0.8em; }
-  .daftar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.75rem 3rem; }
-  h4 { margin: 0 0 0.3rem; font-family: var(--judul); font-size: 1.25rem; font-weight: 650; letter-spacing: -0.015em; }
+  .lokal :global(.daftar), .daftar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem 3rem; } h4 { margin-bottom: 0.3rem; }
+  .soal { display: grid; gap: 3.5rem; }
 </style>

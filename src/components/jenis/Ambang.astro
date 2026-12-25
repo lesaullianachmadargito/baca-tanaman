@@ -16,7 +16,7 @@ import Kutip from '../Kutip.astro';
     <div class="sebar" role="img" aria-label="Setiap titik satu percobaan. Mendatar kekuatan rangsang, tegak tinggi sinyal.">
       <span class="ya">tinggi</span><span class="ya bawah">0 mV</span><span class="xa">kekuatan rangsang</span>
     </div>
-    <p class="kunci kecil"><span><i class="dekat"></i>Dekat rangsang</span><span><i></i>Jauh dari rangsang</span></p>
+    <p class="warnanya kecil"><span><i class="dekat"></i>Dekat rangsang</span><span><i></i>Jauh dari rangsang</span></p>
   </figure>
 </div>
 <script>
@@ -60,11 +60,11 @@ import Kutip from '../Kutip.astro';
   .sebar { position: relative; min-height: 13rem; border-left: 2px solid var(--tinta); border-bottom: 2px solid var(--tinta); margin: 0 0.5rem 1.6rem 0; }
   .sebar :global(i) { position: absolute; width: 14px; height: 14px; margin: 0 0 -7px -7px; border-radius: 50%; background: var(--aksi); border: 2px solid var(--putih); }
   .sebar :global(i.dekat) { width: 22px; height: 22px; margin: 0 0 -11px -11px; }
-  .sebar :global(i.dekat), .kunci .dekat { background: var(--tinta); }
+  .sebar :global(i.dekat), .warnanya .dekat { background: var(--tinta); }
   .ya, .xa { position: absolute; font-size: 0.9375rem; line-height: 1; color: var(--redup); }
   .ya { left: 0.5rem; top: 0; } .ya.bawah { top: auto; bottom: -1.4rem; left: 0; } .xa { right: 0; bottom: -1.4rem; }
-  .kunci { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; }
-  .kunci span { display: inline-flex; align-items: center; gap: 0.5rem; }
-  .kunci i { width: 12px; height: 12px; border-radius: 50%; background: var(--aksi); }
+  .warnanya { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; }
+  .warnanya span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .warnanya i { width: 12px; height: 12px; border-radius: 50%; background: var(--aksi); }
   @media (max-width: 60rem) { .ambang, .kendali { grid-template-columns: minmax(0, 1fr); } .aksi .tombol { flex: 1; } }
 </style>

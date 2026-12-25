@@ -1,11 +1,11 @@
 ---
 import type { Warna } from '../../lib/grafik';
-interface Props { id: string; nama: string; inggris: string; warna: Warna; fakta: [string, string][] }
-const { id, nama, inggris, warna, fakta } = Astro.props;
+interface Props { id: string; nama: string; inggris: string; warna: Warna; fakta: [string, string][]; aktif?: boolean }
+const { id, nama, inggris, warna, fakta, aktif } = Astro.props;
 ---
-<section class={`jenis w-${warna}`} id={id}>
+<section class={`jenis w-${warna}`} id={id} data-panel={id} hidden={!aktif}>
   <div class="teks">
-    <h3><span class="cincin" aria-hidden="true"></span>{nama}</h3>
+    <h3>{nama}</h3>
     <p class="inggris" lang="en">{inggris}</p>
     <div class="alur"><slot /></div>
     <dl>{fakta.map(([k, v]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}</dl>
@@ -14,14 +14,8 @@ const { id, nama, inggris, warna, fakta } = Astro.props;
   <div class="gambar"><slot name="grafik" /></div>
 </section>
 <style>
-  .jenis { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem 3rem; align-items: start; border-top: 6px solid var(--w); padding-top: 1.5rem; scroll-margin-top: 1.5rem; }
-  h3 { font-size: clamp(1.6rem, 2.6vw, 2.125rem); display: flex; align-items: center; gap: 0.7rem; }
-  .cincin { font-size: 0.8em; }
-  .teks { display: grid; gap: 1rem; }
-  .inggris { color: var(--redup); margin-top: -0.6rem; }
-  dl { margin: 0; }
-  dl div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem; padding-block: 0.55rem; border-top: 1px solid var(--garis); line-height: 1.4; }
-  dt { font-weight: 600; } dd { margin: 0; }
-  .gambar { min-width: 0; position: sticky; top: 1rem; }
-  @media (max-width: 60rem) { .jenis { grid-template-columns: minmax(0, 1fr); } .gambar { position: static; } }
+  .jenis { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem 3rem; align-items: start; scroll-margin-top: 14rem; }
+  h3 { font-size: clamp(1.9rem, 3.2vw, 2.75rem); } .teks { display: grid; gap: 0.9rem; } .inggris { color: var(--redup); margin-top: -0.5rem; font-size: 1rem; }
+  dl { margin: 0; } dl div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem; padding-block: 0.5rem; border-top: 1.5px solid var(--garis); line-height: 1.4; font-size: 1.0625rem; } dt { font-weight: 700; } dd { margin: 0; } .gambar { min-width: 0; }
+  @media (max-width: 62rem) { .jenis { grid-template-columns: minmax(0, 1fr); } }
 </style>

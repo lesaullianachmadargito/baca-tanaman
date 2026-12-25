@@ -1,74 +1,112 @@
 ---
-import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
-import '@fontsource-variable/familjen-grotesk/wght.css';
+import '@fontsource-variable/mona-sans/standard.css';
 import '../styles/global.css';
-import { BAB, type SlugBab } from '../lib/bab';
+import Ikon from '../components/Ikon.astro';
+import { BAB, type Halaman } from '../lib/bab';
 import { REPO, tautan } from '../lib/sumber';
-interface Props { judul: string; deskripsi: string; halaman: 'beranda' | SlugBab }
-const { judul, deskripsi, halaman } = Astro.props;
+interface Props { judul: string; deskripsi: string; halaman: Halaman; latar?: string }
+const { judul, deskripsi, halaman, latar = 'bunga' } = Astro.props;
 const gambar = new URL(tautan('gambar/sampul.jpg'), Astro.site);
+const belajar = BAB.some((b) => b.slug === halaman);
+const MENU = [
+  { ke: '', nama: 'Beranda', ikon: 'rumah', aktif: halaman === 'beranda' },
+  { ke: '#belajar', nama: 'Belajar', ikon: 'buku', aktif: belajar },
+  { ke: 'kamera/', nama: 'Kamera', ikon: 'kamera', aktif: halaman === 'kamera' },
+  { ke: 'lab/', nama: 'Lab', ikon: 'labu', aktif: halaman === 'lab' },
+  { ke: 'kuis/', nama: 'Kuis', ikon: 'kuis', aktif: halaman === 'kuis' },
+] as const;
 ---
 <!doctype html>
-<html lang="id">
+<html lang="id" data-tingkat="santai">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{judul}</title>
     <meta name="description" content={deskripsi} />
     <meta property="og:title" content={judul} />
     <meta property="og:description" content={deskripsi} />
     <meta property="og:image" content={gambar} />
     <meta property="og:locale" content="id_ID" />
-    <meta name="theme-color" content="#fbe8ea" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b3b34" />
     <link rel="icon" type="image/svg+xml" href={tautan('ikon.svg')} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <script is:inline>try { if (localStorage.getItem('tingkat') === 'ahli') document.documentElement.dataset.tingkat = 'ahli'; } catch {}</script>
   </head>
-  <body class:list={[`h-${halaman}`]}>
+  <body class={`l-${latar}`}>
     <a class="lompat" href="#isi">Lompat ke isi</a>
     <header class="kepala">
-      <div class="wadah">
-        <a class="nama" href={tautan('')}><span class="cincin" aria-hidden="true"></span>Baca Tanaman</a>
-        <nav aria-label="Bab" class="lebar">
-          {BAB.map((b) => <a href={tautan(`${b.slug}/`)} aria-current={halaman === b.slug ? 'page' : undefined}>{b.nama}</a>)}
-        </nav>
-        <details class="ringkas">
-          <summary>Bab</summary>
-          <nav aria-label="Bab">
-            {BAB.map((b, i) => <a href={tautan(`${b.slug}/`)} aria-current={halaman === b.slug ? 'page' : undefined}><span class="angka">{i + 1}</span>{b.nama}</a>)}
-          </nav>
-        </details>
+      <a class="nama" href={tautan('')}><img src={tautan('ikon.svg')} width="40" height="40" alt="" /><span>Baca Tanaman</span></a>
+      <nav aria-label="Utama">
+        {MENU.map((m) => <a href={tautan(m.ke)} aria-current={m.aktif ? (belajar ? 'true' : 'page') : undefined}><Ikon n={m.ikon} /><span>{m.nama}</span></a>)}
+      </nav>
+      <div class="tingkat" role="group" aria-label="Kedalaman penjelasan">
+        <button type="button" data-tingkat="santai" aria-pressed="true">Santai</button><button type="button" data-tingkat="ahli" aria-pressed="false">Ahli</button>
       </div>
     </header>
-    <main id="isi"><slot /></main>
+    <main id="isi" tabindex="-1"><slot /></main>
     <footer class="kaki">
-      <div class="wadah alur kecil">
-        <p><b>Baca Tanaman</b> adalah media belajar tentang sinyal listrik tanaman. Situs ini tidak memasang pelacak dan tidak menyimpan data pengunjung.</p>
-        <p>Kode, skrip pengolah data, dan daftar lisensi ada di <a href={REPO}>GitHub</a>. Istilah dan semua sumber ada di <a href={tautan('latihan/#istilah')}>halaman Latihan</a>.</p>
+      <div class="wadah">
+        <p class="besar">Tanaman tidak bicara. Tapi listriknya bisa dibaca.</p>
+        <div class="kolom">
+          <p>Media belajar terbuka tentang sinyal listrik tanaman. Tanpa pelacak dan tanpa akun. Foto dari kamera diolah di perangkatmu dan tidak dikirim ke mana pun.</p>
+          <ul>
+            <li><a href={tautan('pustaka/')}>Istilah dan sumber</a></li>
+            <li><a href={tautan('kamera/#model')}>Seberapa tepat kameranya</a></li>
+            <li><a href={REPO}>Kode di GitHub</a></li>
+          </ul>
+        </div>
       </div>
     </footer>
     <script>
-      const menu = document.querySelector<HTMLDetailsElement>('.ringkas')!;
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); } });
-      document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target as Node)) menu.open = false; });
+      const akar = document.documentElement;
+      const tombol = [...document.querySelectorAll<HTMLButtonElement>('.tingkat button')];
+      const pasang = (t: string, simpan = false) => {
+        akar.dataset.tingkat = t; tombol.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tingkat === t)));
+        document.querySelectorAll<HTMLDetailsElement>('details.dalam').forEach((d) => (d.open = t === 'ahli'));
+        if (simpan) try { localStorage.setItem('tingkat', t); } catch {}
+      };
+      pasang(akar.dataset.tingkat ?? 'santai');
+      tombol.forEach((b) => b.addEventListener('click', () => pasang(b.dataset.tingkat!, true)));
+      const kepala = document.querySelector('.kepala')!; const geser = () => kepala.classList.toggle('geser', scrollY > 24); addEventListener('scroll', geser, { passive: true }); geser();
+      // Benda 3D melompat keluar saat pertama terlihat, dan ikut miring mengikuti penunjuk.
+      const tenang = matchMedia('(prefers-reduced-motion: reduce)');
+      const lihat = new IntersectionObserver((d) => d.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('tampak'); lihat.unobserve(e.target); } }), { threshold: 0.3 });
+      document.querySelectorAll('.lompat-keluar').forEach((e) => lihat.observe(e));
+      if (matchMedia('(hover: hover)').matches) document.querySelectorAll<HTMLElement>('.miring').forEach((k) => {
+        k.addEventListener('pointermove', (e) => { if (tenang.matches) return; const r = k.getBoundingClientRect(); k.style.setProperty('--mx', String((e.clientX - r.left) / r.width - 0.5)); k.style.setProperty('--my', String((e.clientY - r.top) / r.height - 0.5)); });
+        k.addEventListener('pointerleave', () => { k.style.setProperty('--mx', '0'); k.style.setProperty('--my', '0'); });
+      });
     </script>
   </body>
 </html>
 <style>
-  .kepala { position: relative; z-index: 10; }
-  .kepala { background: var(--kertas); }
-  .kepala .wadah { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.5rem; }
-  .nama { font-family: var(--judul); font-weight: 700; font-size: 1.375rem; letter-spacing: -0.03em; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; white-space: nowrap; }
-  .lebar { display: flex; gap: 0.25rem; }
-  .lebar a { padding: 0.55rem 0.75rem; text-decoration: none; font-size: 1rem; font-weight: 550; border-radius: var(--lengkung); }
-  .lebar a:hover { background: rgb(18 53 42 / 0.08); }
-  .lebar a[aria-current] { background: var(--tinta); color: var(--putih); }
-  .ringkas { display: none; position: relative; }
-  .ringkas summary { list-style: none; cursor: pointer; border: 1.5px solid var(--tinta); border-radius: var(--lengkung); min-height: 2.75rem; padding: 0.5rem 1.1rem; font-weight: 600; font-size: 1rem; background: var(--putih); }
-  .ringkas summary::-webkit-details-marker { display: none; }
-  .ringkas nav { position: absolute; right: 0; top: calc(100% + 0.5rem); width: min(17rem, 80vw); background: var(--tinta); color: var(--putih); border-radius: 12px; padding: 0.5rem; display: grid; }
-  .ringkas nav a { display: flex; gap: 0.9rem; padding: 0.7rem 0.9rem; text-decoration: none; border-radius: 6px; font-weight: 550; }
-  .ringkas nav a:hover, .ringkas nav a[aria-current] { background: rgb(255 255 255 / 0.16); }
-  .ringkas nav a:focus-visible { outline-color: var(--putih); outline-offset: -3px; }
-  .kaki { margin-top: 6rem; padding-block: 2.5rem 3.5rem; background: var(--polos); }
-  @media (max-width: 58rem) { .lebar { display: none; } .ringkas { display: block; } }
+  .kepala { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; height: var(--kepala); padding-inline: var(--tepi); pointer-events: none; }
+  .kepala > * { pointer-events: auto; }
+  .nama { justify-self: start; display: inline-flex; align-items: center; gap: 0.65rem; min-height: 3rem; font-weight: 800; font-stretch: 112%; font-size: 1.125rem; letter-spacing: -0.03em; text-decoration: none; color: var(--di-latar); transition: color 500ms; }
+  .nama span { white-space: nowrap; }
+  .nama img { width: 2.5rem; height: 2.5rem; }
+  nav { display: flex; gap: 0.25rem; padding: 0.35rem; border-radius: 1.25rem; background: var(--putih); box-shadow: 0 4px 0 rgb(11 59 52 / 0.16); }
+  nav a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; border-radius: 0.95rem; text-decoration: none; font-weight: 650; font-size: 1rem; }
+  nav a:hover { background: var(--kabut); }
+  nav a[aria-current] { background: var(--tinta); color: var(--putih); }
+  nav :global(.ikon) { display: none; }
+  .tingkat { justify-self: end; display: flex; padding: 0.3rem; border-radius: 1.1rem; background: rgb(11 59 52 / 0.14); }
+  .tingkat button { min-height: 2.5rem; padding: 0 0.95rem; border: 0; border-radius: 0.85rem; background: transparent; color: var(--di-latar); font-weight: 650; font-size: 0.9375rem; cursor: pointer; }
+  .tingkat button[aria-pressed='true'] { background: var(--putih); color: var(--tinta); box-shadow: 0 3px 0 rgb(11 59 52 / 0.2); }
+  .geser .nama { padding-right: 1.1rem; border-radius: 1.1rem; background: var(--putih); color: var(--tinta); box-shadow: 0 4px 0 rgb(11 59 52 / 0.16); }
+  .geser .tingkat { background: #cfe0da; } .geser .tingkat button { color: var(--tinta); }
+  .kaki { background: var(--tinta); color: var(--putih); padding-block: clamp(3.5rem, 8vw, 6.5rem) clamp(3rem, 6vw, 5rem); }
+  .besar { font-weight: 800; font-stretch: 120%; font-size: clamp(1.9rem, 5vw, 4rem); line-height: 1; letter-spacing: -0.045em; max-width: 17ch; text-wrap: balance; }
+  .kolom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem 4rem; margin-top: 2.5rem; }
+  .kolom p { max-width: 46ch; color: #cfe6df; } .kolom ul { list-style: none; margin: 0; padding: 0; } .kolom li a { display: inline-block; padding-block: 0.4rem; font-weight: 600; }
+  @media (max-width: 62rem) {
+    .kepala { grid-template-columns: 1fr auto; }
+    nav { position: fixed; z-index: 40; inset: auto 0.6rem calc(0.6rem + env(safe-area-inset-bottom)); justify-content: space-between; gap: 0; border-radius: 1.5rem; box-shadow: 0 5px 0 rgb(11 59 52 / 0.22), 0 14px 30px rgb(11 59 52 / 0.22); }
+    nav a { flex: 1; flex-direction: column; justify-content: center; gap: 0.1rem; min-height: 3.6rem; padding: 0 0.2rem; font-size: 0.8125rem; border-radius: 1.2rem; }
+    nav :global(.ikon) { display: block; }
+    .kaki { padding-bottom: 8.5rem; }
+  }
+  @media (max-width: 40rem) { .geser .nama { padding: 0.25rem; } .geser .nama span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  @media (max-width: 24rem) { .nama { font-size: 1rem; } .tingkat button { padding: 0 0.7rem; } }
 </style>

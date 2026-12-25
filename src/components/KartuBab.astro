@@ -1,0 +1,27 @@
+---
+import { BAB } from '../lib/bab';
+import { tautan } from '../lib/sumber';
+import Ikon from './Ikon.astro';
+interface Props { i: number; besar?: boolean }
+const { i, besar = false } = Astro.props;
+const b = BAB[i];
+---
+<a class:list={['kartu-bab', 'miring', `l-${b.latar}`, { besar }]} href={tautan(`${b.slug}/`)} data-bab={b.slug}>
+  <span class="benda"><img class="lompat-keluar" src={tautan(`gambar/3d/${b.gambar}.webp`)} width={b.l} height={b.t} loading="lazy" alt="" /></span>
+  <span class="teks"><span class="nomor">{i + 1}</span><span class="judul">{b.judul}</span><span class="isi">{b.isi} <b class="menit">{b.menit} menit</b></span></span>
+  <span class="sudah"><Ikon n="cek" u={20} />Sudah dibaca</span>
+</a>
+<style>
+  .kartu-bab { --mx: 0; --my: 0; position: relative; display: flex; flex-direction: column; min-height: 25rem; padding: 1.5rem; margin-bottom: 10px; border-radius: 2rem; background: var(--latar); box-shadow: 0 10px 0 var(--latar-tua), inset 0 3px 0 rgb(255 255 255 / 0.5); text-decoration: none; transform: perspective(900px) rotateX(calc(var(--my) * -7deg)) rotateY(calc(var(--mx) * 9deg)); transition: transform 240ms var(--gerak), box-shadow 160ms var(--gerak); transform-style: preserve-3d; }
+  .kartu-bab:active { transform: translateY(8px); box-shadow: 0 2px 0 var(--latar-tua), inset 0 3px 0 rgb(255 255 255 / 0.4); transition-duration: 70ms; }
+  .benda { flex: 1; display: grid; place-items: center; margin-top: -4.5rem; min-height: 15rem; transform: translateZ(50px) translate(calc(var(--mx) * 22px), calc(var(--my) * 16px)); transition: transform 240ms var(--gerak); }
+  .benda img { width: auto; height: auto; max-width: 108%; max-height: 17rem; }
+  .teks { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.3rem 0.8rem; align-items: center; }
+  .nomor { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 0.8rem; background: var(--tinta); color: var(--putih); font-weight: 800; font-size: 1.125rem; }
+  .judul { font-size: clamp(1.4rem, 2vw, 1.75rem); } .isi { grid-column: 1 / -1; line-height: 1.4; margin-top: 0.35rem; font-size: 1.0625rem; }
+  .menit { font-weight: 750; white-space: nowrap; }
+  .sudah { position: absolute; top: 1.25rem; right: 1.25rem; font-size: 0.9375rem; font-weight: 700; transform: translateZ(60px); display: none; align-items: center; gap: 0.3rem; padding: 0.25rem 0.7rem 0.25rem 0.45rem; border-radius: 0.8rem; background: var(--tinta); color: var(--putih); }
+  .kartu-bab[data-selesai] .sudah { display: inline-flex; } 
+  @media (min-width: 62rem) { .besar { min-height: 25rem; } .besar .benda img { max-height: 19rem; } }
+  @media (max-width: 40rem) { .kartu-bab { min-height: 21rem; } .benda { min-height: 12rem; margin-top: -3.5rem; } .benda img { max-height: 14.5rem; } }
+</style>

@@ -1,25 +1,24 @@
 ---
 import Dasar from '../layouts/Dasar.astro';
-import Pembuka from '../components/Pembuka.astro';
+import Kepala from '../components/Kepala.astro';
+import Adegan from '../components/Adegan.astro';
 import Kutip from '../components/Kutip.astro';
 import Banding from '../components/Banding.astro';
-import Batang from '../components/Batang.astro';
 import Lanjut from '../components/Lanjut.astro';
+import { tautan } from '../lib/sumber';
+import Batang from '../components/Batang.astro';
+import Tahap from '../components/pemanfaatan/Tahap.astro';
 import Kebocoran from '../components/pemanfaatan/Kebocoran.astro';
 import Klaim from '../components/pemanfaatan/Klaim.astro';
 import Sejarah from '../components/pemanfaatan/Sejarah.astro';
-import { ambil } from '../lib/rekaman';
-const bab = [['dipakai', 'Yang sudah dipakai'], ['akurasi', 'Akurasi yang menipu'], ['klaim-tanaman', 'Periksa klaim'], ['sejarah', 'Sejarah'], ['riset', 'Ide penelitian']];
 ---
-<Dasar judul="Pemanfaatan sinyal listrik tanaman dan batasnya" deskripsi="Apa yang sudah dipakai di rumah kaca, kenapa akurasi tinggi bisa menipu, mitos tentang tanaman, sejarah, dan ide penelitian untuk pelajar." halaman="pemanfaatan">
-  <Pembuka judul="Untuk apa, dan sejauh mana" titik={ambil('gandum-kering7', 'dU')} x={[0, 36]} y={[0, 24]} warna="sistem">
-    <p>Membaca sinyal tanaman terdengar menjanjikan: tahu tanaman haus sebelum layu, tahu ada hama sebelum terlihat. Bab ini memilah mana yang sudah ada, mana yang sedang diuji, dan mana yang hanya cerita.</p>
-    <nav aria-label="Isi halaman ini" class="loncat">{bab.map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
-    <Fragment slot="asal">Sinyal gandum yang tanahnya kering 7 hari <Kutip k="yudina2023" />, CC BY 4.0.</Fragment>
-  </Pembuka>
-  <section class="wadah bagian" id="dipakai">
-    <div class="alur"><h2>Dari rumah kaca sampai robot</h2><p>Kolom terakhir paling penting. Hampir semua angka bagus di bidang ini berasal dari percobaan kecil.</p></div>
-    <Banding keterangan="Pemanfaatan sinyal listrik tanaman menurut tahap dan buktinya" kolom={['Tahap', 'Buktinya', 'Yang perlu diingat']} baris={[
+<Dasar judul="Buat apa sinyal listrik tanaman, dan batasnya" deskripsi="Apa yang sudah dipakai di rumah kaca, kenapa akurasi tinggi bisa menipu, mitos tentang tanaman, sejarah, dan ide penelitian untuk pelajar." halaman="pemanfaatan" latar="tunas">
+  <Kepala bab="pemanfaatan" adegan={[['dipakai', 'Yang sudah dipakai'], ['akurasi', 'Akurasi yang menipu'], ['klaim-tanaman', 'Periksa klaim'], ['sejarah', 'Sejarah'], ['riset', 'Ide penelitian']]}><p>Tahu tanaman haus sebelum layu. Tahu ada hama sebelum terlihat. Mana yang sudah ada, dan mana yang masih cerita?</p></Kepala>
+
+  <Adegan id="dipakai" latar="tunas" judul="Sudah sejauh mana?" dalam="Angka, bukti, dan batasnya satu per satu">
+    <p>Makin tinggi tiangnya, makin dekat ke pemakaian sungguhan.</p>
+    <Tahap slot="alat" />
+    <Fragment slot="dalam"><Banding keterangan="Pemanfaatan sinyal listrik tanaman menurut tahap dan buktinya" kolom={['Tahap', 'Buktinya', 'Yang perlu diingat']} baris={[
       ['Rumah kaca tomat', 'Sudah dijual', 'Uji di Belanda melaporkan panen naik 2,4 sampai 15,2%', 'Dilaporkan perusahaannya sendiri, dengan satu talang pembanding. Pemakaian airnya justru naik sampai 13% (HortiDaily 2026)'],
       ['Peringatan kekeringan', 'Penelitian', 'Tomat haus dikenali dengan akurasi 98,5%', 'Hanya lima tanaman, dan potongan rekamannya dibagi acak (Tran dkk. 2019)'],
       ['Peringatan hama', 'Penelitian', 'Tungau pada tomat dikenali 80% di siang hari dan sekitar 65% di malam hari', 'Tanamannya sudah terserang berat. Tahap awal belum diuji (Najdenovska dkk. 2021)'],
@@ -27,41 +26,42 @@ const bab = [['dipakai', 'Yang sudah dipakai'], ['akurasi', 'Akurasi yang menipu
       ['Pemantau udara kota', 'Purwarupa', 'Tanaman ivy menanggapi ozon, dan proyek Eropa membuat simpul sensornya', 'Kadar ozon di laboratorium jauh lebih tinggi dari udara kota (Aust dkk. 2024)'],
       ['Robot dan seni', 'Demonstrasi', 'Sinyal tanaman menggerakkan pot beroda ke arah lampu', 'Menunjukkan bahwa sinyalnya bisa dipakai, bukan bahwa tanaman ingin bergerak (Elowan)'],
     ]} />
-    <p class="asal">Sumber: <Kutip k={['hortidaily2026', 'tran2019', 'najdenovska2021', 'gonzalez2023', 'aust2024', 'watchplant', 'elowan']} /></p>
-  </section>
-  <section class="wadah bagian" id="akurasi">
-    <div class="alur"><h2>Akurasi 98% yang menipu</h2><p>Satu rekaman panjang biasanya dipotong menjadi ratusan potongan pendek, lalu sebagian dipakai melatih model dan sebagian untuk mengujinya. Bila potongannya dibagi acak, tanaman yang sama muncul di kedua sisi.</p><p>Ganti cara ujinya dan lihat apa yang terjadi. Lalu besarkan pengaruh kekeringannya sampai modelnya benar-benar berguna.</p></div>
-    <Kebocoran />
+    <p class="asal">Sumber: <Kutip k={['hortidaily2026', 'tran2019', 'najdenovska2021', 'gonzalez2023', 'aust2024', 'watchplant', 'elowan']} /></p></Fragment>
+  </Adegan>
+
+  <Adegan id="akurasi" judul="Akurasi 98% yang menipu" dalam="Contoh nyata, dan empat pertanyaan untuk setiap berita akurasi">
+    <p>Kalau tanaman yang sama muncul saat latihan dan ujian, model cukup menghafal. Ganti cara ujinya dan lihat angkanya jatuh.</p>
+    <Kebocoran slot="alat" />
+    <Fragment slot="dalam"><p>Satu rekaman panjang biasanya dipotong menjadi ratusan potongan pendek, lalu sebagian dipakai melatih model dan sebagian untuk mengujinya. Bila potongannya dibagi acak, tanaman yang sama muncul di kedua sisi. Kamera di situs ini diuji dengan cara yang ketat, dan <a href={tautan('kamera/#model')}>hasilnya dibuka</a>.</p>
     <div class="dua">
       <Batang judul="Contoh nyata: ivy dan ozon" satuan="%" desimal={1} maks={118} grup={[{ nama: 'Satu makalah, dua angka', isi: [{ nama: 'Disebut di ringkasan', v: 94.6, warna: 'variasi' }, { nama: 'Pada data yang disisihkan sejak awal', v: 77.3, warna: 'tinta' }] }]}><b>Hasil pengukuran</b> dari makalah pracetak <Kutip k="aust2024" />. Penulisnya sendiri menjelaskan selisih ini sebagai model yang terlalu menyesuaikan diri.</Batang>
       <div class="alur"><h3>Empat pertanyaan untuk setiap berita akurasi</h3><ol><li>Berapa tanamannya, bukan berapa potongan rekamannya?</li><li>Apakah tanaman ujinya benar-benar baru?</li><li>Berapa nilai kalau menebak asal-asalan?</li><li>Apakah diulang di tempat atau musim lain?</li></ol></div>
-    </div>
-  </section>
-  <section class="wadah bagian" id="klaim-tanaman">
-    <div class="alur"><h2>Periksa klaimnya</h2><p>Ada empat anak tangga: sinyalnya terekam, fungsinya diuji, mekanismenya ditemukan, dan terakhir klaim bahwa tanaman merasa atau berpikir. Banyak berita melompat dari anak tangga pertama langsung ke yang terakhir.</p></div>
-    <Klaim />
-  </section>
-  <section class="wadah bagian" id="sejarah">
-    <div class="alur"><h2>Seratus lima puluh tahun mendengarkan</h2><p>Listrik pada tanaman sering diberitakan seolah penemuan baru. Rekaman pertamanya sudah ada sejak 1873.</p></div>
-    <Sejarah />
-  </section>
-  <section class="wadah bagian" id="riset">
-    <div class="alur"><h2>Pertanyaan yang bisa kamu teliti</h2><p>Lima usulan yang berangkat dari celah di makalah yang dipakai situs ini. Dua yang pertama bisa dikerjakan hanya dengan HP dan putri malu.</p></div>
-    <Banding keterangan="Ide penelitian untuk pelajar dan mahasiswa" kolom={['Berangkat dari', 'Yang dibutuhkan', 'Pembandingnya']} baris={[
+    </div></Fragment>
+  </Adegan>
+
+  <Adegan id="klaim-tanaman" latar="tunas" judul="Periksa klaimnya">
+    <p>Dari “sinyalnya terekam” sampai “tanaman merasa sakit” ada empat anak tangga. Banyak berita melompat dari yang pertama ke yang terakhir.</p>
+    <Klaim slot="alat" />
+  </Adegan>
+
+  <Adegan id="sejarah" judul="Seratus lima puluh tahun mendengarkan">
+    <p>Sering diberitakan sebagai penemuan baru. Rekaman pertamanya sudah ada sejak 1873.</p>
+    <Sejarah slot="alat" />
+  </Adegan>
+
+  <Adegan id="riset" latar="tunas" judul="Pertanyaan yang bisa kamu teliti" dalam="Lima ide lengkap dengan pembandingnya">
+    <p>Apakah putri malu tua lebih lambat? Apakah dingin memperlambat sinyal? Dua ide pertama cukup dengan HP dan putri malu.</p>
+    <Fragment slot="dalam"><Banding keterangan="Ide penelitian untuk pelajar dan mahasiswa" kolom={['Berangkat dari', 'Yang dibutuhkan', 'Pembandingnya']} baris={[
       ['Apakah putri malu tua lebih lambat?', 'Sinyal melambat dari 2 menjadi 1 cm per detik dalam tiga bulan (de Bakker dan Coronel 2023)', 'Kamera HP, penggaris, dan tanaman dengan umur berbeda', 'Suhu dan jam pengukuran disamakan'],
       ['Apakah dingin memperlambat sinyal?', 'Dugaan: saluran ion di sel bekerja lebih lambat saat dingin', 'Kamera HP dan termometer', 'Tanaman yang sama, diukur di pagi dan siang dengan urutan diacak'],
       ['Apakah pola gandum berlaku pada padi atau cabai?', 'Sinyalnya cenderung lebih besar setelah kering 7 hari dan jauh lebih kecil setelah 14 hari (Yudina dkk. 2023)', 'Perekam yang bisa membaca sinyal menitan dan alat ukur kelembapan tanah', 'Tanaman yang disiram, direkam di hari yang sama'],
       ['Seperti apa sinyal kakao, pisang, atau singkong?', 'Pencarian untuk situs ini tidak menemukan kajiannya', 'Elektroda permukaan, dua kanal, dan rangsang sentuhan atau es', 'Daun mati dan sentuhan pura-pura di kabel'],
       ['Seberapa turun akurasi pada tanaman baru?', 'Sedikit makalah melaporkan uji pada tanaman yang disisihkan', 'Data terbuka dan laptop', 'Potongan acak melawan tanaman baru, seperti simulasi di atas'],
     ]} />
-    <p class="asal">Sumber: <Kutip k={['debakker2023', 'yudina2023', 'gonzalez2023']} /></p>
-  </section>
+    <p class="asal">Sumber: <Kutip k={['debakker2023', 'yudina2023', 'gonzalez2023']} /></p></Fragment>
+  </Adegan>
   <Lanjut dari="pemanfaatan" />
 </Dasar>
 <style>
-  .loncat { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; font-size: 1.0625rem; font-weight: 600; }
-  .loncat a { padding-block: 0.4rem; }
-  .dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem; align-items: start; }
-  ol { margin: 0.6rem 0 0; padding-left: 1.4rem; display: grid; gap: 0.5rem; }
-  @media (max-width: 60rem) { .dua { grid-template-columns: minmax(0, 1fr); } }
+  .dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem; align-items: start; } ol { margin: 0.6rem 0 0; padding-left: 1.4rem; display: grid; gap: 0.5rem; } @media (max-width: 60rem) { .dua { grid-template-columns: minmax(0, 1fr); } }
 </style>

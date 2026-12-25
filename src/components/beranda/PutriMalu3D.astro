@@ -1,0 +1,125 @@
+---
+import data from '../../data/rekaman/grafik.json';
+import Ikon from '../Ikon.astro';
+import { geser, jalur, potong, type Rentang, type Titik } from '../../lib/grafik';
+import { SUMBER, tautan } from '../../lib/sumber';
+const X: Rentang = [0, 12];
+const Y: Rentang = [-150, 16];
+const siap = (nama: 'mimosa-es' | 'mimosa-api', k: 'E1' | 'E3', mulai: number) => jalur(potong(geser(data[nama][k] as Titik[], mulai), X), X, Y);
+const BARIS = ['Tanaman', 'punya', 'listrik'];
+---
+<section class="hero l-bunga" id="putri-malu" aria-label="Putri malu 3D yang bisa disentuh">
+  <canvas aria-hidden="true"></canvas>
+  <img class="cadangan" src={tautan('gambar/3d/mimosa.webp')} width="652" height="595" alt="" />
+  <div class="atas wadah">
+    <h1 aria-label="Tanaman punya listrik">{BARIS.map((b, i) => <span class="baris" aria-hidden="true">{[...b].map((h, j) => <i style={`--n:${i * 5 + j}`}>{h}</i>)}</span>)}</h1>
+    <p class="pengantar"><span class="ajakan">Ketuk satu daun, lalu lihat sinyalnya menjalar.</span><span class="kabar-hp" aria-hidden="true"></span></p>
+  </div>
+  <div class="bawah wadah">
+    <div class="alat" role="group" aria-label="Pilih rangsangan">
+      <button class="kunci" type="button" data-r="sentuh" aria-pressed="true"><Ikon n="es" u={30} /><span>Air es</span></button>
+      <button class="kunci" type="button" data-r="api" aria-pressed="false"><Ikon n="api" u={30} /><span>Api</span></button>
+      <button class="tombol utama picu" type="button"><Ikon n="jari" />Rangsang daunnya</button>
+    </div>
+    <div class="pita">
+      <p class="kabar" role="status">Air es atau api. Mana yang membuat seluruh tanaman terkulai?</p>
+      <div class="rekam">
+        {(['E1', 'E3'] as const).map((k) => (
+          <div class="lajur"><span>{k === 'E1' ? 'Di tangkai' : 'Di batang'}</span>
+            <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="dasar" d="M0 96H1000" /><path class="es" pathLength="1" d={siap('mimosa-es', k, 7.4)} /><path class="api" pathLength="1" d={siap('mimosa-api', k, 0.4)} /></svg></div>
+        ))}
+        <p class="asal">Garisnya <b>rekaman asli</b> dari <a href={SUMBER.debakker2023.url}>de Bakker dan Coronel 2023</a>. Gerak 3D-nya gambaran, dan dipercepat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const akar = document.querySelector<HTMLElement>('#putri-malu')!;
+  const kanvas = akar.querySelector('canvas')!;
+  const kabar = akar.querySelector<HTMLElement>('.kabar')!;
+  const kabarHp = akar.querySelector<HTMLElement>('.kabar-hp')!;
+  const beriKabar = (t: string) => { kabar.textContent = t; kabarHp.textContent = t; };
+  const pilih = [...akar.querySelectorAll<HTMLButtonElement>('[data-r]')];
+  type Jenis = 'sentuh' | 'api';
+  let jenis: Jenis = 'sentuh';
+  const HASIL = {
+    sentuh: 'Hanya daun itu yang terkulai. Sinyalnya berhenti sebelum batang. Namanya potensial aksi.',
+    api: 'Semua daun terkulai. Sinyalnya tembus ke batang. Ini sinyal luka, namanya potensial variasi.',
+  };
+  const mulai = async () => {
+    const [{ Panggung }, { Mimosa }] = await Promise.all([import('../../lib/tiga/panggung'), import('../../lib/tiga/mimosa')]);
+    let p: InstanceType<typeof Panggung>;
+    try { p = new Panggung(kanvas); } catch { return; }
+    const m = new Mimosa(); p.adegan.add(m.grup); const lantai = p.lantai(0, 0.2);
+    let mx = 0; let sx = 0; let redup = 1; let tunggu: Jenis | null = null; let dipakai: Jenis = 'sentuh';
+    p.saatUkur = (w, h) => {
+      const lebar = innerWidth > 992; const jauh = lebar ? 11.6 : Math.max(10.6, 5.6 / (w / h) + 4.6);
+      p.kamera.position.set(0.3, 4.7 + (lebar ? 0 : 0.6), jauh); p.kamera.lookAt(0, lebar ? 1.85 : 1.7, 0);
+      if (lebar) p.kamera.setViewOffset(w, h, -w * 0.21, -h * 0.02, w, h); else p.kamera.clearViewOffset();
+    };
+    p.tiapBingkai = (dt) => {
+      sx += (mx - sx) * Math.min(1, dt * 4); m.grup.rotation.y = p.tenang.matches ? 0 : sx * 0.35; m.perbarui(dt, p.tenang.matches);
+      const malam = m.umur >= 0 && m.umur < (dipakai === 'api' ? 5.6 : 3.4); if (malam !== akar.classList.contains('gelap')) akar.classList.toggle('gelap', malam);
+      redup += ((malam ? 0.42 : 1) - redup) * Math.min(1, dt * 4); p.terang(redup);
+      if (tunggu && m.umur > (tunggu === 'api' ? 3.8 : 1.9)) { beriKabar(HASIL[tunggu]); tunggu = null; }
+    };
+    p.aktif = () => m.sibuk || Math.abs(mx - sx) > 0.02 || redup < 0.98;
+    m.perbarui(0.001); p.ukur(); akar.classList.add('hidup');
+    let urut = 0; const URUTAN = [0, 1, 3, 2];
+    const picu = (i: number) => {
+      m.rangsang(i, jenis); m.tunjuk(null); akar.dataset.jenis = jenis; akar.classList.remove('jalan'); void akar.offsetWidth; akar.classList.add('jalan'); beriKabar('Sinyal berjalan…'); tunggu = dipakai = jenis;
+    };
+    const kena = (e: PointerEvent) => p.tunjuk(e, m.proksi)?.object.userData.daun as number | undefined;
+    kanvas.addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; const d = kena(e); m.tunjuk(d ?? null); kanvas.style.cursor = d === undefined ? 'default' : 'pointer'; });
+    kanvas.addEventListener('pointerleave', () => { mx = 0; m.tunjuk(null); });
+    let awal = { x: 0, y: 0 }; kanvas.addEventListener('pointerdown', (e) => (awal = { x: e.clientX, y: e.clientY }));
+    kanvas.addEventListener('pointerup', (e) => { if (Math.hypot(e.clientX - awal.x, e.clientY - awal.y) > 14) return; const d = kena(e); if (d !== undefined) picu(d); });
+    akar.querySelector('.picu')!.addEventListener('click', () => picu(URUTAN[urut++ % URUTAN.length]));
+    void lantai;
+  };
+  pilih.forEach((b) => b.addEventListener('click', () => { jenis = b.dataset.r as Jenis; pilih.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+  if ('requestIdleCallback' in window) requestIdleCallback(() => mulai(), { timeout: 900 }); else setTimeout(mulai, 200);
+</script>
+<style>
+  .hero { position: relative; --h1: clamp(3.1rem, min(9.6vw, 17svh), 9.25rem); height: max(45rem, 100svh); margin-top: calc(var(--kepala) * -1); overflow: clip; background: var(--latar); color: var(--tinta); display: grid; grid-template-rows: 1fr auto; transition: background-color 700ms var(--gerak), color 500ms; }
+  .hero.gelap { background: var(--malam); color: var(--putih); }
+  :global(body:has(.hero.gelap)) { --di-latar: #fff; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms; touch-action: pan-y; }
+  .hidup canvas { opacity: 1; }
+  .cadangan { position: absolute; right: 6%; bottom: 6%; width: auto; height: 80%; transition: opacity 350ms 300ms; } .hidup .cadangan { opacity: 0; }
+  .wadah { width: 100%; pointer-events: none; } .wadah > * { pointer-events: auto; }
+  .atas { position: relative; padding-top: 7.25rem; } .atas > * { pointer-events: none; width: fit-content; }
+  h1 { font-size: var(--h1); }
+  .baris { display: block; line-height: 1.02; } .baris i { display: inline-block; font-style: normal; }
+  .jalan .baris i { animation: lewat 620ms var(--gerak) calc(var(--n) * 95ms + 250ms) 1; }
+  @keyframes lewat { 35% { color: var(--kuning); transform: translateY(-0.09em) scaleY(1.09); } }
+  .hero[data-jenis='api'].jalan .baris i { animation-name: lewat-api; }
+  @keyframes lewat-api { 35% { color: #ff9a4d; transform: translateY(-0.09em) scaleY(1.09); } }
+  .pengantar { margin-top: 1.4rem; max-width: 24ch; } .kabar-hp { display: none; }
+  .bawah { position: absolute; inset: auto 0 0; margin-inline: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem 2.5rem; padding-bottom: 1.75rem; }
+  .alat { display: flex; align-items: stretch; gap: 0.75rem; flex: none; }
+  .kunci { flex-direction: column; gap: 0.2rem; width: 5.25rem; min-height: 5.25rem; padding: 0.5rem; font-size: 0.9375rem; --kt: var(--bunga-tua); }
+  .hero.gelap .kunci { --kt: #cfe0da; } .kunci[aria-pressed='true'] { --k: var(--tinta); --kt: #041f1b; color: var(--kuning); } .hero.gelap .kunci[aria-pressed='true'] { --k: var(--malam-tua); --kt: #02211c; }
+  .kunci[data-r='api'][aria-pressed='true'] { color: #ff9a4d; }
+  .picu { min-height: 5.25rem; padding-inline: 1.6rem; font-size: 1.125rem; }
+  .pita { flex: 0 1 30rem; padding: 1.1rem 1.35rem 1.2rem; border-radius: 1.5rem; background: var(--putih); color: var(--tinta); --redup: #3d625b; }
+  .kabar { font-weight: 680; line-height: 1.35; min-height: 2.7em; font-size: 1.0625rem; }
+  .rekam { display: grid; gap: 0.35rem; margin-top: 0.7rem; }
+  .lajur { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); align-items: center; font-size: 0.9375rem; font-weight: 650; }
+  .lajur svg { width: 100%; height: 2.6rem; overflow: visible; }
+  .lajur path { fill: none; vector-effect: non-scaling-stroke; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; display: none; } .lajur .dasar { display: block; stroke: var(--garis); stroke-width: 1.5; }
+  .hero[data-jenis='sentuh'] .es, .hero[data-jenis='api'] .api { display: block; clip-path: inset(-20% 0 -20% 0); } .es { stroke: var(--aksi); } .api { stroke: var(--variasi); }
+  .jalan .lajur .es, .jalan .lajur .api { animation: tulis 6s linear 1; }
+  @keyframes tulis { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+  @media (min-width: 62.01rem) { .hero:not([data-jenis]) .rekam { display: none; } .hero[data-jenis] .pita { animation: tumbuh 320ms var(--gerak) 1; } }
+  @keyframes tumbuh { from { clip-path: inset(45% 0 0 0 round 1.5rem); } to { clip-path: inset(0 0 0 0 round 1.5rem); } }
+  .asal { font-size: 0.875rem; } .asal > b:first-child { all: unset; font-weight: 700; color: var(--tinta); }
+  @media (max-width: 62rem) {
+    .hero { --h1: clamp(3rem, 15.5vw, 6.5rem); --atas: calc(6rem + 3.06 * var(--h1) + 5.6rem); height: auto; min-height: max(44rem, 100svh); } canvas { inset: calc(var(--atas) - 2rem) 0 auto; height: min(104vw, 34rem); }
+    .atas { padding-top: 6rem; height: var(--atas); } .pengantar { margin-top: 0.8rem; max-width: 33ch; line-height: 1.4; }
+    .kabar-hp:not(:empty) { display: inline; font-weight: 680; } .ajakan:has(+ .kabar-hp:not(:empty)) { display: none; } .kabar { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); } .rekam { margin-top: 0; }
+    .cadangan { right: 50%; translate: 50% 0; top: calc(var(--atas) - 1rem); bottom: auto; height: auto; width: 84%; }
+    .bawah { position: relative; inset: auto; flex-direction: column; align-items: stretch; gap: 0.9rem; padding-bottom: 6.75rem; margin-top: min(72vw, 24rem); }
+    .alat { justify-content: center; } .pita { flex: none; } .kunci { width: 4.75rem; } .picu { flex: 1; padding-inline: 0.8rem; }
+  }
+</style>

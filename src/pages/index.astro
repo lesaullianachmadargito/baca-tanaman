@@ -1,50 +1,45 @@
 ---
 import Dasar from '../layouts/Dasar.astro';
-import EsAtauApi from '../components/beranda/EsAtauApi.astro';
-import Keluarga from '../components/beranda/Keluarga.astro';
+import PutriMalu3D from '../components/beranda/PutriMalu3D.astro';
+import AjakKamera from '../components/beranda/AjakKamera.astro';
+import KartuBab from '../components/KartuBab.astro';
+import Ikon from '../components/Ikon.astro';
 import { BAB } from '../lib/bab';
 import { tautan } from '../lib/sumber';
-const mulai: { untuk: string; teks: string; ke: [string, string][] }[] = [
-  { untuk: 'Hanya penasaran', teks: 'Mainkan dulu, baca belakangan.', ke: [['kasus/#flytrap', 'Sentuh Venus flytrap'], ['jenis/', 'Kenali jenis sinyalnya'], ['latihan/#rekaman', 'Tebak tujuh rekaman']] },
-  { untuk: 'Mengajar di kelas', teks: 'Minta murid menebak dulu sebelum rekamannya diputar. Dengan begitu mereka mencari alasannya, bukan sekadar menonton hasilnya.', ke: [['dasar/', 'Listrik di dalam sel'], ['kasus/#putri-malu', 'Kasus putri malu'], ['latihan/#paham', 'Uji pemahaman']] },
-  { untuk: 'Menyiapkan proyek sains', teks: 'Mulai dari kamera HP dan satu pot putri malu. Elektroda bisa menyusul.', ke: [['mengukur/#kamera', 'Ukur kecepatan dengan kamera'], ['mengukur/#rakit', 'Rakit perekam sederhana'], ['pemanfaatan/#riset', 'Lima ide penelitian']] },
-];
+const LAB = [
+  { ke: 'lab/#kecepatan', ikon: 'putar', nama: 'Ukur kecepatan sinyal', isi: 'Rekam putri malu dengan HP, dapat angka mm per detik.', latar: 'langit' },
+  { ke: 'lab/#triase', ikon: 'sinyal', nama: 'Sinyal atau gangguan?', isi: 'Enam rekaman, satu keputusan untuk masing-masing.', latar: 'bunga' },
+  { ke: 'lab/#baca', ikon: 'unggah', nama: 'Baca rekamanmu', isi: 'Buka CSV atau WAV dari alatmu sendiri.', latar: 'tunas' },
+  { ke: 'kuis/', ikon: 'kuis', nama: 'Tebak sinyalnya', isi: 'Tujuh rekaman asli tanpa label.', latar: 'jingga' },
+] as const;
 ---
-<Dasar judul="Baca Tanaman: sinyal listrik tanaman" deskripsi="Media belajar interaktif tentang sinyal listrik tanaman, dengan rekaman asli dari putri malu, Venus flytrap, jagung, gandum, dan kacang babi." halaman="beranda">
-  <EsAtauApi />
-  <section class="wadah bagian">
-    <div class="alur"><h2>Sinyalnya lebih dari satu jenis</h2><p>Es memicu potensial aksi. Api memicu potensial aksi yang disusul potensial variasi. Masih ada jenis lain, dan masing-masing bisa dikenali dari bentuk, arah, dan lamanya.</p></div>
-    <Keluarga />
+<Dasar judul="Baca Tanaman: sinyal listrik tanaman" deskripsi="Sentuh putri malu 3D, periksa daunmu dengan kamera, dan pelajari sinyal listrik tanaman lewat rekaman asli." halaman="beranda">
+  <PutriMalu3D />
+  <AjakKamera />
+  <section class="belajar wadah" id="belajar">
+    <div class="kepala-bagian"><h2>Belajar dalam lima perhentian</h2><p class="pengantar">Urut dari satu sel sampai kebun. Boleh juga mulai dari yang paling bikin penasaran.</p></div>
+    <div class="kisi">{BAB.map((_, i) => <KartuBab i={i} besar={i < 2} />)}</div>
   </section>
-  <section class="wadah bagian">
-    <div class="alur"><h2>Asli atau simulasi, lihat kertasnya</h2><p>Situs ini mencampur hasil pengukuran dan simulasi. Supaya tidak tertukar, keduanya digambar di kertas yang berbeda.</p></div>
-    <div class="dua">
-      <div class="kertas"><h3>Merah muda berkotak</h3><p>Direkam dari tanaman sungguhan oleh peneliti. Sumbernya selalu ditulis di bawahnya.</p></div>
-      <div class="kertas simulasi"><h3>Putih bergaris putus</h3><p>Dihitung komputer atau digambar untuk menjelaskan. Berguna untuk mencoba-coba, bukan bukti.</p></div>
-    </div>
-  </section>
-  <section class="wadah bagian">
-    <div class="alur"><h2>Enam bab, enam pertanyaan</h2><p>Urutannya dari sel sampai kebun, tetapi kamu boleh mulai dari pertanyaan yang paling mengganggu.</p></div>
-    <ol class="bab">{BAB.map((b, i) => <li><a href={tautan(`${b.slug}/`)}><span class="no angka">{i + 1}</span><span class="tanya judul">{b.tanya}</span><span class="nama">{b.nama}</span></a></li>)}</ol>
-  </section>
-  <section class="wadah bagian">
-    <div class="alur"><h2>Mulai dari kebutuhanmu</h2></div>
-    <div class="mulai">{mulai.map((m) => <div><h3>{m.untuk}</h3><p>{m.teks}</p><ul>{m.ke.map(([ke, n]) => <li><a href={tautan(ke)}>{n}</a></li>)}</ul></div>)}</div>
+  <section class="lab wadah">
+    <div class="kepala-bagian"><h2>Mainkan sendiri</h2></div>
+    <div class="baris">{LAB.map((l) => <a class={`mainan l-${l.latar}`} href={tautan(l.ke)}><span class="ikon-besar"><Ikon n={l.ikon} u={34} /></span><span class="judul">{l.nama}</span><span>{l.isi}</span></a>)}</div>
   </section>
 </Dasar>
+<script>
+  try { const s = JSON.parse(localStorage.getItem('selesai') ?? '[]') as string[]; s.forEach((b) => document.querySelector(`[data-bab="${b}"]`)?.setAttribute('data-selesai', '')); } catch {}
+</script>
 <style>
-  .dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
-  .dua > div { display: grid; gap: 0.5rem; align-content: end; min-height: 13rem; }
-  .dua .kertas:not(.simulasi) { background-image: linear-gradient(var(--kisi) 1px, transparent 1px), linear-gradient(90deg, var(--kisi) 1px, transparent 1px); background-size: 24px 24px; }
-  .dua h3 { font-size: 1.625rem; } .dua p { max-width: 42ch; }
-  .bab { list-style: none; margin: 0; padding: 0; max-width: none; border-top: 3px solid var(--tinta); }
-  .bab li { border-bottom: 1.5px solid var(--garis); }
-  .bab a { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 9rem; gap: 1rem; align-items: baseline; padding-block: 1.35rem; text-decoration: none; }
-  .no { font-weight: 600; color: var(--redup); }
-  .tanya { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.12; max-width: 26ch; }
-  .bab a:hover .tanya { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.14em; }
-  .bab .nama { font-weight: 600; }
-  .mulai { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 3rem; } .mulai > div { display: grid; gap: 0.6rem; align-content: start; border-top: 3px solid var(--tinta); padding-top: 1rem; }
-  .mulai ul { list-style: none; margin: 0.4rem 0 0; padding: 0; } .mulai li a { display: inline-block; padding-block: 0.45rem; font-weight: 600; }
-  @media (max-width: 52rem) { .dua, .mulai { grid-template-columns: minmax(0, 1fr); } .dua > div { min-height: 9rem; } .bab a { grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.35rem 0.75rem; } .bab .nama { grid-column: 2; grid-row: 1; color: var(--redup); } .no { grid-row: 1; } .tanya { grid-column: 2; } }
+  .kepala-bagian { display: grid; gap: 1rem 3rem; align-items: end; } .kepala-bagian p { max-width: 40ch; }
+  .belajar { padding-top: clamp(5rem, 11vw, 9rem); scroll-margin-top: 0; }
+  .kisi { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5.5rem 1.5rem; margin-top: 6.5rem; }
+  .kisi > :global(*) { grid-column: span 2; } .kisi > :global(.besar) { grid-column: span 3; }
+  .lab { padding-block: clamp(5rem, 11vw, 9rem); }
+  .baris { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+  .mainan { display: grid; align-content: start; gap: 0.6rem; padding: 1.4rem; margin-bottom: 8px; border-radius: 1.75rem; background: var(--kabut); box-shadow: 0 8px 0 var(--garis); text-decoration: none; line-height: 1.4; transition: transform 160ms var(--loncat), box-shadow 160ms var(--loncat); }
+  .mainan:hover { transform: translateY(-3px); box-shadow: 0 11px 0 var(--garis); } .mainan:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--garis); }
+  .mainan .judul { font-size: 1.375rem; margin-top: 0.6rem; }
+  .ikon-besar { display: grid; place-items: center; width: 4.25rem; height: 4.25rem; border-radius: 1.35rem; background: var(--latar); box-shadow: 0 5px 0 var(--latar-tua), inset 0 2px 0 rgb(255 255 255 / 0.5); }
+  @media (min-width: 62rem) { .belajar .kepala-bagian { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+  @media (max-width: 62rem) { .kisi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5rem 1.25rem; } .kisi > :global(*), .kisi > :global(.besar) { grid-column: span 1; } .kisi > :global(:last-child) { grid-column: 1 / -1; } .baris { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { .kisi { grid-template-columns: minmax(0, 1fr); margin-top: 5rem; gap: 4.5rem; } .baris { grid-template-columns: minmax(0, 1fr); } .mainan { grid-template-columns: auto minmax(0, 1fr); column-gap: 1.1rem; } .ikon-besar { grid-row: span 2; } .mainan .judul { margin-top: 0; align-self: end; } }
 </style>

@@ -1,0 +1,39 @@
+---
+/** Kepala bab: panggung warna, benda 3D yang menembus tepi bawah, dan garis denyut sebagai penunjuk kemajuan baca. */
+import { BAB, type SlugBab } from '../lib/bab';
+import { tautan } from '../lib/sumber';
+interface Props { bab: SlugBab; adegan: [string, string][] }
+const { bab, adegan } = Astro.props;
+const i = BAB.findIndex((b) => b.slug === bab);
+const b = BAB[i];
+---
+<section class:list={['kepala-bab', 'panggung', `l-${b.latar}`]}>
+  <div class="wadah">
+    <div class="teks">
+      <p class="letak"><span>{i + 1}</span>Perhentian {i + 1} dari {BAB.length}, {b.menit} menit</p>
+      <h1>{b.judul}</h1>
+      <div class="pengantar"><slot /></div>
+    </div>
+    <img class="lompat-keluar" src={tautan(`gambar/3d/${b.gambar}.webp`)} width={b.l} height={b.t} alt="" />
+  </div>
+</section>
+<nav class="adegan-adegan wadah" aria-label="Isi bab ini"><ol>{adegan.map(([id, nama]) => <li><a class="kunci" href={`#${id}`}>{nama}</a></li>)}</ol></nav>
+<div class="maju" aria-hidden="true"><svg viewBox="0 0 1000 24" preserveAspectRatio="none"><path d="M0 17H120l8-13 9 18 7-5H330l8-13 9 18 7-5H540l8-13 9 18 7-5H750l8-13 9 18 7-5H1000" /></svg></div>
+<script>
+  const maju = document.querySelector<HTMLElement>('.maju')!;
+  const hitung = () => maju.style.setProperty('--m', String(Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight))));
+  addEventListener('scroll', hitung, { passive: true }); hitung();
+</script>
+<style>
+  .kepala-bab { margin-top: calc(var(--kepala) * -1); padding-top: calc(var(--kepala) + 1.5rem); }
+  .kepala-bab .wadah { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1rem 3rem; align-items: end; }
+  .teks { padding-bottom: clamp(3rem, 6vw, 5.5rem); display: grid; gap: 1.4rem; } .pengantar { max-width: 40ch; }
+  .letak { display: flex; align-items: center; gap: 0.7rem; font-weight: 700; } .letak span { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 0.8rem; background: var(--tinta); color: var(--putih); font-weight: 800; }
+  h1 { font-size: clamp(2.9rem, 7.6vw, 6.75rem); }
+  img { width: 122%; max-width: none; height: auto; justify-self: end; margin-bottom: clamp(-4rem, -5vw, -2rem); max-height: 34rem; object-fit: contain; object-position: right bottom; position: relative; z-index: 1; }
+  ol { list-style: none; margin: 0; padding: clamp(3.5rem, 6vw, 5rem) 0 0; max-width: none; display: flex; flex-wrap: wrap; gap: 0.6rem; } .kunci { --k: var(--kabut); --tebal: 5px; min-height: 2.875rem; padding: 0.5rem 1.1rem; font-size: 1rem; border-radius: 1rem; }
+  :global(.maju + .panggung) { margin-top: 2.25rem; }
+  .maju { position: fixed; inset: 0 0 auto; height: 14px; z-index: 30; pointer-events: none; } .maju svg { width: 100%; height: 100%; } .maju path { fill: none; stroke: var(--tinta); stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linejoin: round; } .maju { clip-path: inset(0 calc(100% - var(--m, 0) * 100%) 0 0); }
+  @media (max-width: 24rem) { h1 { font-size: 12vw; } }
+  @media (max-width: 62rem) { .kepala-bab .wadah { grid-template-columns: minmax(0, 1fr); } .teks { padding-bottom: 0; } img { width: auto; max-width: 100%; max-height: 17rem; justify-self: center; object-position: center bottom; margin-bottom: -2.5rem; } ol { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--tepi) * -1); padding-inline: var(--tepi); padding-bottom: 0.6rem; } li { flex: none; } }
+</style>

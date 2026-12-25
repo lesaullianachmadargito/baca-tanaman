@@ -1,0 +1,14 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import Alat from '../components/kamera/Alat.astro';
+import Ketepatan from '../components/kamera/Ketepatan.astro';
+import DuluMana from '../components/kamera/DuluMana.astro';
+---
+<Dasar judul="Kamera daun: tebak kondisi dan jalan sinyalnya" deskripsi="Arahkan kamera ke daun, dapatkan tebakan kondisinya, lalu lihat perkiraan jalannya sinyal listrik di daun itu. Semua diolah di perangkatmu." halaman="kamera" latar="kuning">
+  <section class="panggung l-kuning pentas"><div class="wadah"><Alat /></div></section>
+  <DuluMana />
+  <Ketepatan />
+</Dasar>
+<style>
+  .pentas { margin-top: calc(var(--kepala) * -1); padding-block: calc(var(--kepala) + 1.75rem) clamp(4rem, 8vw, 6.5rem); }
+</style>

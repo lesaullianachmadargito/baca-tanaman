@@ -6,23 +6,30 @@ Situs: https://lesaullianachmadargito.github.io/baca-tanaman/
 
 ## Isi
 
-| Bab | Yang bisa dicoba |
+| Halaman | Yang bisa dicoba |
 | --- | --- |
-| Beranda | Menetesi es atau mendekatkan api ke putri malu, lalu membaca tiga elektrodanya |
-| Dasar | Mengubah kadar ion dan melihat tegangan sel |
-| Jenis sinyal | Mencari ambang, memasang rintangan di jalur sinyal, balapan kecepatan |
-| Kasus nyata | Mendorong rambut Venus flytrap, putri malu, jagung, gandum, daun yang terluka |
-| Mengukur | Memilih elektroda dan alat, membedakan sinyal dari gangguan, mengukur kecepatan dengan kamera, membaca berkas CSV atau WAV |
-| Pemanfaatan | Melihat bagaimana akurasi bisa menipu, memeriksa klaim, sejarah, ide penelitian |
-| Latihan | Menebak jenis sinyal dari tujuh rekaman asli, istilah, dan daftar sumber |
+| Beranda | Menetesi es atau mendekatkan api ke putri malu 3D, lalu melihat denyutnya berjalan |
+| Kamera | Memotret daun, membaca tebakan kondisinya, lalu mensimulasikan jalan sinyal listrik di daun itu |
+| Belajar, lima bab | Tegangan sel, empat macam sinyal, kisah nyata, cara merekam, dan pemanfaatannya |
+| Lab | Mengukur kecepatan sinyal dari video, memilah sinyal dari gangguan, membaca berkas CSV atau WAV |
+| Kuis | Menebak jenis sinyal dari tujuh rekaman asli |
+| Pustaka | Istilah, sumber, dan lisensi |
 
-Video, CSV, dan WAV yang dibuka di bab Mengukur diolah di perangkat pemakainya dan tidak dikirim ke mana pun.
+Foto, video, CSV, dan WAV diolah di perangkat pemakainya dan tidak dikirim ke mana pun.
 
-## Aturan isi
+## Aturan tampilan dan isi
 
-- Kertas merah muda berarti hasil pengukuran sungguhan. Kertas putih bergaris putus berarti simulasi atau gambar penjelas.
+- Yang timbul bisa ditekan. Yang datar hanya dibaca.
+- Label **Rekaman asli** berarti hasil pengukuran sungguhan. **Simulasi** berarti dihitung atau digambar.
 - Warna garis menandai jenis sinyal, bukan tanamannya.
+- Penjelasan singkat selalu tampak. Penjelasan dalam ada di lipatan, dan terbuka sendiri saat pembaca memilih **Ahli**.
 - Setiap angka harus punya sumber di `src/data/pustaka.json`. Angka dari perusahaan atau percobaan kecil disebut apa adanya.
+
+## Kamera daun
+
+Model memakai ciri dari MobileNetV4 (timm, Apache 2.0) dan satu lapis linear yang dilatih untuk situs ini. Keluarannya empat: tampak sehat, ada jaringan rusak, warnanya memudar, atau bukan daun. Ketepatannya ada di `src/data/model-daun.json` dan tampil di halaman kamera. Angka utamanya dari ujian ketat, yaitu satu jenis tanaman ditahan sepenuhnya dari latihan lalu dipakai menguji. Cara melatihnya ada di `skrip/model/BACA.md`.
+
+Model ini alat belajar, bukan alat diagnosis. Simulasi sinyalnya dihitung dari bentuk daun di foto dan kecepatan sinyal di penelitian, karena kamera tidak bisa melihat listrik.
 
 ## Menjalankan
 
@@ -48,5 +55,7 @@ Setiap dorongan ke cabang `main` menjalankan uji, membangun situs, lalu menerbit
 | Kacang babi | [Li dkk. 2019](https://doi.org/10.3389/fpls.2019.01407) | CC BY | Dibaca ulang dari gambar |
 
 Pembacaan ulang gambar ada di `skrip/digitasi.mjs`, pengolahan data Venus flytrap di `skrip/olah-dionaea.py`. Keduanya butuh berkas asli dari makalahnya, yang tidak disimpan di repo ini. Titik hasil baca ulang gambar tidak seteliti data mentah.
+
+Foto latih model berlisensi CC BY 4.0, daftarnya di `src/data/foto-latih.json`. Foto benda sehari-hari dari Open Images, CC BY 2.0. Semua benda 3D dibuat dengan kode di `src/lib/tiga/`.
 
 Versi sebelumnya, tentang citra termal, tersimpan di riwayat git pada komit `0c13d97`.

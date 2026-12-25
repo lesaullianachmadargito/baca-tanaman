@@ -1,0 +1,26 @@
+---
+/** Empat sinyal, satu yang tampil. Tombolnya digambar dengan bentuk sinyalnya sendiri. */
+const PILIH = [
+  ['aksi', 'Potensial aksi', 'Sentuhan, es', 'M2 34H22L30 6 40 40 48 34H98'],
+  ['variasi', 'Potensial variasi', 'Luka, api', 'M2 34H12C18 34 20 6 30 8 38 10 38 18 48 20 62 24 76 32 98 33'],
+  ['sistem', 'Potensial sistem', 'Hangat, gigitan', 'M2 10H14C30 10 34 36 56 36 78 36 84 14 98 12'],
+  ['cahaya', 'Respons cahaya', 'Lampu', 'M2 34H18C20 34 21 8 26 8 34 8 34 18 50 18H54C56 18 57 42 62 42 70 42 72 34 98 34'],
+] as const;
+---
+<div class="keluarga" id="keluarga-sinyal">
+  <div class="tuts" role="group" aria-label="Pilih jenis sinyal">{PILIH.map(([id, nama, pemicu, d], i) => <button type="button" class={`kunci w-${id}`} data-buka={id} aria-pressed={i === 0 ? 'true' : 'false'}><svg viewBox="0 0 100 44" aria-hidden="true"><path d={d} /></svg><b>{nama}</b><span>{pemicu}</span></button>)}</div>
+  <div class="kertas"><slot /></div>
+</div>
+<script>
+  const akar = document.querySelector<HTMLElement>('#keluarga-sinyal')!;
+  const buka = (id: string) => { if (!akar.querySelector(`[data-panel="${id}"]`)) return false; akar.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== id)); akar.querySelectorAll('[data-buka]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.buka === id))); return true; };
+  akar.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-buka]'); if (b) buka(b.dataset.buka!); });
+  const alamat = () => { const id = location.hash.slice(1); if (buka(id)) akar.scrollIntoView({ block: 'start' }); };
+  addEventListener('hashchange', alamat); if (location.hash) alamat();
+</script>
+<style>
+  .keluarga { display: grid; gap: 1.5rem; scroll-margin-top: 6rem; } .tuts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; }
+  .kunci { flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 1rem 1.2rem 1.1rem; border-radius: 1.5rem; text-align: left; --tebal: 8px; --kt: var(--latar-tua); } .kunci svg { width: 100%; height: 4.25rem; overflow: visible; margin-bottom: 0.5rem; } .kunci path { fill: none; stroke: var(--w); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .kunci b { font-size: 1.1875rem; letter-spacing: -0.02em; } .kunci span { font-size: 1rem; font-weight: 500; } .kunci[aria-pressed='true'] path { stroke: var(--kuning); }
+  @media (max-width: 48rem) { .tuts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kunci { padding: 0.8rem 0.9rem 0.9rem; } .kunci svg { height: 3rem; } .kunci b { font-size: 1.0625rem; } }
+</style>

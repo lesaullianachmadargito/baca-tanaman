@@ -1,0 +1,24 @@
+---
+import Ikon from '../Ikon.astro';
+import Kutip from '../Kutip.astro';
+import { tautan } from '../../lib/sumber';
+---
+<section class="ajak l-kuning panggung" aria-labelledby="ajak-judul">
+  <div class="wadah">
+    <div class="benda"><img class="lompat-keluar" src={tautan('gambar/3d/telepon.webp')} width="301" height="513" loading="lazy" alt="" /></div>
+    <div class="teks">
+      <h2 id="ajak-judul">Arahkan kamera ke daunmu</h2>
+      <p class="pengantar">Kamera menebak kondisi daunnya. Lalu sentuh satu titik di fotonya, dan lihat perkiraan jalannya sinyal listrik di daun itu.</p>
+      <a class="tombol gelap-t" href={tautan('kamera/')}><Ikon n="kamera" />Periksa daunku</a>
+    </div>
+    <div class="fakta"><p class="angka-besar"><span>3,2</span> hari</p><p>Pada tomat yang terkena jamur embun tepung, sinyal listriknya sudah berbeda 3,2 hari sebelum gejalanya terlihat mata <Kutip k="matic2025" />. Kamera baru bisa menebak setelah gejala muncul.</p></div>
+  </div>
+</section>
+<style>
+  .ajak .wadah { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); gap: 2rem 3rem; align-items: center; }
+  .benda { align-self: stretch; display: grid; place-items: end center; margin-top: -3.5rem; } .benda img { height: clamp(24rem, 40vw, 35rem); width: auto; margin-bottom: -2rem; }
+  .teks { display: grid; gap: 1.4rem; justify-items: start; padding-block: 5rem; } .teks p { max-width: 36ch; }
+  .fakta { align-self: end; padding-bottom: 5rem; display: grid; gap: 0.5rem; line-height: 1.45; } .angka-besar { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.03em; } .angka-besar span { font-size: clamp(4rem, 6.5vw, 6rem); font-stretch: 120%; line-height: 0.85; letter-spacing: -0.07em; }
+  .ajak { overflow-x: clip; }
+  @media (max-width: 62rem) { .ajak .wadah { grid-template-columns: minmax(0, 1fr); gap: 0; } .benda { order: 2; margin-top: 0; } .benda img { height: 23rem; margin-bottom: -1rem; } .teks { padding-block: 4rem 2.5rem; } .fakta { order: 3; background: var(--tinta); color: var(--putih); --redup: #bfe0d8; margin-inline: calc(var(--tepi) * -1); padding: 2.5rem var(--tepi); position: relative; } .angka-besar { color: var(--kuning); } }
+</style>
