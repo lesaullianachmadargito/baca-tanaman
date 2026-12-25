@@ -1,0 +1,73 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import Pembuka from '../components/Pembuka.astro';
+import Kutip from '../components/Kutip.astro';
+import Banding from '../components/Banding.astro';
+import Lanjut from '../components/Lanjut.astro';
+import Elektroda from '../components/mengukur/Elektroda.astro';
+import AlatUkur from '../components/mengukur/AlatUkur.astro';
+import LabKecepatan from '../components/mengukur/LabKecepatan.astro';
+import Triase from '../components/mengukur/Triase.astro';
+import KameraGerak from '../components/mengukur/KameraGerak.astro';
+import BacaRekaman from '../components/mengukur/BacaRekaman.astro';
+import { ambil } from '../lib/rekaman';
+const bab = [['cara', 'Cara menyentuh tanaman'], ['alat', 'Alat ukur'], ['kecepatan', 'Kecepatan'], ['gangguan', 'Sinyal atau gangguan'], ['rakit', 'Mulai merekam'], ['kamera', 'Kamera HP'], ['baca', 'Baca rekamanmu']];
+---
+<Dasar judul="Merekam dan membaca sinyal listrik tanaman" deskripsi="Elektroda, hambatan masuk alat, saringan, gangguan 50 Hz, dan alat untuk membaca rekamanmu sendiri di peramban." halaman="mengukur">
+  <Pembuka judul="Merekam dan membaca" titik={ambil('mimosa-es14', 'E2')} x={[3, 34]} y={[-120, 12]} warna="aksi">
+    <p>Sinyal tanaman kecil, lambat, dan mudah tertukar dengan gangguan. Bab ini tentang cara merekamnya, dan terutama tentang cara meragukannya.</p>
+    <nav aria-label="Isi halaman ini" class="loncat">{bab.map(([id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>
+    <Fragment slot="asal">Elektroda tengah di tangkai putri malu setelah ditetesi air es <Kutip k="debakker2023" />, CC BY 4.0.</Fragment>
+  </Pembuka>
+  <section class="wadah bagian" id="cara">
+    <div class="alur"><h2>Empat cara menyentuh tanaman</h2><p>Tegangan selalu berarti beda antara dua titik. Satu elektroda dipasang di tempat yang ingin dibaca, satu lagi di tempat pembanding, misalnya tanah atau daun lain. Pembandingnya ikut menentukan bentuk garisnya, jadi catat letaknya.</p></div>
+    <Elektroda />
+  </section>
+  <section class="wadah bagian" id="alat">
+    <div class="alur"><h2>Alat bisa menyembunyikan sinyal</h2><p>Daun menghambat arus sampai jutaan ohm. Alat ukur biasa menyedot terlalu banyak arus, sehingga tegangannya runtuh sebelum terbaca. Peneliti memakai alat dengan hambatan masuk di atas satu miliar ohm <Kutip k="zoletto2026" />.</p><p>Coba turunkan hambatan masuk alat ke 1 MΩ. Lalu ganti ke gandum dan nyalakan saringannya.</p></div>
+    <AlatUkur />
+    <p>Saringan 0,07 Hz ada di alat kelas yang populer <Kutip k="spikerbox" />. Alat itu bagus untuk putri malu dan Venus flytrap. Untuk potensial sistem yang berjalan puluhan menit, alat yang sama buta.</p>
+  </section>
+  <section class="wadah bagian" id="kecepatan">
+    <div class="alur"><h2>Dua elektroda, satu kecepatan</h2><p>Geser kedua patok ke titik terendah garis E1 dan E3. Jarak dibagi selisih waktu menghasilkan kecepatan. Selisih waktu itu juga bukti bahwa ada yang berjalan, bukan kabel yang tersenggol.</p></div>
+    <LabKecepatan />
+    <p>Kecepatan bukan tetapan alam. Pada penelitian yang sama, putri malu muda mengirim sinyal sekitar 2 cm per detik, lalu melambat menjadi sekitar 1 cm per detik di bulan ketiga perekaman <Kutip k="debakker2023" />.</p>
+  </section>
+  <section class="wadah bagian" id="gangguan">
+    <div class="alur"><h2>Sinyal atau gangguan?</h2><p>Banyak kabar tentang tanaman yang “berbicara” gugur di tahap ini. Putuskan sendiri untuk enam rekaman berikut.</p></div>
+    <Triase />
+    <Banding keterangan="Empat pembanding yang membuat rekaman bisa dipercaya" kolom={['Yang dilakukan', 'Yang terungkap']} baris={[
+      ['Daun mati atau kering', 'Rekam bersamaan dengan daun hidup', 'Hanyutan elektroda dan pengaruh lampu muncul di keduanya'],
+      ['Tanpa tanaman', 'Sambungkan kedua elektroda lewat kapas basah', 'Derau dan dengung dari alat itu sendiri'],
+      ['Sentuhan pura-pura', 'Sentuh kabel atau potnya, bukan daunnya', 'Lonjakan karena gerakan'],
+      ['Tanaman kedua', 'Letakkan di sebelahnya, tanpa dirangsang', 'Perubahan suhu, cahaya, dan kelembapan ruangan'],
+    ]} />
+    <p class="asal">Daun mati dan alat tanpa daun dipakai oleh <Kutip k="li2019" />, potongan batang kering oleh <Kutip k="toledo2024" />. Dua yang lain saran umum untuk percobaan kelas.</p>
+  </section>
+  <section class="wadah bagian" id="rakit">
+    <div class="alur"><h2>Mulai merekam sendiri</h2><p>Pilih tanaman yang gerakannya terlihat, supaya kamu tahu kapan seharusnya ada sinyal. Putri malu tumbuh liar di banyak halaman di Indonesia. Pada satu proyek sekolah, 9 dari 16 jenis tanaman yang dicoba menunjukkan respons listrik <Kutip k="madariaga2024" />.</p></div>
+    <Banding keterangan="Alat untuk kelas dan proyek" kolom={['Cocok untuk', 'Batasnya']} baris={[
+      ['Plant SpikerBox', 'Putri malu dan Venus flytrap. Baterai 9 volt, tersambung ke HP atau laptop', 'Tidak membaca milivolt yang sebenarnya dan membuang sinyal menitan'],
+      ['Dua penguat dan Arduino', 'Mengukur kecepatan dengan dua elektroda, seperti yang dikerjakan pelajar', 'Perlu merakit dan memprogram'],
+      ['Perekam 32 bit dari Raspberry Pi', 'Merekam perubahan lambat berjam-jam. Bahannya sekitar 100 dolar AS', 'Alat perekam umum. Makalahnya belum mengujinya pada tegangan tanaman'],
+    ]} />
+    <p class="asal">Sumber: <Kutip k={['spikerbox', 'madariaga2024', 'knapp2022']} /></p>
+    <div class="aman"><h3>Aturan keselamatan</h3><ul><li>Pakai baterai. Jangan pernah menyambungkan rangkaianmu ke listrik rumah.</li><li>Cabut pengisi daya laptop selama elektroda terpasang <Kutip k="openephys" />.</li><li>Jangan memakai api di kelas. Sentuhan dan es sudah cukup.</li><li>Jangan mengalirkan listrik ke tanaman. Situs ini hanya tentang mendengarkan.</li></ul></div>
+  </section>
+  <section class="wadah bagian" id="kamera">
+    <div class="alur"><h2>Tanpa elektroda: pakai kamera HP</h2><p>Kamera tidak bisa melihat listrik. Tetapi pada putri malu, anak daun menutup berurutan mengikuti sinyal yang lewat, dengan jeda paling lama sekitar 0,15 detik <Kutip k="hagihara2022" />. Jadi urutan gerak di video bisa dipakai untuk menaksir kecepatan sinyalnya.</p><p>Letakkan penggaris di samping daun, sandarkan HP supaya diam, rekam, lalu sentuh ujung daunnya.</p></div>
+    <KameraGerak />
+  </section>
+  <section class="wadah bagian" id="baca">
+    <div class="alur"><h2>Baca rekamanmu</h2><p>Buka berkas CSV atau WAV dari alat apa pun. Halaman ini mencari perubahan yang menonjol, menaksir jenisnya, lalu memberi tahu cara membuktikannya. Belum punya rekaman? Pakai contoh.</p></div>
+    <BacaRekaman />
+  </section>
+  <Lanjut dari="mengukur" />
+</Dasar>
+<style>
+  .loncat { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; font-size: 1.0625rem; font-weight: 600; }
+  .loncat a { padding-block: 0.4rem; }
+  .aman { border: 3px solid var(--tinta); border-radius: 12px; padding: clamp(1rem, 2.4vw, 1.75rem); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem 3rem; }
+  .aman ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.5rem; }
+  @media (max-width: 60rem) { .aman { grid-template-columns: minmax(0, 1fr); } }
+</style>

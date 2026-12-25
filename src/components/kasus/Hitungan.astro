@@ -1,0 +1,60 @@
+---
+import Kutip from '../Kutip.astro';
+const tahap: { n: number; tanda?: string; teks: string }[] = [
+  { n: 1, teks: 'Kalsium naik, jebakan menunggu' },
+  { n: 2, teks: 'Jebakan menutup, hormon jasmonat aktif' },
+  { n: 5, teks: 'Gen enzim pencernaan menyala' },
+  { n: 6, tanda: '6+', teks: 'Saluran penyerap natrium terus bertambah' },
+];
+---
+<div class="kertas simulasi hitung" id="hitungan">
+  <div class="kiri">
+    <div class="tabung" role="img" aria-label="Kadar kalsium di dalam sel"><i></i><span class="garis">ambang menutup</span></div>
+    <div class="aksi">
+      <button class="tombol utama" type="button" data-sentuh>Sentuh rambut</button>
+      <button class="tombol" type="button" data-lewat>Lewati 10 detik</button>
+      <button class="tombol" type="button" data-ulang>Mulai lagi</button>
+      <p class="kabar" role="status">Sentuh sekali, lalu tunggu. Berapa lama ingatannya bertahan?</p>
+    </div>
+  </div>
+  <ol>{tahap.map((t) => <li data-n={t.n}><b class="angka">{t.tanda ?? t.n}</b><span>{t.teks}</span></li>)}</ol>
+  <p class="asal"><b>Simulasi sederhana.</b> Sentuhan kedua dalam sekitar 30 detik menutup jebakan, karena kalsium dari sentuhan pertama belum habis <Kutip k="suda2020" />. Makalah lain menyebut 15 sampai 20 detik. Lebih dari tiga sampai sekitar lima denyut menyalakan gen pencernaan, dan jumlah saluran natrium terus naik bersama jumlah denyut <Kutip k="bohm2016" />.</p>
+</div>
+<script>
+  import { angka } from '../../lib/grafik';
+  const akar = document.querySelector<HTMLElement>('#hitungan')!;
+  // Tetapan waktu dipilih supaya sentuhan kedua masih berhasil sampai jeda 30 detik.
+  const AMBANG = 1.25; const TAU = 30 / Math.log(4);
+  let kadar = 0; let jumlah = 0; let tertutup = false; let lalu = 0; let jeda = 0; let hidup = 0;
+  const isi = akar.querySelector<HTMLElement>('.tabung i')!;
+  const kabar = akar.querySelector<HTMLElement>('.kabar')!;
+  const tandai = () => akar.querySelectorAll<HTMLElement>('li').forEach((li) => li.classList.toggle('sampai', tertutup ? jumlah >= +li.dataset.n! : +li.dataset.n! === 1 && kadar > 0.25));
+  const gambar = () => { isi.style.transform = `scaleY(${Math.min(1, kadar / 1.8)})`; tandai(); };
+  const maju = (d: number) => { kadar *= Math.exp(-d / TAU); jeda += d; };
+  const detak = (k: number) => { maju(Math.min(0.1, (k - lalu) / 1000)); lalu = k; gambar(); hidup = kadar > 0.02 ? requestAnimationFrame(detak) : 0; };
+  akar.querySelector('[data-sentuh]')!.addEventListener('click', () => {
+    const selang = jumlah ? jeda : 0;
+    kadar = Math.min(1.8, kadar + 1); jeda = 0;
+    if (tertutup) { jumlah++; kabar.textContent = `Denyut ke-${jumlah}. Mangsa yang meronta terus menyalakan denyut baru.`; }
+    else if (kadar >= AMBANG) { tertutup = true; jumlah = 2; kabar.textContent = `Jeda ${angka(selang)} detik. Kalsium melewati ambang dan jebakan menutup. Terus sentuh, seperti mangsa yang meronta.`; }
+    else { kabar.textContent = jumlah ? `Jeda ${angka(selang)} detik terlalu lama. Kalsium dari sentuhan sebelumnya sudah hampir habis, jadi hitungannya mulai dari satu lagi.` : 'Satu denyut tercatat. Kalsium mulai turun lagi.'; jumlah = 1; }
+    if (!hidup) { lalu = performance.now(); hidup = requestAnimationFrame(detak); } gambar();
+  });
+  akar.querySelector('[data-lewat]')!.addEventListener('click', () => { maju(10); if (!tertutup && jumlah) kabar.textContent = `Sudah ${angka(jeda)} detik sejak sentuhan terakhir.`; gambar(); });
+  akar.querySelector('[data-ulang]')!.addEventListener('click', () => { kadar = 0; jumlah = 0; jeda = 0; tertutup = false; kabar.textContent = 'Sentuh sekali, lalu tunggu. Berapa lama ingatannya bertahan?'; gambar(); });
+</script>
+<style>
+  .hitung { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 2.5rem; align-items: center; }
+  .kiri { display: flex; gap: 1.5rem; align-items: stretch; }
+  .tabung { position: relative; width: 5.5rem; min-height: 15rem; flex: none; border: 2px solid var(--tinta); border-radius: 0 0 1.4rem 1.4rem; border-top: 0; overflow: visible; }
+  .tabung i { position: absolute; inset: 4px; top: 0; background: #e0a11b; border-radius: 0 0 1rem 1rem; transform: scaleY(0); transform-origin: bottom; }
+  .garis { position: absolute; left: -2px; width: 5.5rem; bottom: 69.4%; border-bottom: 3px dashed var(--tinta); font-size: 0.875rem; line-height: 1.1; font-weight: 600; padding: 0 0.4rem 0.25rem; }
+  .aksi { display: grid; gap: 0.6rem; align-content: start; justify-items: start; flex: 1; }
+  .kabar { min-height: 6.5em; margin-top: 0.4rem; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 2.6rem 1fr; gap: 0.6rem; align-items: center; padding-block: 0.8rem; border-bottom: 1.5px solid var(--garis); color: var(--redup); line-height: 1.35; }
+  li b { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 2px solid var(--redup); border-radius: 50%; }
+  li:global(.sampai) { color: var(--tinta); font-weight: 600; } li:global(.sampai) b { background: var(--tinta); border-color: var(--tinta); color: var(--putih); }
+  .asal { grid-column: 1 / -1; }
+  @media (max-width: 52rem) { .hitung { grid-template-columns: minmax(0, 1fr); } .kiri { gap: 1rem; } .aksi .tombol { width: 100%; padding-inline: 0.6rem; } .kabar { min-height: 11.5em; } }
+</style>

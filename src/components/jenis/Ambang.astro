@@ -1,0 +1,70 @@
+---
+import Grafik from '../Grafik.astro';
+import Kutip from '../Kutip.astro';
+---
+<div class="ambang" id="lab-ambang">
+  <div class="kendali">
+    <label class="geseran"><span>Kekuatan rangsang <output class="angka"></output></span><input type="range" min="10" max="300" step="10" value="50" /></label>
+    <div class="aksi"><button class="tombol utama" type="button" data-kirim>Rangsang</button><button class="tombol" type="button" data-ulang>Hapus titik</button></div>
+    <p class="hasil" role="status">Mulai dari rangsang lemah, lalu naikkan sedikit demi sedikit. Apakah tinggi sinyal ikut naik perlahan?</p>
+  </div>
+  <Grafik judul="Tegangan di dua titik sepanjang tangkai" uraian="Tegangan dekat rangsang dan jauh dari rangsang setelah tombol Rangsang ditekan" jenis="simulasi" seri={[{ id: 'dekat', nama: 'Dekat rangsang', warna: 'tinta', titik: [] }, { id: 'jauh', nama: 'Jauh dari rangsang', warna: 'aksi', titik: [] }]} x={[0, 40]} y={[-85, 45]} langkahX={10} langkahY={50} tabel={false} tinggi="clamp(11rem, 24vw, 15rem)">
+    <Fragment slot="asal">Model kabel potensial aksi <Kutip k="cuin2018" />. Kekuatan rangsang memakai skala buatan 10 sampai 300.</Fragment>
+  </Grafik>
+  <figure class="kertas simulasi">
+    <figcaption class="judul">Tinggi sinyal pada tiap percobaanmu</figcaption>
+    <div class="sebar" role="img" aria-label="Setiap titik satu percobaan. Mendatar kekuatan rangsang, tegak tinggi sinyal.">
+      <span class="ya">tinggi</span><span class="ya bawah">0 mV</span><span class="xa">kekuatan rangsang</span>
+    </div>
+    <p class="kunci kecil"><span><i class="dekat"></i>Dekat rangsang</span><span><i></i>Jauh dari rangsang</span></p>
+  </figure>
+</div>
+<script>
+  import { angka } from '../../lib/grafik';
+  import type { GrafikListrik } from '../../lib/grafik-elemen';
+  import { kabelAksi } from '../../lib/simulasi';
+  const akar = document.querySelector<HTMLElement>('#lab-ambang')!;
+  const geser = akar.querySelector<HTMLInputElement>('.geseran input')!;
+  const keluaran = akar.querySelector<HTMLOutputElement>('.geseran output')!;
+  const grafik = akar.querySelector<GrafikListrik>('grafik-listrik')!;
+  const sebar = akar.querySelector<HTMLElement>('.sebar')!;
+  const hasil = akar.querySelector<HTMLElement>('.hasil')!;
+  const awal = hasil.textContent!;
+  let coba: { r: number; sampai: boolean }[] = [];
+  const segar = () => (keluaran.textContent = geser.value);
+  geser.addEventListener('input', segar); segar();
+  akar.querySelector('[data-kirim]')!.addEventListener('click', () => {
+    const r = +geser.value;
+    const [dekat, jauh] = kabelAksi({ rangsang: r });
+    grafik.aturSeri('dekat', dekat); grafik.aturSeri('jauh', jauh);
+    const tinggi = [dekat, jauh].map((t) => Math.max(...t.map((p) => p[1])) - t[0][1]);
+    tinggi.forEach((h, i) => { const el = document.createElement('i'); el.className = i ? '' : 'dekat'; el.style.left = `${(r / 310) * 100}%`; el.style.bottom = `${(h / 115) * 100}%`; sebar.append(el); });
+    const sampai = tinggi[1] > 50;
+    coba.push({ r, sampai });
+    const lolos = coba.filter((c) => c.sampai).map((c) => c.r);
+    const gagal = coba.filter((c) => !c.sampai).map((c) => c.r);
+    let kalimat = sampai ? `Rangsang ${r}: sinyal muncul utuh setinggi ${angka(tinggi[1])} mV dan sampai ke titik jauh.` : `Rangsang ${r}: dekat rangsang tegangan naik ${angka(tinggi[0])} mV, tetapi di titik jauh hampir tidak ada apa-apa.`;
+    if (lolos.length && gagal.length) kalimat += ` Ambangnya ada di antara ${Math.max(...gagal)} dan ${Math.min(...lolos)}.`;
+    if (new Set(lolos).size > 1) kalimat += ' Rangsang yang lebih kuat tidak membuat sinyalnya lebih tinggi.';
+    hasil.textContent = kalimat;
+  });
+  akar.querySelector('[data-ulang]')!.addEventListener('click', () => { coba = []; sebar.querySelectorAll('i').forEach((i) => i.remove()); grafik.aturSeri('dekat', []); grafik.aturSeri('jauh', []); hasil.textContent = awal; });
+</script>
+<style>
+  .ambang { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem; align-items: stretch; }
+  .kendali { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 5fr) auto minmax(0, 6fr); gap: 1rem 2rem; align-items: center; }
+  .aksi { display: flex; gap: 0.6rem; }
+  .hasil { min-height: 4.9em; display: flex; align-items: center; }
+  figure.kertas { display: grid; grid-template-rows: auto 1fr auto; gap: 1rem; }
+  .judul { font-size: 1.25rem; line-height: 1.2; }
+  .sebar { position: relative; min-height: 13rem; border-left: 2px solid var(--tinta); border-bottom: 2px solid var(--tinta); margin: 0 0.5rem 1.6rem 0; }
+  .sebar :global(i) { position: absolute; width: 14px; height: 14px; margin: 0 0 -7px -7px; border-radius: 50%; background: var(--aksi); border: 2px solid var(--putih); }
+  .sebar :global(i.dekat) { width: 22px; height: 22px; margin: 0 0 -11px -11px; }
+  .sebar :global(i.dekat), .kunci .dekat { background: var(--tinta); }
+  .ya, .xa { position: absolute; font-size: 0.9375rem; line-height: 1; color: var(--redup); }
+  .ya { left: 0.5rem; top: 0; } .ya.bawah { top: auto; bottom: -1.4rem; left: 0; } .xa { right: 0; bottom: -1.4rem; }
+  .kunci { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; }
+  .kunci span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .kunci i { width: 12px; height: 12px; border-radius: 50%; background: var(--aksi); }
+  @media (max-width: 60rem) { .ambang, .kendali { grid-template-columns: minmax(0, 1fr); } .aksi .tombol { flex: 1; } }
+</style>

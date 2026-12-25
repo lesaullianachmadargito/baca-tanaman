@@ -1,0 +1,41 @@
+---
+import Kutip from '../Kutip.astro';
+import type { KunciSumber } from '../../lib/sumber';
+const A = Math.log10(0.0006);
+const B = Math.log10(172800);
+const x = (d: number) => ((Math.log10(d) - A) / (B - A)) * 100;
+const baris: { nama: string; dari: number; ke: number; teks: string; warna: string; k: KunciSumber[]; jangkar?: string }[] = [
+  { nama: 'Saraf hewan, sebagai pembanding', dari: 0.0009, ke: 0.0014, teks: 'seperseribu detik', warna: 'tinta', k: ['cuin2018'] },
+  { nama: 'Potensial aksi', dari: 1, ke: 20, teks: '1 sampai 20 detik', warna: 'aksi', jangkar: 'aksi', k: ['hedrich2023', 'klejchova2021'] },
+  { nama: 'Potensial variasi', dari: 100, ke: 3000, teks: 'satu sampai puluhan menit', warna: 'variasi', jangkar: 'variasi', k: ['moelange2021', 'mudrilov2021'] },
+  { nama: 'Potensial sistem', dari: 180, ke: 6000, teks: '3 sampai 100 menit', warna: 'sistem', jangkar: 'sistem', k: ['zimmermann2016'] },
+  { nama: 'Respons cahaya', dari: 60, ke: 900, teks: 'beberapa menit', warna: 'cahaya', jangkar: 'cahaya', k: ['mudrilov2021'] },
+  { nama: 'Ritme harian', dari: 72000, ke: 100000, teks: 'satu hari', warna: 'tinta', jangkar: 'lokal', k: ['freudling1980', 'hao2020'] },
+];
+const tanda = [[0.001, '1 milidetik'], [1, '1 detik'], [60, '1 menit'], [3600, '1 jam'], [86400, '1 hari']] as const;
+---
+<figure>
+  <figcaption class="sembunyi">Lama setiap jenis sinyal pada skala waktu logaritmik</figcaption>
+  <div class="papan">
+    <div class="tanda" aria-hidden="true">{tanda.map(([d, t]) => <span style={`left:${x(d)}%`}><b>{t}</b></span>)}</div>
+    {baris.map((b) => (
+      <div class={`baris w-${b.warna}`}>
+        <p>{b.jangkar ? <a href={`#${b.jangkar}`}><b>{b.nama}</b></a> : <b>{b.nama}</b>}, {b.teks} <Kutip k={b.k} /></p>
+        <div class="lajur" aria-hidden="true"><i style={`left:${x(b.dari)}%;width:${x(b.ke) - x(b.dari)}%`}></i></div>
+      </div>
+    ))}
+  </div>
+  <p class="asal">Setiap langkah di sumbu waktu berarti kelipatan, bukan penambahan. Rentangnya gabungan dari beberapa spesies dan cara ukur.</p>
+</figure>
+<style>
+  figure { display: grid; gap: 1rem; }
+  .papan { position: relative; padding-top: 2.25rem; }
+  .tanda span { position: absolute; top: 0; bottom: 0; border-left: 1.5px solid var(--garis); }
+  .tanda b { position: absolute; top: 0; left: 0.4rem; font-size: 0.9375rem; line-height: 1.2; white-space: nowrap; font-weight: 600; }
+  .tanda span:last-child b { left: auto; right: 0.4rem; }
+  .baris { position: relative; padding-block: 0.55rem; }
+  .baris p { font-size: 1.0625rem; line-height: 1.35; max-width: none; width: fit-content; background: var(--halaman); padding-right: 0.6rem; }
+  .lajur { position: relative; height: 1.5rem; margin-top: 0.3rem; }
+  .lajur i { position: absolute; inset-block: 0; background: var(--w); border-radius: 4px; min-width: 8px; }
+  @media (max-width: 40rem) { .tanda span:nth-child(4) b { display: none; } }
+</style>

@@ -1,0 +1,37 @@
+---
+import Grafik from '../Grafik.astro';
+import Kutip from '../Kutip.astro';
+import { ambil, MULAI } from '../../lib/rekaman';
+const s = (k: 'E1' | 'E2' | 'E3') => ambil('mimosa-es14', k, MULAI['mimosa-es14']);
+---
+<div id="lab-kecepatan">
+  <Grafik judul="Tangkai putri malu, tiga elektroda sepanjang 14 mm" uraian="Tiga garis turun bergantian. Titik terendah E1 di detik 3,2, E2 di detik 5,5, dan E3 di detik 7,0." jenis="rekaman" seri={[{ id: 'e1', nama: 'E1', warna: 'aksi', titik: s('E1') }, { id: 'e2', nama: 'E2', warna: 'cahaya', titik: s('E2') }, { id: 'e3', nama: 'E3', warna: 'tinta', titik: s('E3') }]} x={[0, 14]} y={[-120, 10]} langkahX={2} langkahY={50} tabel={false}>
+    <div class="geser">
+      <label class="geseran"><span>Titik terendah E1 <output class="angka"></output></span><input type="range" min="0" max="14" step="0.1" value="1" data-a /></label>
+      <label class="geseran"><span>Titik terendah E3 <output class="angka"></output></span><input type="range" min="0" max="14" step="0.1" value="10" data-b /></label>
+    </div>
+    <p class="hitung angka" role="status"></p>
+    <Fragment slot="asal"><Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar. Kisaran hasil pelajar dari <Kutip k="madariaga2024" />.</Fragment>
+  </Grafik>
+</div>
+<script>
+  import { angka } from '../../lib/grafik';
+  const akar = document.querySelector<HTMLElement>('#lab-kecepatan')!;
+  const [a, b] = [akar.querySelector<HTMLInputElement>('[data-a]')!, akar.querySelector<HTMLInputElement>('[data-b]')!];
+  const bidang = akar.querySelector<HTMLElement>('.bidang')!;
+  const tiang = ['E1', 'E3'].map((n, i) => { const s = document.createElement('span'); s.className = `patok p${i}`; s.innerHTML = `<b>${n}</b>`; bidang.append(s); return s; });
+  const segar = () => {
+    [a, b].forEach((m, i) => { m.previousElementSibling!.querySelector('output')!.textContent = `${angka(+m.value, 1)} detik`; tiang[i].style.left = `${(+m.value / 14) * 100}%`; });
+    const beda = +b.value - +a.value; const tepat = Math.abs(+a.value - 3.2) < 0.35 && Math.abs(+b.value - 7) < 0.35;
+    akar.querySelector('.hitung')!.textContent = beda <= 0 ? 'E3 lebih jauh dari rangsang, jadi waktunya harus sesudah E1.' : `14 mm ÷ ${angka(beda, 1)} detik = ${angka(14 / beda, 1)} mm per detik. ${tepat ? 'Kedua patok pas. Pelajar di percobaan lain mendapat 2 sampai 9 mm per detik.' : 'Geser kedua patok ke titik terendah masing-masing garis.'}`;
+  };
+  akar.addEventListener('input', (e) => { if ((e.target as HTMLElement).matches('[data-a],[data-b]')) segar(); }); segar();
+</script>
+<style>
+  .geser { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 2.5rem; }
+  .hitung { font-weight: 600; min-height: 3.2em; max-width: none; }
+  #lab-kecepatan :global(.patok) { position: absolute; inset-block: 0; width: 3px; margin-left: -1.5px; background: var(--aksi); pointer-events: none; }
+  #lab-kecepatan :global(.p1) { background: var(--tinta); }
+  #lab-kecepatan :global(.patok b) { position: absolute; bottom: 0; left: 0; transform: translateX(-50%); background: inherit; color: var(--putih); font-size: 0.875rem; line-height: 1; padding: 0.25rem 0.4rem; border-radius: 4px; }
+  @media (max-width: 40rem) { .geser { grid-template-columns: minmax(0, 1fr); } .hitung { min-height: 6.4em; } }
+</style>

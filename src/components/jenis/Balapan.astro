@@ -1,0 +1,89 @@
+---
+import Kutip from '../Kutip.astro';
+import type { KunciSumber } from '../../lib/sumber';
+import { angka } from '../../lib/grafik';
+const lajur: { nama: string; v: number; teks: string; warna: string; k: KunciSumber }[] = [
+  { nama: 'Saraf hewan, sebagai pembanding', v: 1000, teks: 'sekitar 1 m per detik', warna: 'tinta', k: 'cuin2018' },
+  { nama: 'Venus flytrap, disentuh', v: 112, teks: '11,2 cm per detik', warna: 'aksi', k: 'armada2023' },
+  { nama: 'Daun jagung, diberi es', v: 30, teks: '3 cm per detik', warna: 'aksi', k: 'fromm2013' },
+  { nama: 'Putri malu, tangkai diberi es', v: 19, teks: '1,9 cm per detik', warna: 'aksi', k: 'debakker2023' },
+  { nama: 'Putri malu, anak daun disentuh', v: 5.5, teks: '5,5 mm per detik', warna: 'aksi', k: 'hagihara2022' },
+  { nama: 'Arabidopsis, daun dilukai', v: 1.17, teks: '7 cm per menit', warna: 'variasi', k: 'kurenda2019' },
+  { nama: 'Potensial sistem', v: 0.9, teks: '5,4 cm per menit', warna: 'sistem', k: 'zimmermann2016' },
+];
+---
+<div class="kertas simulasi balap" id="balapan">
+  <div class="atas">
+    <button class="tombol utama" type="button" data-mulai>Mulai balapan</button>
+    <p class="jam angka" aria-hidden="true">0,0 detik</p>
+    <p class="hasil" role="status">Kecepatan di layar ini kecepatan sebenarnya.</p>
+  </div>
+  <div class="lintasan">
+    {lajur.map((l) => (
+      <div class={`lajur w-${l.warna}`} data-v={l.v}>
+        <p><b>{l.nama}</b>, {l.teks} <Kutip k={l.k} /></p>
+        <div class="rel"><i></i><span class="angka"></span></div>
+      </div>
+    ))}
+  </div>
+  <details class="lipat">
+    <summary>Cocokkan ukuran layar dengan kartu ATM</summary>
+    <div class="cocok">
+      <p>Setiap layar punya ukuran berbeda. Tempelkan kartu ATM atau KTP tegak lurus di layar, lalu geser sampai kotak ini sama tinggi dengan sisi pendek kartu (54 mm).</p>
+      <label class="geseran"><span>Ukuran kotak</span><input type="range" min="130" max="420" step="1" value="204" /></label>
+      <div class="kartu" aria-hidden="true">54 mm</div>
+    </div>
+  </details>
+  <p class="asal"><b>Simulasi</b> dari kecepatan yang dilaporkan. Tiap angka berlaku untuk spesies, bagian, dan cara ukur di makalahnya. Untuk Venus flytrap saja, laporan yang ada berkisar dari {angka(2)} sampai lebih dari {angka(100)} cm per detik <Kutip k="armada2023" />.</p>
+</div>
+<script>
+  import { angka } from '../../lib/grafik';
+  const akar = document.querySelector<HTMLElement>('#balapan')!;
+  const kartu = akar.querySelector<HTMLElement>('.kartu')!;
+  const ukuran = akar.querySelector<HTMLInputElement>('.cocok input')!;
+  const lajur = [...akar.querySelectorAll<HTMLElement>('.lajur')];
+  const tombol = akar.querySelector<HTMLButtonElement>('[data-mulai]')!;
+  const jam = akar.querySelector<HTMLElement>('.jam')!;
+  const hasil = akar.querySelector<HTMLElement>('.hasil')!;
+  const lama = (d: number) => (d < 1 ? `${angka(d, 2)} detik` : d < 60 ? `${angka(d, 1)} detik` : `${angka(Math.floor(d / 60))} menit ${angka(d % 60)} detik`);
+  let pxMm = 204 / 53.98;
+  let bingkai = 0;
+  const skala = () => { pxMm = +ukuran.value / 53.98; kartu.style.height = `${ukuran.value}px`; kartu.style.width = `${(+ukuran.value * 85.6) / 53.98}px`; };
+  const jarak = () => akar.querySelector<HTMLElement>('.rel')!.clientWidth;
+  const berhenti = () => { cancelAnimationFrame(bingkai); bingkai = 0; tombol.textContent = 'Ulangi balapan'; };
+  ukuran.addEventListener('input', () => { skala(); if (bingkai) berhenti(); }); skala();
+  tombol.addEventListener('click', () => {
+    if (bingkai) { berhenti(); hasil.textContent = 'Balapan dihentikan.'; return; }
+    tombol.textContent = 'Hentikan';
+    const L = jarak(); const mm = L / pxMm;
+    hasil.textContent = `Lebar lintasan ini ${angka(mm / 10, 1)} cm.`;
+    const waktu = lajur.map((l) => mm / +l.dataset.v!);
+    lajur.forEach((l) => { l.querySelector('.rel span')!.textContent = ''; l.classList.remove('tiba'); });
+    const awal = performance.now(); let sisa = lajur.length;
+    const langkah = (kini: number) => {
+      const t = (kini - awal) / 1000;
+      jam.textContent = lama(t);
+      lajur.forEach((l, i) => {
+        const p = Math.min(1, t / waktu[i]);
+        l.querySelector<HTMLElement>('i')!.style.transform = `scaleX(${p})`;
+        if (p === 1 && !l.classList.contains('tiba')) { l.classList.add('tiba'); l.querySelector('.rel span')!.textContent = lama(waktu[i]); sisa--; }
+      });
+      if (sisa) bingkai = requestAnimationFrame(langkah);
+      else { berhenti(); hasil.textContent = `Semua sampai. Yang paling lambat butuh ${lama(Math.max(...waktu))} untuk ${angka(mm / 10, 1)} cm.`; }
+    };
+    bingkai = requestAnimationFrame(langkah);
+  });
+</script>
+<style>
+  .balap { display: grid; gap: 1.25rem; }
+  .atas { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
+  .jam { font-family: var(--judul); font-size: 1.75rem; font-weight: 650; min-width: 7.5em; line-height: 1; }
+  .hasil { flex: 1 1 16rem; }
+  .lintasan { display: grid; gap: 0.9rem; }
+  .lajur p { line-height: 1.35; max-width: none; }
+  .rel { position: relative; height: 1.75rem; background: #e9efe7; border-radius: 4px; overflow: hidden; margin-top: 0.3rem; }
+  .rel i { position: absolute; inset: 0; background: var(--w); transform: scaleX(0); transform-origin: left; }
+  .rel span { position: absolute; right: 0.6rem; top: 0; line-height: 1.75rem; color: var(--putih); font-weight: 600; font-size: 1rem; }
+  .cocok { display: grid; gap: 1rem; }
+  .kartu { border: 2px solid var(--tinta); border-radius: 12px; display: grid; place-items: center; max-width: 100%; font-weight: 600; }
+</style>

@@ -1,0 +1,62 @@
+---
+import Kutip from '../Kutip.astro';
+import { ambil, MULAI } from '../../lib/rekaman';
+import { jalur, potong, type Rentang, type Titik } from '../../lib/grafik';
+import type { KunciSumber } from '../../lib/sumber';
+const acak = (i: number) => { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x) - 0.5; };
+const buat = (n: number, akhir: number, f: (t: number, i: number) => number): Titik[] => Array.from({ length: n }, (_, i) => [(i / (n - 1)) * akhir, f((i / (n - 1)) * akhir, i)]);
+const senggol = (g: number) => buat(260, 16, (t, i) => acak(i + g * 311) * 5 + (t > 6 && t < 6.7 ? Math.sin((t - 6) * 34 + g) * 70 * (1 - (t - 6) / 0.7) : 0));
+interface Item { teks: string; x: Rentang; y: Rentang; lama: string; garis: { w: string; d: Titik[] }[]; sinyal: boolean; balasan: string; k?: KunciSumber }
+const item: Item[] = [
+  { teks: 'Tiga elektroda di satu tangkai', x: [0, 14], y: [-120, 20], lama: '14 detik', sinyal: true, k: 'debakker2023', garis: (['E1', 'E2', 'E3'] as const).map((k, i) => ({ w: ['aksi', 'cahaya', 'tinta'][i], d: potong(ambil('mimosa-es14', k, MULAI['mimosa-es14']), [0, 14]) })), balasan: 'Sinyal. Ketiga garis turun bergantian, jadi ada sesuatu yang berjalan di sepanjang tangkai.' },
+  { teks: 'Tiga elektroda di satu tangkai', x: [0, 16], y: [-90, 90], lama: '16 detik', sinyal: false, garis: [0, 1, 2].map((g) => ({ w: ['aksi', 'cahaya', 'tinta'][g], d: senggol(g) })), balasan: 'Gangguan. Semua garis melonjak pada saat yang sama persis. Biasanya kabelnya tersenggol.' },
+  { teks: 'Satu elektroda di daun', x: [0, 0.2], y: [-14, 14], lama: '0,2 detik', sinyal: false, garis: [{ w: 'aksi', d: buat(400, 0.2, (t, i) => 9 * Math.sin(2 * Math.PI * 50 * t) + acak(i) * 1.6) }], balasan: 'Gangguan. Sepuluh gelombang rapi dalam 0,2 detik berarti 50 Hz, sama dengan listrik rumah di Indonesia. Tidak ada sel tumbuhan yang berdenyut seteratur itu.' },
+  { teks: 'Satu elektroda di daun, lampu dinyalakan dan dimatikan', x: [0, 38], y: [-75, -10], lama: '38 menit', sinyal: true, k: 'li2019', garis: [{ w: 'cahaya', d: potong(ambil('buncis-cahaya', '134'), [0, 38]) }], balasan: 'Sinyal, tetapi curigai dulu. Lampu juga bisa mengganggu elektroda. Karena itu penelitinya juga merekam daun mati dan alat tanpa daun sebagai pembanding.' },
+  { teks: 'Satu elektroda gel di daun', x: [0, 7], y: [-20, 180], lama: '7 jam', sinyal: false, k: 'wong2026', garis: [{ w: 'aksi', d: buat(220, 7, (t, i) => 156 * (1 - Math.exp(-t / 5)) / (1 - Math.exp(-1.4)) + acak(i) * 5) }], balasan: 'Gangguan. Garis yang merayap ke satu arah dan tidak pernah kembali biasanya hanyutan elektroda. Gel agar bergeser sekitar 156 mV dalam 7 jam.' },
+  { teks: 'Satu elektroda di dalam floem jagung', x: [-40, 150], y: [-160, -50], lama: '190 detik', sinyal: true, k: 'fromm2013', garis: [{ w: 'aksi', d: potong(ambil('jagung-es', 'V'), [-40, 150]) }], balasan: 'Sinyal. Satu lonjakan belasan detik yang kembali tepat ke garis awal, ciri khas potensial aksi.' },
+];
+---
+<div class="triase" id="triase">
+  <p class="skor" role="status">Enam rekaman, tiga di antaranya gangguan. Kertasnya baru berwarna setelah kamu menjawab: merah muda berarti rekaman asli, putih berarti buatan.</p>
+  <ol>
+    {item.map((s, i) => (
+      <li class="kertas" data-sinyal={String(s.sinyal)}>
+        <p class="nama">{s.teks}</p>
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label={`Rekaman ${i + 1}, ${s.lama}. ${s.garis.length > 1 ? 'Tiga garis.' : 'Satu garis.'}`}>{s.garis.map((g) => <path class={`w-${g.w}`} d={jalur(g.d, s.x, s.y)} />)}</svg>
+        <p class="lama angka">{s.lama}</p>
+        <div class="jawab" role="group" aria-label={`Jawaban rekaman ${i + 1}`}><button class="tombol" type="button" data-j="true">Sinyal</button><button class="tombol" type="button" data-j="false">Gangguan</button></div>
+        <p class="balasan" role="status"><span></span>{s.k && <Kutip k={s.k} />}</p>
+        <template>{s.balasan}</template>
+      </li>
+    ))}
+  </ol>
+</div>
+<script>
+  const akar = document.querySelector<HTMLElement>('#triase')!;
+  let benar = 0; let dijawab = 0;
+  akar.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-j]'); if (!b) return;
+    const li = b.closest('li')!; if (li.dataset.hasil) return;
+    const tepat = b.dataset.j === li.dataset.sinyal; li.dataset.hasil = tepat ? 'benar' : 'salah';
+    li.classList.toggle('simulasi', li.dataset.sinyal === 'false');
+    li.querySelectorAll<HTMLButtonElement>('[data-j]').forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); x.setAttribute('aria-disabled', 'true'); });
+    li.querySelector('.balasan span')!.textContent = `${tepat ? 'Tepat.' : 'Belum tepat.'} ${li.querySelector('template')!.innerHTML} `;
+    if (tepat) benar++; dijawab++;
+    akar.querySelector('.skor')!.textContent = dijawab < 6 ? `${benar} tepat dari ${dijawab} yang dijawab.` : `${benar} dari 6 tepat. Ingat tiga pertanyaan ini: apakah garisnya bergantian atau serentak, apakah ia kembali ke awal, dan apa yang terjadi pada daun mati?`;
+  });
+</script>
+<style>
+  .triase { display: grid; gap: 1.25rem; }
+  .skor { font-weight: 550; min-height: 3.2em; }
+  ol { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.25rem; }
+  li { display: grid; gap: 0.75rem; grid-template-rows: auto auto auto auto minmax(6.8em, auto); }
+  li:not([data-hasil]) { background: var(--polos); }
+  .nama { font-weight: 600; line-height: 1.3; min-height: 2.6em; }
+  svg { width: 100%; height: 9rem; border-bottom: 1.5px solid var(--tinta); }
+  path { fill: none; stroke: var(--w); stroke-width: 2.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .lama { font-size: 0.9375rem; text-align: right; margin-top: -0.5rem; }
+  .jawab { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .jawab .tombol[aria-disabled] { cursor: default; } li[data-hasil] .tombol[aria-pressed='false'] { opacity: 0.5; }
+  .balasan { font-size: 1.0625rem; line-height: 1.45; visibility: hidden; } li[data-hasil] .balasan { visibility: visible; }
+  @media (max-width: 40rem) { li { grid-template-rows: none; } .nama { min-height: 0; } li:not([data-hasil]) .balasan { display: none; } }
+</style>

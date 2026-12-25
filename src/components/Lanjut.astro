@@ -1,0 +1,15 @@
+---
+import { BAB, type SlugBab } from '../lib/bab';
+import { tautan } from '../lib/sumber';
+interface Props { dari: SlugBab }
+const b = BAB[BAB.findIndex((x) => x.slug === Astro.props.dari) + 1];
+---
+<nav class="wadah" aria-label="Bab berikutnya">
+  <a href={tautan(`${b.slug}/`)}><span class="kecil">Bab berikutnya: {b.judul}</span><span class="judul">{b.tanya}</span></a>
+</nav>
+<style>
+  nav { margin-top: clamp(4rem, 9vw, 7rem); }
+  a { display: grid; gap: 0.5rem; text-decoration: none; background: var(--tinta); color: var(--putih); border-radius: 12px; padding: clamp(1.5rem, 4vw, 3rem); }
+  .judul { font-size: clamp(1.6rem, 3.4vw, 2.5rem); max-width: 24ch; }
+  a:hover .judul { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.14em; }
+</style>

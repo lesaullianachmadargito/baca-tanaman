@@ -1,0 +1,115 @@
+---
+import { angka, jalur, nilai, potong, tanda, type Rentang, type Seri } from '../lib/grafik';
+interface Props {
+  judul: string;
+  /** Isi grafik dalam kalimat, untuk pembaca layar. */
+  uraian: string;
+  jenis: 'rekaman' | 'simulasi';
+  seri: Seri[];
+  x: Rentang;
+  y: Rentang;
+  langkahX: number;
+  langkahY: number;
+  waktu?: string;
+  satuan?: string;
+  desimal?: number;
+  desimalY?: number;
+  labelX?: string;
+  labelY?: string;
+  penanda?: { t: number; teks: string }[];
+  pita?: { dari: number; ke: number; teks: string; gelap?: boolean }[];
+  garisY?: { v: number; teks: string }[];
+  tinggi?: string;
+  tabel?: boolean;
+  id?: string;
+}
+const { judul, uraian, jenis, seri: seriAsal, x, y, langkahX, langkahY, waktu = 'detik', satuan = 'mV', desimal = 1, desimalY = 0, labelX = `Waktu (${waktu})`, labelY = `Tegangan (${satuan})`, penanda = [], pita = [], garisY = [], tinggi = 'clamp(13rem, 34vw, 19rem)', tabel = true, id } = Astro.props;
+// Titik di luar rentang sumbu dibuang supaya garis tidak keluar bidang.
+const seri = seriAsal.map((s) => (s.titik.length ? { ...s, titik: potong(s.titik, [Math.max(x[0], s.titik[0][0]), Math.min(x[1], s.titik.at(-1)![0])]) } : s));
+const px = (t: number) => ((t - x[0]) / (x[1] - x[0])) * 100;
+const py = (v: number) => (1 - (v - y[0]) / (y[1] - y[0])) * 100;
+const tx = tanda(x, langkahX);
+const ty = tanda(y, langkahY);
+const baris = Array.from({ length: 9 }, (_, i) => x[0] + ((x[1] - x[0]) * i) / 8);
+---
+<figure class:list={['kertas', { simulasi: jenis === 'simulasi' }]} id={id}>
+  <figcaption class="judul">{judul}</figcaption>
+  <grafik-listrik data-x={JSON.stringify(x)} data-y={JSON.stringify(y)} data-waktu={waktu} data-satuan={satuan} data-desimal={desimal} data-desimal-y={desimalY}>
+    <div class="legenda">
+      {seri.map((s) => <span class={`w-${s.warna}`}><i aria-hidden="true"></i>{s.nama} <b class="angka" data-nilai={s.id} data-nama={s.nama}></b></span>)}
+    </div>
+    <div class="label-y kecil">{labelY}</div>
+    <div class="rangka" style={`--tinggi:${tinggi}`}>
+      <div class="sumbu-y angka" aria-hidden="true">{ty.map((v) => <span style={`top:${py(v)}%`}>{angka(v, langkahY < 1 ? 1 : 0)}</span>)}</div>
+      <div class="bidang">
+        {pita.map((p) => <div class:list={['pita', { gelap: p.gelap }]} style={`left:${px(p.dari)}%;width:${px(p.ke) - px(p.dari)}%`}><span>{p.teks}</span></div>)}
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label={uraian}>
+          {tx.map((t) => <line class="k" x1={px(t) * 10} x2={px(t) * 10} y1="0" y2="1000" />)}
+          {ty.map((v) => <line class="k" x1="0" x2="1000" y1={py(v) * 10} y2={py(v) * 10} />)}
+          {garisY.map((g) => <line class="batas" x1="0" x2="1000" y1={py(g.v) * 10} y2={py(g.v) * 10} />)}
+          {seri.map((s) => <path class={`garis w-${s.warna}`} data-seri={s.id} d={s.titik.length ? jalur(s.titik, x, y) : ''} />)}
+        </svg>
+        {garisY.map((g) => <span class="teks-batas" style={`top:${py(g.v)}%`}>{g.teks}</span>)}
+        {penanda.map((p) => <span class:list={['penanda', { kanan: px(p.t) > 60 }]} style={`left:${px(p.t)}%`}><span>{p.teks}</span></span>)}
+        <span class="kursor" aria-hidden="true"><output class="kini angka"></output></span>
+        <input type="range" min={x[0]} max={x[1]} step={(x[1] - x[0]) / 200} value={x[0]} aria-label={`Telusuri ${judul}`} />
+      </div>
+      <div class="sumbu-x angka" aria-hidden="true">{tx.map((t) => <span style={`left:${px(t)}%`}>{angka(t, langkahX < 1 ? 1 : 0)}</span>)}</div>
+      <div class="label-x kecil">{labelX}</div>
+    </div>
+    <script type="application/json" set:html={JSON.stringify(Object.fromEntries(seri.map((s) => [s.id, s.titik])))} />
+  </grafik-listrik>
+  <slot />
+  <p class="asal"><b>{jenis === 'rekaman' ? 'Rekaman asli.' : 'Simulasi.'}</b> <slot name="asal" /></p>
+  {tabel && (
+    <details class="angka-angka kecil">
+      <summary>Lihat angkanya</summary>
+      <div class="gulir" tabindex="0" role="region" aria-label={`Tabel ${judul}`}>
+        <table>
+          <thead><tr><th scope="col">{labelX}</th>{seri.map((s) => <th scope="col">{s.nama}</th>)}</tr></thead>
+          <tbody>{baris.map((t) => <tr><th scope="row">{angka(t, desimal)}</th>{seri.map((s) => <td>{t < s.titik[0][0] - 0.5 || t > s.titik.at(-1)![0] + 0.5 ? 'tidak ada' : angka(nilai(s.titik, t), 1)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  )}
+</figure>
+<script>import '../lib/grafik-elemen';</script>
+<style>
+  figure { display: grid; gap: 1rem; min-width: 0; }
+  .judul { font-size: 1.25rem; line-height: 1.2; }
+  grafik-listrik { display: block; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; font-size: 1rem; line-height: 1.4; margin-bottom: 0.6rem; }
+  .legenda span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .legenda i { width: 1.4rem; height: 4px; border-radius: 2px; background: var(--w); }
+  .legenda b { min-width: 4.2em; }
+  .label-y { color: var(--redup); font-size: 0.9375rem; }
+  .rangka { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); margin-top: 0.4rem; }
+  .bidang { position: relative; height: var(--tinggi); }
+  .sumbu-y { position: relative; }
+  .sumbu-y span { position: absolute; right: 0.55rem; transform: translateY(-50%); font-size: 0.875rem; line-height: 1; }
+  .sumbu-x { grid-column: 2; position: relative; height: 1.5rem; font-size: 0.875rem; }
+  .sumbu-x span { position: absolute; top: 0.35rem; transform: translateX(-50%); line-height: 1; }
+  .label-x { grid-column: 2; color: var(--redup); font-size: 0.9375rem; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .k { stroke: var(--kisi); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .simulasi .k { stroke: #d5ded3; }
+  .garis { fill: none; stroke: var(--w); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .batas { stroke: var(--tinta); stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+  .teks-batas { position: absolute; right: 0; transform: translateY(-115%); font-size: 0.875rem; line-height: 1.2; font-weight: 600; }
+  .pita { position: absolute; inset-block: 0; background: rgb(255 214 92 / 0.28); }
+  .pita.gelap { background: rgb(18 53 42 / 0.12); }
+  .pita span { position: absolute; top: 0.4rem; left: 0.4rem; font-size: 0.875rem; line-height: 1.1; font-weight: 600; }
+  .penanda { position: absolute; inset-block: 0; border-left: 1.5px solid var(--tinta); }
+  .penanda span { position: absolute; top: 0; left: 0.4rem; white-space: nowrap; font-size: 0.875rem; line-height: 1.2; font-weight: 600; }
+  .penanda.kanan span { left: auto; right: 0.4rem; }
+  .kursor { position: absolute; inset-block: 0; left: var(--kursor, 0); border-left: 1.5px dashed var(--tinta); display: none; pointer-events: none; }
+  .kini { position: absolute; bottom: 0.3rem; left: 0; transform: translateX(-50%); background: var(--tinta); color: var(--putih); font-size: 0.875rem; line-height: 1; padding: 0.3rem 0.45rem; border-radius: 4px; white-space: nowrap; }
+  :global(.telusuri) .kursor { display: block; }
+  input { position: absolute; inset: 0; height: 100%; opacity: 0; touch-action: pan-y; cursor: crosshair; }
+  .bidang:has(input:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 4px; }
+  .angka-angka summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; padding-block: 0.55rem; }
+  table { width: 100%; font-size: 0.9375rem; }
+  th, td { text-align: right; padding: 0.35rem 0.6rem; border-bottom: 1px solid rgb(18 53 42 / 0.18); font-weight: 400; }
+  thead th { font-weight: 600; vertical-align: bottom; }
+  @media (max-width: 40rem) { figure { margin-inline: calc(var(--tepi) * -0.5); } .rangka { grid-template-columns: 2.4rem minmax(0, 1fr); } }
+</style>

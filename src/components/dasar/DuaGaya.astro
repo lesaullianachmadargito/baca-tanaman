@@ -1,0 +1,170 @@
+---
+const langkah = [
+  { id: 'jumlah', nama: 'Dorongan jumlah' },
+  { id: 'muatan', nama: 'Tarikan muatan' },
+  { id: 'imbang', nama: 'Keduanya' },
+  { id: 'pompa', nama: 'Tambah pompa' },
+];
+---
+<div class="kertas simulasi dua" id="dua-gaya">
+  <fieldset class="segmen">
+    <legend class="sembunyi">Langkah</legend>
+    <div class="isi">{langkah.map((l, i) => <label><input type="radio" name="gaya" value={l.id} checked={i === 0} />{i + 1}. {l.nama}</label>)}</div>
+  </fieldset>
+  <p class="cerita" role="status"></p>
+  <div class="panggung">
+    <canvas role="img" aria-label="Membran sel dengan ion kalium di luar dan di dalam sel"></canvas>
+    <span class="sisi luar">Luar sel</span><span class="sisi dalam">Dalam sel</span>
+  </div>
+  <div class="bawah">
+    <label class="geseran" id="geser-k"><span>Kalium di luar sel <output class="angka"></output></span><input type="range" min="-1" max="2" step="0.05" value="0" /></label>
+    <p class="hasil"><span>Tegangan di dalam sel</span><b class="judul angka"></b></p>
+  </div>
+  <p class="asal"><b>Simulasi.</b> Tegangan imbang dihitung dengan rumus Nernst pada 20 °C, kalium di dalam sel 100 mM. Tambahan dari pompa pada langkah 4 hanya contoh, besarnya berbeda di tiap sel.</p>
+</div>
+<script>
+  import { angka } from '../../lib/grafik';
+  import { nernst } from '../../lib/simulasi';
+  type Mode = 'jumlah' | 'muatan' | 'imbang' | 'pompa';
+  const akar = document.querySelector<HTMLElement>('#dua-gaya')!;
+  const kanvas = akar.querySelector('canvas')!;
+  const c = kanvas.getContext('2d')!;
+  const geser = akar.querySelector<HTMLInputElement>('input[type=range]')!;
+  const cerita = akar.querySelector<HTMLElement>('.cerita')!;
+  const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DALAM = 100;
+  let mode: Mode = 'jumlah';
+  let luar = 1;
+  let L = 0;
+  let T = 0;
+  interface Ion { x: number; y: number; vx: number; vy: number; dalam: boolean; lewat: number }
+  let ion: Ion[] = [];
+  let hidrogen: { t: number }[] = [];
+
+  const teks: Record<Mode, () => string> = {
+    jumlah: () => 'Kalium (K⁺) jauh lebih banyak di dalam sel. Saluran di membran terbuka, jadi K⁺ cenderung keluar ke tempat yang lebih sepi. Kita abaikan dulu listriknya.',
+    muatan: () => 'Sekarang jumlahnya disamakan, tetapi bagian dalam sel dibuat negatif. K⁺ bermuatan positif, jadi ia ditarik masuk.',
+    imbang: () => 'Dua gaya itu bekerja bersamaan. Setiap K⁺ yang keluar meninggalkan muatan negatif, dan tarikannya makin kuat sampai menahan dorongan keluar. Tegangan saat keduanya imbang bisa dihitung. Geser jumlah kalium di luar.',
+    pompa: () => 'Sel tumbuhan punya pompa yang terus membuang H⁺ keluar dengan energi ATP. Muatan positif keluar, bagian dalam makin negatif, melewati titik imbang kalium. Karena itu K⁺ malah bisa ditarik masuk.',
+  };
+  const volt = () => (mode === 'jumlah' ? 0 : mode === 'muatan' ? -100 : mode === 'imbang' ? nernst(luar, DALAM) : nernst(luar, DALAM) - 50);
+  const jumlahLuar = () => (mode === 'muatan' ? 34 : Math.max(1, Math.round((luar / DALAM) * 60)));
+  const jumlahDalam = () => (mode === 'muatan' ? 34 : 60);
+
+  function isi() {
+    const buat = (dalam: boolean): Ion => ({ x: dalam ? L * (0.58 + Math.random() * 0.38) : L * (0.04 + Math.random() * 0.36), y: T * (0.2 + Math.random() * 0.74), vx: (Math.random() - 0.5) * 0.7, vy: (Math.random() - 0.5) * 0.7, dalam, lewat: 0 });
+    ion = [...Array.from({ length: jumlahLuar() }, () => buat(false)), ...Array.from({ length: jumlahDalam() }, () => buat(true))];
+  }
+
+  function panah(x0: number, x1: number, y: number, warna: string, teksnya: string) {
+    const a = Math.sign(x1 - x0);
+    c.strokeStyle = c.fillStyle = warna; c.lineWidth = 7; c.lineCap = 'butt';
+    if (Math.abs(x1 - x0) > 14) {
+      c.beginPath(); c.moveTo(x0, y); c.lineTo(x1 - a * 10, y); c.stroke();
+      c.beginPath(); c.moveTo(x1, y); c.lineTo(x1 - a * 15, y - 10); c.lineTo(x1 - a * 15, y + 10); c.fill();
+    }
+    c.font = '600 15px "Atkinson Hyperlegible Next Variable", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const lebar = c.measureText(teksnya).width + 16;
+    c.fillStyle = '#fff'; c.beginPath(); c.roundRect(L / 2 - lebar / 2, y - 37, lebar, 24, 5); c.fill();
+    c.fillStyle = '#12352a'; c.fillText(teksnya, L / 2, y - 24);
+  }
+
+  function gambar() {
+    c.clearRect(0, 0, L, T);
+    const v = volt();
+    c.fillStyle = '#eef3f8'; c.fillRect(0, 0, L / 2, T);
+    c.fillStyle = `rgb(${Math.round(255 - Math.min(1, -v / 220) * 62)} ${Math.round(250 - Math.min(1, -v / 220) * 14)} ${Math.round(240 - Math.min(1, -v / 220) * 52)})`; c.fillRect(L / 2, 0, L / 2, T);
+    // Membran dua lapis dengan saluran di tengah
+    const xm = L / 2;
+    const celah = T * 0.62;
+    for (let y = 6; y < T; y += 12) {
+      if (Math.abs(y - celah) < 26 || (mode === 'pompa' && Math.abs(y - T * 0.88) < 20)) continue;
+      c.fillStyle = '#7aa884';
+      for (const s of [-1, 1]) { c.beginPath(); c.arc(xm + s * 13, y, 5, 0, 7); c.fill(); c.fillRect(xm + (s < 0 ? -9 : 2), y - 1, 7, 2); }
+    }
+    c.fillStyle = '#12352a';
+    for (const s of [-1, 1]) { c.beginPath(); c.roundRect(xm - 21, celah + (s < 0 ? -30 : 16), 42, 14, 7); c.fill(); }
+    if (mode === 'pompa') {
+      c.fillStyle = '#7a2e8e'; c.beginPath(); c.roundRect(xm - 24, T * 0.88 - 17, 48, 34, 17); c.fill();
+      c.fillStyle = '#fff'; c.font = '600 13px "Atkinson Hyperlegible Next Variable", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('pompa', xm, T * 0.88);
+      for (const h of hidrogen) { const x = xm - 24 - h.t * L * 0.24; c.globalAlpha = Math.min(1, (1 - h.t) * 2); c.beginPath(); c.arc(x, T * 0.88 - Math.sin(h.t * 3) * 12, 11, 0, 7); c.fillStyle = '#7a2e8e'; c.fill(); c.fillStyle = '#fff'; c.fillText('H⁺', x, T * 0.88 - Math.sin(h.t * 3) * 12 + 1); c.globalAlpha = 1; }
+    }
+    // Tanda minus di sisi dalam membran, sebanding dengan tegangan
+    c.fillStyle = '#12352a'; c.font = '700 20px "Atkinson Hyperlegible Next Variable", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const n = Math.round(-v / 22);
+    for (let i = 0; i < n; i++) c.fillText('−', xm + 34, T * 0.12 + ((T * 0.84) / Math.max(1, n)) * (i + 0.5));
+    c.font = `600 ${L < 480 ? 8.5 : 11}px "Atkinson Hyperlegible Next Variable", sans-serif`;
+    for (const p of ion) {
+      c.beginPath(); c.arc(p.x, p.y, L < 480 ? 7.5 : 10, 0, 7); c.fillStyle = '#1d4e9e'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke();
+      c.fillStyle = '#fff'; c.fillText('K⁺', p.x, p.y + 1);
+    }
+    const ek = nernst(luar, DALAM);
+    const skala = (L * 0.36) / 180;
+    if (mode !== 'muatan') panah(L / 2, L / 2 + ek * skala, T * 0.17, '#1d4e9e', 'dorongan jumlah');
+    if (mode !== 'jumlah') panah(L / 2, L / 2 - v * skala, mode === 'muatan' ? T * 0.17 : T * 0.37, '#c2410c', 'tarikan muatan');
+  }
+
+  let hitung = 0;
+  function gerak() {
+    const v = volt();
+    const ek = mode === 'muatan' ? 0 : nernst(luar, DALAM);
+    const arah = v - ek; // positif: K⁺ keluar, negatif: K⁺ masuk
+    const xm = L / 2; const celah = T * 0.62;
+    if (++hitung % 26 === 0 && Math.abs(arah) > 4) {
+      const calon = ion.filter((p) => !p.lewat && p.dalam === arah > 0);
+      if (calon.length) calon.sort((a, b) => Math.hypot(a.x - xm, a.y - celah) - Math.hypot(b.x - xm, b.y - celah))[0].lewat = arah > 0 ? -1 : 1;
+    }
+    if (mode === 'pompa') { if (hitung % 44 === 0) hidrogen.push({ t: 0 }); hidrogen.forEach((h) => (h.t += 0.011)); hidrogen = hidrogen.filter((h) => h.t < 1); }
+    for (const p of ion) {
+      if (p.lewat) {
+        const tepi = Math.abs(p.y - celah) > 4 && Math.abs(p.x - xm) < 44;
+        const tuju = Math.abs(p.y - celah) > 4 ? xm + (p.dalam ? 44 : -44) : xm + p.lewat * 60;
+        p.x += Math.sign(tuju - p.x) * Math.min(2.4, Math.abs(tuju - p.x)); if (!tepi || Math.abs(p.x - tuju) < 3) p.y += (celah - p.y) * 0.09;
+        if (Math.sign(p.x - xm) === p.lewat && Math.abs(p.x - xm) > 56) { p.dalam = p.lewat > 0; p.lewat = 0; p.vx = (p.dalam ? 1 : -1) * 0.5; }
+        continue;
+      }
+      p.vx += (Math.random() - 0.5) * 0.09; p.vy += (Math.random() - 0.5) * 0.09;
+      const laju = Math.hypot(p.vx, p.vy); if (laju > 0.7) { p.vx *= 0.7 / laju; p.vy *= 0.7 / laju; }
+      p.x += p.vx; p.y += p.vy;
+      const [a, b] = p.dalam ? [xm + 48, L - 12] : [12, xm - 32];
+      if (p.x < a) { p.x = a; p.vx = Math.abs(p.vx); } if (p.x > b) { p.x = b; p.vx = -Math.abs(p.vx); }
+      if (p.y < 12) { p.y = 12; p.vy = Math.abs(p.vy); } if (p.y > T - 12) { p.y = T - 12; p.vy = -Math.abs(p.vy); }
+    }
+    // Jumlah di tiap sisi dijaga tetap, seperti sel hidup yang mengambil lagi kalium yang hilang.
+    const lebihLuar = ion.filter((p) => !p.dalam && !p.lewat).length - jumlahLuar();
+    if (Math.abs(lebihLuar) > 3) { const p = ion.find((q) => !q.lewat && q.dalam === lebihLuar < 0 && Math.abs(q.x - xm) > L * 0.2); if (p) { p.dalam = !p.dalam; p.x = p.dalam ? L - 14 : 14; } }
+  }
+
+  let tampak = false; let jalan = 0;
+  const putar = () => { gerak(); gambar(); jalan = tampak ? requestAnimationFrame(putar) : 0; };
+
+  function segar(acak = true) {
+    const v = Math.round(volt());
+    cerita.textContent = teks[mode]();
+    akar.querySelector('.hasil b')!.textContent = `${angka(v)} mV`;
+    const tampil = angka(luar, luar < 10 ? 1 : 0);
+    akar.querySelector('.geseran output')!.textContent = `${tampil} mM`;
+    geser.setAttribute('aria-valuetext', `${tampil} milimolar`);
+    akar.querySelector<HTMLElement>('#geser-k')!.hidden = mode === 'jumlah' || mode === 'muatan';
+    if (acak) isi();
+    if (!jalan) gambar();
+  }
+  akar.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach((r) => r.addEventListener('change', () => { mode = r.value as Mode; hidrogen = mode === 'pompa' && diam ? [{ t: 0.3 }] : []; segar(); }));
+  geser.addEventListener('input', () => { luar = 10 ** +geser.value; segar(); });
+  new ResizeObserver(() => { const r = kanvas.getBoundingClientRect(); const d = Math.min(devicePixelRatio || 1, 2); L = r.width; T = r.height; kanvas.width = L * d; kanvas.height = T * d; c.setTransform(d, 0, 0, d, 0, 0); isi(); gambar(); }).observe(kanvas);
+  new IntersectionObserver(([e]) => { tampak = e.isIntersecting && !diam; if (tampak && !jalan) jalan = requestAnimationFrame(putar); }).observe(kanvas);
+  segar();
+</script>
+<style>
+  .dua { display: grid; gap: 1.1rem; }
+  .cerita { min-height: 6.6em; max-width: 72ch; }
+  .panggung { position: relative; border-radius: 8px; overflow: hidden; }
+  canvas { width: 100%; height: clamp(19rem, 40vw, 24rem); }
+  .sisi { position: absolute; bottom: 0.6rem; font-weight: 600; font-size: 1rem; background: rgb(255 255 255 / 0.9); padding: 0.1rem 0.5rem; border-radius: 4px; }
+  .luar { left: 0.6rem; } .dalam { right: 0.6rem; }
+  .bawah { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; }
+  .geseran { flex: 1 1 18rem; max-width: 30rem; }
+  .hasil { display: grid; margin-left: auto; text-align: right; }
+  .hasil b { font-size: 2.5rem; line-height: 1; }
+  @media (min-width: 60rem) { .cerita { min-height: 5em; } }
+</style>

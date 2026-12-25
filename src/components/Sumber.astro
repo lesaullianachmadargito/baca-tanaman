@@ -1,8 +1,0 @@
----
-import { SUMBER, type KunciSumber } from '../lib/sumber';
-interface Props { daftar: readonly KunciSumber[] }
----
-<section class="sumber" id="sumber" aria-labelledby="judul-sumber">
-  <h2 id="judul-sumber">Sumber</h2>
-  <ol>{Astro.props.daftar.map((k) => <li id={`s-${k}`}>{SUMBER[k].teks} <a href={SUMBER[k].url}>{SUMBER[k].url.replace('https://', '')}</a></li>)}</ol>
-</section>

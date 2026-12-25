@@ -1,0 +1,22 @@
+---
+import Grafik from '../Grafik.astro';
+import Kutip from '../Kutip.astro';
+import { kabelAksi } from '../../lib/simulasi';
+import type { Titik } from '../../lib/grafik';
+const mentah = kabelAksi({ rangsang: 200, ukur: [0, 6], ruas: 24, durasi: 26 })[1];
+const dalam = mentah.map(([t, v]) => [t, +v.toFixed(1)] as Titik);
+const luar = dalam.map(([t, v]) => [t, +(-(v + 70) * 0.4).toFixed(1)] as Titik);
+---
+<div class="luar-dalam" id="luar-dalam">
+  <Grafik judul="Satu potensial aksi, dua letak elektroda" uraian="Dari dalam sel lonjakan mengarah ke atas dari minus 70 milivolt. Dari permukaan lonjakan yang sama mengarah ke bawah dari nol dan lebih kecil." jenis="simulasi" seri={[{ id: 'v', nama: 'Tegangan terbaca', warna: 'aksi', titik: dalam }]} x={[0, 26]} y={[-90, 50]} langkahX={5} langkahY={50} tabel={false} tinggi="clamp(11rem, 26vw, 16rem)">
+    <fieldset class="segmen"><legend>Letak elektroda</legend><div class="isi"><label><input type="radio" name="letak" value="dalam" checked />Di dalam sel</label><label><input type="radio" name="letak" value="luar" />Di permukaan</label></div></fieldset>
+    <Fragment slot="asal">Bentuk dari model kabel <Kutip k="cuin2018" />. Ukuran di permukaan hanya contoh.</Fragment>
+  </Grafik>
+  <script type="application/json" set:html={JSON.stringify({ dalam, luar })} />
+</div>
+<script>
+  import type { GrafikListrik } from '../../lib/grafik-elemen';
+  const akar = document.querySelector<HTMLElement>('#luar-dalam')!;
+  const data = JSON.parse(akar.querySelector(':scope > script[type="application/json"]')!.textContent!);
+  akar.addEventListener('change', (e) => { const m = e.target as HTMLInputElement; if (m.name === 'letak') akar.querySelector<GrafikListrik>('grafik-listrik')!.aturSeri('v', data[m.value]); });
+</script>

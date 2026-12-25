@@ -1,121 +1,50 @@
 ---
 import Dasar from '../layouts/Dasar.astro';
-import Panggung from '../components/Panggung.astro';
-import Kutip from '../components/Kutip.astro';
-import Sumber from '../components/Sumber.astro';
-import data from '../data/pennycress.json';
-import { angka1 } from '../lib/termal';
-import { tautan, type KunciSumber } from '../lib/sumber';
-
-const sumber: KunciSumber[] = ['plantcv', 'messina', 'fahad', 'buss', 'ecostress', 'ndvi', 'haeverbeke', 'fluoresensi'];
-const suhu = data.tanaman.map((t) => t.rata);
-const beda = angka1(Math.max(...suhu) - Math.min(...suhu));
-
-const rantai: { judul: string; isi: string; ke?: KunciSumber[] }[] = [
-  { judul: 'Air di tanah menipis', isi: 'Akar mulai kesulitan memasok air ke daun.' },
-  { judul: 'Stomata menutup', isi: 'Pori di permukaan daun menyempit supaya air tidak cepat habis.', ke: ['messina'] },
-  { judul: 'Daun menghangat', isi: 'Air yang menguap berkurang, jadi pendinginan daun ikut berkurang.', ke: ['messina'] },
-  { judul: 'Fotosintesis melambat', isi: 'CO₂ masuk lewat pori yang sama, dan sekarang jalannya sempit.', ke: ['fahad'] },
-  { judul: 'Gejala terlihat', isi: 'Daun layu atau menguning. Pengukuran fisiologis berpeluang menangkap tandanya sebelum tahap ini.', ke: ['buss'] },
-];
-const cara: { nama: string; ukur: string; ke: KunciSumber[]; sentuh: string; skala: string; alat: string; batas: string; tautan?: string }[] = [
-  { nama: 'Visual', ukur: 'Warna dan bentuk dalam cahaya tampak', ke: [], sentuh: 'Tidak', skala: 'Daun sampai lahan', alat: 'Kamera biasa', batas: 'Gejalanya harus sudah tampak' },
-  { nama: 'Termal', ukur: 'Suhu permukaan daun', ke: ['messina', 'ecostress'], sentuh: 'Tidak', skala: 'Daun sampai citra satelit', alat: 'Kamera termal', batas: 'Angin, matahari, dan kelembapan ikut mengubah suhu', tautan: 'termal/' },
-  { nama: 'Spektral', ukur: 'Pantulan cahaya pada tiap panjang gelombang', ke: ['ndvi'], sentuh: 'Tergantung alat', skala: 'Daun sampai citra satelit', alat: 'Spektrometer, kamera multispektral', batas: 'Pencahayaan dan sudut ambil memengaruhi hasil' },
-  { nama: 'Elektrik', ukur: 'Impedansi jaringan dan tegangan alami tanaman', ke: ['haeverbeke'], sentuh: 'Ya, lewat elektroda', skala: 'Daun atau batang', alat: 'Penganalisis impedansi, perekam sinyal', batas: 'Polarisasi elektroda mengganggu frekuensi rendah' },
-  { nama: 'Fisiologis', ukur: 'Fluoresensi klorofil dan pertukaran gas', ke: ['fluoresensi'], sentuh: 'Tergantung alat', skala: 'Daun sampai tanaman', alat: 'Fluorometer, penganalisis gas', batas: 'Beberapa ukuran butuh daun yang sudah digelapkan dulu' },
+import EsAtauApi from '../components/beranda/EsAtauApi.astro';
+import Keluarga from '../components/beranda/Keluarga.astro';
+import { BAB } from '../lib/bab';
+import { tautan } from '../lib/sumber';
+const mulai: { untuk: string; teks: string; ke: [string, string][] }[] = [
+  { untuk: 'Hanya penasaran', teks: 'Mainkan dulu, baca belakangan.', ke: [['kasus/#flytrap', 'Sentuh Venus flytrap'], ['jenis/', 'Kenali jenis sinyalnya'], ['latihan/#rekaman', 'Tebak tujuh rekaman']] },
+  { untuk: 'Mengajar di kelas', teks: 'Minta murid menebak dulu sebelum rekamannya diputar. Dengan begitu mereka mencari alasannya, bukan sekadar menonton hasilnya.', ke: [['dasar/', 'Listrik di dalam sel'], ['kasus/#putri-malu', 'Kasus putri malu'], ['latihan/#paham', 'Uji pemahaman']] },
+  { untuk: 'Menyiapkan proyek sains', teks: 'Mulai dari kamera HP dan satu pot putri malu. Elektroda bisa menyusul.', ke: [['mengukur/#kamera', 'Ukur kecepatan dengan kamera'], ['mengukur/#rakit', 'Rakit perekam sederhana'], ['pemanfaatan/#riset', 'Lima ide penelitian']] },
 ];
 ---
-<Dasar judul="Baca Tanaman" halaman="beranda" deskripsi="Lihat kesehatan tanaman lewat suhu, cahaya, listrik, dan fotosintesis, dengan data pengukuran nyata.">
-  <section class="wadah pembuka">
-    <div class="kata alur">
-      <h1>Geser lensanya. Suhu dua puluh tanaman ini tidak sama.</h1>
-      <p>Tanaman paling hangat dan paling dingin di sini berbeda {beda} °C<Kutip daftar={sumber} ke={['plantcv']} />. Dari bentuk daunnya, beda itu tidak terlihat. Kamera termal menangkapnya.</p>
-      <p><a href={tautan('termal/')}>Pelajari cara membaca suhu daun</a></p>
-    </div>
-    <Panggung />
+<Dasar judul="Baca Tanaman: sinyal listrik tanaman" deskripsi="Media belajar interaktif tentang sinyal listrik tanaman, dengan rekaman asli dari putri malu, Venus flytrap, jagung, gandum, dan kacang babi." halaman="beranda">
+  <EsAtauApi />
+  <section class="wadah bagian">
+    <div class="alur"><h2>Sinyalnya lebih dari satu jenis</h2><p>Es memicu potensial aksi. Api memicu potensial aksi yang disusul potensial variasi. Masih ada jenis lain, dan masing-masing bisa dikenali dari bentuk, arah, dan lamanya.</p></div>
+    <Keluarga />
   </section>
-
-  <section class="wadah bagian" aria-labelledby="j-rantai">
-    <h2 id="j-rantai">Yang terjadi sebelum daun terlihat layu</h2>
-    <ol class="rantai">
-      {rantai.map((r) => <li><h3>{r.judul}</h3><p class="kecil">{r.isi}{r.ke && <Kutip daftar={sumber} ke={r.ke} />}</p></li>)}
-    </ol>
-    <p>Tiap tahap meninggalkan jejak yang berbeda: suhu, pantulan cahaya, sinyal listrik, atau laju fotosintesis. Cara menangkap jejak itu disebut <strong>modalitas</strong> penginderaan.</p>
-  </section>
-
-  <section class="wadah bagian" aria-labelledby="j-cara">
-    <h2 id="j-cara">Lima modalitas, lima pertanyaan berbeda</h2>
-    <ul class="cara">
-      {cara.map((c) => (
-        <li>
-          <div class="nama">
-            <h3>{c.tautan ? <a href={tautan(c.tautan)}>{c.nama}</a> : c.nama}</h3>
-            {c.tautan ? <img src={tautan('data/termal.webp')} width="1408" height="992" loading="lazy" alt="Citra termal dua puluh tanaman" /> : <span class="kecil redup">Halamannya menyusul</span>}
-          </div>
-          <dl>
-            <div><dt>Mengukur</dt><dd>{c.ukur}{c.ke.length > 0 && <Kutip daftar={sumber} ke={c.ke} />}</dd></div>
-            <div><dt>Menyentuh tanaman</dt><dd>{c.sentuh}</dd></div>
-            <div><dt>Skala</dt><dd>{c.skala}</dd></div>
-            <div><dt>Alat</dt><dd>{c.alat}</dd></div>
-            <div><dt>Batas utama</dt><dd>{c.batas}</dd></div>
-          </dl>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="wadah bagian" aria-labelledby="j-tanya">
-    <h2 id="j-tanya">Mulai dari pertanyaanmu</h2>
-    <div class="tanya">
-      <details name="tanya" open>
-        <summary>Apakah tanaman saya kurang air?</summary>
-        <p>Mulai dari <a href={tautan('termal/')}>termal</a>. Saat stomata menutup, daun kehilangan pendinginnya dan suhunya naik. Bandingkan dengan tanaman sejenis yang cukup air di tempat dan waktu yang sama.</p>
-      </details>
-      <details name="tanya">
-        <summary>Apakah ini penyakit?</summary>
-        <p>Mulai dari visual: bentuk, warna, dan letak bercak. Modalitas lain bisa menunjukkan bahwa ada gangguan, tetapi penyebabnya tetap perlu dipastikan lewat pemeriksaan langsung.</p>
-      </details>
-      <details name="tanya">
-        <summary>Apakah fotosintesisnya terganggu?</summary>
-        <p>Mulai dari fisiologis. Energi cahaya yang diserap daun dipakai untuk fotosintesis, dilepas sebagai panas, atau dipancarkan lagi sebagai fluoresensi<Kutip daftar={sumber} ke={['fluoresensi']} />. Mengukur fluoresensinya memberi petunjuk tentang dua jalur lainnya.</p>
-      </details>
+  <section class="wadah bagian">
+    <div class="alur"><h2>Asli atau simulasi, lihat kertasnya</h2><p>Situs ini mencampur hasil pengukuran dan simulasi. Supaya tidak tertukar, keduanya digambar di kertas yang berbeda.</p></div>
+    <div class="dua">
+      <div class="kertas"><h3>Merah muda berkotak</h3><p>Direkam dari tanaman sungguhan oleh peneliti. Sumbernya selalu ditulis di bawahnya.</p></div>
+      <div class="kertas simulasi"><h3>Putih bergaris putus</h3><p>Dihitung komputer atau digambar untuk menjelaskan. Berguna untuk mencoba-coba, bukan bukti.</p></div>
     </div>
   </section>
-
-  <section class="wadah bagian alur" aria-labelledby="j-lanjut">
-    <h2 id="j-lanjut">Yang sedang disiapkan</h2>
-    <p>Halaman spektral, elektrik, fisiologis, dan visual menyusul. Setelah itu ada Periksa Daun: potret selembar daun dengan HP, lalu lihat perkiraan kondisinya dan modalitas mana yang bisa memastikannya.</p>
+  <section class="wadah bagian">
+    <div class="alur"><h2>Enam bab, enam pertanyaan</h2><p>Urutannya dari sel sampai kebun, tetapi kamu boleh mulai dari pertanyaan yang paling mengganggu.</p></div>
+    <ol class="bab">{BAB.map((b, i) => <li><a href={tautan(`${b.slug}/`)}><span class="no angka">{i + 1}</span><span class="tanya judul">{b.tanya}</span><span class="nama">{b.nama}</span></a></li>)}</ol>
   </section>
-
-  <div class="wadah bagian"><Sumber daftar={sumber} /></div>
+  <section class="wadah bagian">
+    <div class="alur"><h2>Mulai dari kebutuhanmu</h2></div>
+    <div class="mulai">{mulai.map((m) => <div><h3>{m.untuk}</h3><p>{m.teks}</p><ul>{m.ke.map(([ke, n]) => <li><a href={tautan(ke)}>{n}</a></li>)}</ul></div>)}</div>
+  </section>
 </Dasar>
-
 <style>
-  .pembuka { display: grid; gap: 1.8rem; padding-top: 1rem; }
-  .bagian { margin-top: clamp(5rem, 11vw, 8.5rem); }
-  .bagian > h2 { margin-bottom: 1.8rem; max-width: 22ch; }
-  .rantai { list-style: none; counter-reset: r; padding: 0; margin: 0 0 1.8rem; display: grid; gap: 1.4rem; }
-  .rantai li { counter-increment: r; border-top: 3px solid var(--tinta); padding-top: 0.8rem; }
-  .rantai h3::before { content: counter(r) '. '; }
-  .rantai p { margin-top: 0.4rem; }
-  .cara { list-style: none; margin: 0; padding: 0; }
-  .cara li { border-top: 1px solid var(--garis); padding-block: 1.6rem; display: grid; gap: 1rem; }
-  .cara h3 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
-  .cara img { width: 12rem; height: auto; margin-top: 0.8rem; }
-  .cara dl { margin: 0; display: grid; gap: 0.7rem 2rem; grid-template-columns: 1fr; font-size: 1rem; line-height: 1.45; }
-  .cara dt { color: var(--redup); }
-  .cara dd { margin: 0; font-weight: 550; }
-  .tanya { max-width: 46rem; }
-  .tanya details { border-top: 1px solid var(--garis); padding-block: 0.6rem; }
-  .tanya summary { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; cursor: pointer; padding-block: 0.6rem; }
-  .tanya p { padding-bottom: 0.9rem; }
-  @media (min-width: 34rem) { .cara dl { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 58rem) {
-    .pembuka { grid-template-columns: 4fr 7fr; gap: 3rem; align-items: start; padding-top: 1.5rem; }
-    .pembuka h1 { font-size: clamp(2.6rem, 4.1vw, 3.5rem); }
-    .rantai { grid-template-columns: repeat(5, 1fr); gap: 1.4rem; }
-    .cara li { grid-template-columns: 14rem 1fr; gap: 2rem; }
-    .cara dl { grid-template-columns: 1.3fr 1fr 1fr; }
-  }
+  .dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .dua > div { display: grid; gap: 0.5rem; align-content: end; min-height: 13rem; }
+  .dua .kertas:not(.simulasi) { background-image: linear-gradient(var(--kisi) 1px, transparent 1px), linear-gradient(90deg, var(--kisi) 1px, transparent 1px); background-size: 24px 24px; }
+  .dua h3 { font-size: 1.625rem; } .dua p { max-width: 42ch; }
+  .bab { list-style: none; margin: 0; padding: 0; max-width: none; border-top: 3px solid var(--tinta); }
+  .bab li { border-bottom: 1.5px solid var(--garis); }
+  .bab a { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 9rem; gap: 1rem; align-items: baseline; padding-block: 1.35rem; text-decoration: none; }
+  .no { font-weight: 600; color: var(--redup); }
+  .tanya { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.12; max-width: 26ch; }
+  .bab a:hover .tanya { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.14em; }
+  .bab .nama { font-weight: 600; }
+  .mulai { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 3rem; } .mulai > div { display: grid; gap: 0.6rem; align-content: start; border-top: 3px solid var(--tinta); padding-top: 1rem; }
+  .mulai ul { list-style: none; margin: 0.4rem 0 0; padding: 0; } .mulai li a { display: inline-block; padding-block: 0.45rem; font-weight: 600; }
+  @media (max-width: 52rem) { .dua, .mulai { grid-template-columns: minmax(0, 1fr); } .dua > div { min-height: 9rem; } .bab a { grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.35rem 0.75rem; } .bab .nama { grid-column: 2; grid-row: 1; color: var(--redup); } .no { grid-row: 1; } .tanya { grid-column: 2; } }
 </style>

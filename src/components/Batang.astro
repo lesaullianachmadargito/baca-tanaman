@@ -1,0 +1,24 @@
+---
+import { angka } from '../lib/grafik';
+interface Props { judul: string; satuan: string; maks: number; desimal?: number; grup: { nama: string; isi: { nama: string; v: number; warna: string }[] }[] }
+const { judul, satuan, maks, desimal = 0, grup } = Astro.props;
+---
+<figure class="kertas">
+  <figcaption class="judul">{judul}</figcaption>
+  {grup.map((g) => (
+    <div class="grup">
+      <p class="nama-grup">{g.nama}</p>
+      {g.isi.map((b) => <div class={`w-${b.warna}`}><p>{b.nama}</p><div class="lajur"><i style={`width:${(b.v / maks) * 100}%`}></i><b class="angka">{angka(b.v, desimal)}{satuan}</b></div></div>)}
+    </div>
+  ))}
+  <p class="asal"><slot /></p>
+</figure>
+<style>
+  figure { display: grid; gap: 1.25rem; align-content: start; }
+  .judul { font-size: 1.25rem; line-height: 1.2; }
+  .grup { display: grid; gap: 0.6rem; border-top: 1px solid var(--kisi-tebal); padding-top: 0.9rem; }
+  .nama-grup { font-weight: 600; }
+  .grup p { line-height: 1.3; }
+  .lajur { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.25rem; }
+  .lajur i { height: 1.4rem; background: var(--w); border-radius: 0 4px 4px 0; flex: none; max-width: calc(100% - 4.5rem); }
+</style>

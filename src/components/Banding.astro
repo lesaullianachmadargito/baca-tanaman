@@ -1,0 +1,28 @@
+---
+/** Tabel perbandingan. Di layar sempit tiap baris menjadi satu kelompok, jadi tidak perlu digeser. */
+interface Props { kolom: string[]; baris: string[][]; keterangan: string; warna?: string[] }
+const { kolom, baris, keterangan, warna = [] } = Astro.props;
+---
+<table>
+  <caption class="sembunyi">{keterangan}</caption>
+  <thead><tr><td></td>{kolom.map((k, i) => <th scope="col" class={warna[i] && `w-${warna[i]}`}>{warna[i] && <i aria-hidden="true"></i>}{k}</th>)}</tr></thead>
+  <tbody>{baris.map(([kepala, ...isi]) => <tr><th scope="row">{kepala}</th>{isi.map((x, i) => <td data-kolom={kolom[i]}><span set:html={x} /></td>)}</tr>)}</tbody>
+</table>
+<style>
+  table { width: 100%; line-height: 1.4; }
+  th, td { text-align: left; vertical-align: top; padding: 0.85rem 1.5rem 0.85rem 0; border-bottom: 1.5px solid var(--garis); }
+  thead th { font-family: var(--judul); font-size: 1.25rem; font-weight: 650; }
+  thead th, thead td { border-bottom: 3px solid var(--tinta); }
+  thead i { display: block; width: 2.5rem; height: 5px; border-radius: 3px; background: var(--w); margin-bottom: 0.5rem; }
+  tbody th { font-weight: 600; width: 22%; }
+  @media (max-width: 48rem) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, th, td { display: block; width: auto; }
+    tr { border-bottom: 1.5px solid var(--garis); padding-block: 1rem; }
+    tr:first-child { border-top: 3px solid var(--tinta); }
+    th, td { border: 0; padding: 0; }
+    tbody th { width: auto; font-family: var(--judul); font-size: 1.1875rem; margin-bottom: 0.5rem; }
+    td { display: grid; grid-template-columns: 8.25rem minmax(0, 1fr); gap: 0.75rem; padding-block: 0.25rem; }
+    td::before { content: attr(data-kolom); color: var(--redup); }
+  }
+</style>

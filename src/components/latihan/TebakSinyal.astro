@@ -1,0 +1,104 @@
+---
+import Grafik from '../Grafik.astro';
+import Kutip from '../Kutip.astro';
+import { ambil, MULAI, titikFlytrap } from '../../lib/rekaman';
+import type { Rentang, Titik } from '../../lib/grafik';
+import type { KunciSumber } from '../../lib/sumber';
+import { tautan } from '../../lib/sumber';
+
+const pilihan = { aksi: 'Potensial aksi', variasi: 'Potensial variasi', sistem: 'Potensial sistem', cahaya: 'Respons cahaya', campur: 'Aksi, lalu variasi', kosong: 'Tidak ada sinyal' };
+type J = keyof typeof pilihan;
+const cirinya: Record<J, string> = { aksi: 'jenis/#aksi', variasi: 'jenis/#variasi', sistem: 'jenis/#sistem', cahaya: 'jenis/#cahaya', campur: 'jenis/#variasi', kosong: 'kasus/#flytrap' };
+interface Soal { j: J; tempat: string; titik: Titik[]; x: Rentang; y: Rentang; lx: number; ly: number; waktu: string; uraian: string; siapa: string; teks: string; k: KunciSumber }
+const soal: Soal[] = [
+  { j: 'aksi', tempat: 'Elektroda di dalam sel', titik: ambil('jagung-es', 'V'), x: [-40, 150], y: [-160, -50], lx: 50, ly: 50, waktu: 'detik', uraian: 'Garis mendatar di minus 141 milivolt, melonjak ke minus 65 milivolt pada detik ke-22, lalu kembali ke tempat semula.', siapa: 'Daun jagung yang ujungnya diberi es', teks: 'Satu lonjakan pendek, lalu kembali ke tegangan semula. Bagian dalam sel menjadi kurang negatif, jadi ini depolarisasi.', k: 'fromm2013' },
+  { j: 'campur', tempat: 'Elektroda di permukaan', titik: ambil('mimosa-api', 'E1', MULAI['mimosa-api']), x: [-1, 21], y: [-150, 10], lx: 5, ly: 50, waktu: 'detik', uraian: 'Garis turun jauh sampai minus 136 milivolt lalu tetap rendah sampai akhir rekaman.', siapa: 'Putri malu yang tangkai daunnya kena nyala api', teks: 'Lonjakan awalnya potensial aksi. Beberapa detik kemudian potensial variasi menyusul, jadi tegangannya tidak kembali selama rekaman. Di percobaan ini, potensial variasi karena panas selalu didahului potensial aksi.', k: 'debakker2023' },
+  { j: 'sistem', tempat: 'Ke atas berarti bagian dalam sel makin negatif', titik: ambil('gandum-panas', 'dU', MULAI['gandum-panas']), x: [-7, 30], y: [0, 20], lx: 10, ly: 5, waktu: 'menit', uraian: 'Garis naik perlahan dari sekitar 3 milivolt ke sekitar 15 milivolt dalam belasan menit.', siapa: 'Gandum yang satu bagian daunnya dihangatkan', teks: 'Bagian dalam sel makin negatif selama belasan menit, jadi ini hiperpolarisasi yang lambat. Penelitinya menggolongkannya sebagai potensial sistem.', k: 'yudina2023' },
+  { j: 'kosong', tempat: 'Elektroda di permukaan', titik: titikFlytrap('lemah'), x: [0, 6], y: [-40, 15], lx: 1, ly: 20, waktu: 'detik', uraian: 'Garis mendatar di sekitar nol sepanjang enam detik.', siapa: 'Venus flytrap yang rambutnya didorong dua kali, hanya 3 derajat', teks: 'Dorongannya terlalu lemah untuk melewati ambang. Garis datar juga data yang sah, asalkan kamu tahu alatnya bekerja.', k: 'burri2020' },
+  { j: 'cahaya', tempat: 'Elektroda di permukaan', titik: ambil('buncis-cahaya', '134'), x: [0, 40], y: [-75, -10], lx: 10, ly: 20, waktu: 'menit', uraian: 'Tegangan berpindah tingkat setiap sepuluh menit, naik lalu turun, dan pola itu terulang dua kali.', siapa: 'Daun kacang babi di bawah lampu yang menyala dan padam', teks: 'Petunjuknya ada di jam: perubahannya terjadi tepat setiap sepuluh menit, mengikuti lampu yang menyala dan padam.', k: 'li2019' },
+  { j: 'aksi', tempat: 'Elektroda di permukaan', titik: titikFlytrap('kuat'), x: [0, 4], y: [-40, 15], lx: 1, ly: 20, waktu: 'detik', uraian: 'Dua lonjakan tajam ke bawah sampai sekitar minus 35 milivolt, masing-masing selesai dalam sekitar satu detik.', siapa: 'Venus flytrap yang rambutnya didorong dua kali, 18 derajat', teks: 'Dua lonjakan tajam yang masing-masing selesai dalam waktu singkat: dua potensial aksi. Sesudah yang kedua, jebakannya menutup.', k: 'burri2020' },
+  { j: 'campur', tempat: 'Elektroda di permukaan', titik: ambil('mimosa-potong', 'E1', MULAI['mimosa-potong']), x: [-4, 64], y: [-110, 10], lx: 10, ly: 50, waktu: 'detik', uraian: 'Satu lonjakan pendek di sekitar detik ke-28, disusul gelombang kedua yang jauh lebih lama.', siapa: 'Putri malu yang daunnya dipotong', teks: 'Lonjakan pertama pendek dan kembali. Gelombang kedua jauh lebih lama. Potongan, seperti panas tadi, bisa mengirim dua jenis sinyal.', k: 'debakker2023' },
+];
+---
+<div class="tebak" id="tebak">
+  <ol class="jejak" aria-label="Kemajuan">{soal.map((_, i) => <li><button type="button" data-ke={i} aria-label={`Rekaman ${i + 1}`}>{i + 1}</button></li>)}</ol>
+  <ol class="soal">
+    {soal.map((s, i) => (
+      <li data-j={s.j} data-ke={i}>
+        <Grafik judul={`Rekaman ${i + 1} dari ${soal.length}`} uraian={s.uraian} jenis="rekaman" seri={[{ id: 'v', nama: s.tempat, warna: 'tinta', titik: s.titik }]} x={s.x} y={s.y} langkahX={s.lx} langkahY={s.ly} waktu={s.waktu} tabel={false}>
+          <Fragment slot="asal"><span class="rahasia" data-buka>{s.siapa} <Kutip k={s.k} />.</span><span class="tutup">Tanaman dan rangsangnya muncul setelah kamu menjawab.</span></Fragment>
+        </Grafik>
+        <div class="jawab">
+          <p class="judul" id={`tebak-${i}`}>Sinyal jenis apa ini?</p>
+          <div class="pilih" role="group" aria-labelledby={`tebak-${i}`}>{Object.entries(pilihan).map(([k, n]) => <button class="tombol" type="button" data-p={k}>{n}</button>)}</div>
+          <div class="balasan" role="status" hidden><p><b></b> {s.teks}</p></div>
+          <button class="tombol utama lanjut" type="button" hidden>{i < soal.length - 1 ? 'Rekaman berikutnya' : 'Lihat hasil'}</button>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="akhir" hidden tabindex="-1">
+    <p class="nilai judul"></p>
+    <p class="ulas"></p>
+    <ul>{Object.entries(pilihan).map(([k, n]) => <li data-ulas={k} hidden><a href={tautan(cirinya[k as J])}>{k === 'kosong' ? 'Baca lagi soal ambang di Venus flytrap' : `Baca lagi ciri ${n.toLowerCase()}`}</a></li>)}</ul>
+    <button class="tombol utama" type="button" data-ulang>Ulangi dari awal</button>
+  </div>
+</div>
+<script>
+  const akar = document.querySelector<HTMLElement>('#tebak')!;
+  const soal = [...akar.querySelectorAll<HTMLElement>('.soal > li')];
+  const titik = [...akar.querySelectorAll<HTMLButtonElement>('.jejak button')];
+  const akhir = akar.querySelector<HTMLElement>('.akhir')!;
+  const nama = new Map([...soal[0].querySelectorAll<HTMLElement>('[data-p]')].map((b) => [b.dataset.p!, b.textContent!]));
+  const buka = (i: number, fokus = false) => {
+    soal.forEach((s, n) => (s.hidden = n !== i)); akhir.hidden = i < soal.length;
+    titik.forEach((t, n) => (n === i ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current')));
+    if (i >= soal.length) {
+      const benar = soal.filter((s) => s.dataset.hasil === 'tepat'); const salah = new Set(soal.filter((s) => s.dataset.hasil !== 'tepat').map((s) => s.dataset.j!));
+      akhir.querySelector('.nilai')!.textContent = `${benar.length} dari ${soal.length} rekaman terbaca tepat`;
+      akhir.querySelector('.ulas')!.textContent = salah.size === 0 ? 'Kamu bisa membedakan semuanya, dari rekaman yang sama dengan yang dibaca penelitinya.' : 'Yang belum tepat atau belum dijawab bisa dibaca lagi di sini.';
+      akhir.querySelectorAll<HTMLElement>('[data-ulas]').forEach((l) => (l.hidden = !salah.has(l.dataset.ulas!)));
+      if (fokus) akhir.focus();
+    } else if (fokus) soal[i].querySelector<HTMLButtonElement>('[data-p]')!.focus({ preventScroll: true });
+    if (fokus && akar.getBoundingClientRect().top < 0) akar.scrollIntoView();
+  };
+  akar.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+    const s = b.closest<HTMLElement>('.soal > li');
+    if (b.dataset.ke) buka(+b.dataset.ke);
+    else if (b.dataset.p && s && !s.dataset.hasil) {
+      const tepat = b.dataset.p === s.dataset.j; s.dataset.hasil = tepat ? 'tepat' : 'meleset';
+      titik[+s.dataset.ke!].dataset.hasil = s.dataset.hasil; titik[+s.dataset.ke!].setAttribute('aria-label', `Rekaman ${+s.dataset.ke! + 1}, ${tepat ? 'tepat' : 'belum tepat'}`);
+      s.querySelectorAll<HTMLButtonElement>('[data-p]').forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); x.setAttribute('aria-disabled', 'true'); });
+      const w = s.dataset.j === 'campur' ? 'variasi' : s.dataset.j; if (w !== 'kosong') s.querySelectorAll('.w-tinta').forEach((g) => g.classList.replace('w-tinta', `w-${w}`));
+      s.querySelector<HTMLElement>('.balasan')!.hidden = false; s.querySelector('.balasan b')!.textContent = tepat ? 'Tepat.' : `Jawabannya: ${nama.get(s.dataset.j!)!.toLowerCase()}.`;
+      s.querySelector<HTMLElement>('.lanjut')!.hidden = false;
+    } else if (b.classList.contains('lanjut')) buka(+s!.dataset.ke! + 1, true);
+    else if ('ulang' in b.dataset) {
+      soal.forEach((x) => { delete x.dataset.hasil; x.querySelectorAll('[class*="w-"]').forEach((g) => g.setAttribute('class', g.getAttribute('class')!.replace(/w-\w+/, 'w-tinta'))); x.querySelectorAll('[data-p]').forEach((p) => { p.removeAttribute('aria-pressed'); p.removeAttribute('aria-disabled'); }); x.querySelectorAll<HTMLElement>('.balasan, .lanjut').forEach((p) => (p.hidden = true)); });
+      titik.forEach((t, i) => { delete t.dataset.hasil; t.setAttribute('aria-label', `Rekaman ${i + 1}`); }); buka(0, true);
+    }
+  });
+  buka(0);
+</script>
+<style>
+  .tebak { display: grid; gap: 1.25rem; scroll-margin-top: 1rem; }
+  ol { list-style: none; margin: 0; padding: 0; max-width: none; }
+  .jejak { display: flex; gap: 0.4rem; }
+  .jejak button { width: 2.75rem; height: 2.75rem; border: 1.5px solid var(--garis); border-radius: 50%; background: var(--putih); color: var(--tinta); font: inherit; font-weight: 600; cursor: pointer; }
+  .jejak button[data-hasil='tepat'] { background: #2f7d3f; border-color: #2f7d3f; color: var(--putih); }
+  .jejak button[data-hasil='meleset'] { border: 3px solid var(--variasi); }
+  .jejak button[aria-current] { outline: 3px solid var(--tinta); outline-offset: 2px; }
+  .soal > li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 3rem; align-items: start; }
+  .soal > li[hidden] { display: none; }
+  .jawab { display: grid; gap: 1rem; justify-items: start; }
+  .jawab .judul { font-size: 1.75rem; line-height: 1.15; }
+  .pilih { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; width: 100%; } .pilih .tombol { justify-content: flex-start; text-align: left; font-size: 1rem; line-height: 1.2; }
+  .pilih .tombol[aria-disabled] { cursor: default; } li[data-hasil] .pilih .tombol[aria-pressed='false'] { opacity: 0.5; }
+  .balasan { border-top: 3px solid var(--variasi); padding-top: 0.75rem; } li[data-hasil='tepat'] .balasan { border-color: #2f7d3f; }
+  li:not([data-hasil]) .rahasia { display: none; } li[data-hasil] .tutup { display: none; }
+  .akhir { display: grid; gap: 1rem; justify-items: start; outline: none; background: var(--putih); border: 1.5px solid var(--garis); border-radius: 12px; padding: clamp(1.25rem, 4vw, 2.5rem); } .akhir[hidden] { display: none; }
+  .nilai { font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1.1; } .akhir ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; }
+  @media (max-width: 60rem) { .soal > li { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 24rem) { .jejak { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; } .jejak button { width: 100%; height: auto; aspect-ratio: 1; padding: 0; } }
+</style>

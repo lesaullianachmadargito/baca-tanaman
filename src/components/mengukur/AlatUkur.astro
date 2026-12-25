@@ -1,0 +1,55 @@
+---
+import Grafik from '../Grafik.astro';
+import Kutip from '../Kutip.astro';
+import { ambil, MULAI } from '../../lib/rekaman';
+const malu = ambil('mimosa-es', 'E1', MULAI['mimosa-es']);
+const gandum = ambil('gandum-kering7', 'dU', MULAI['gandum-kering7']);
+const seri = (t: typeof malu) => [{ id: 'asli', nama: 'Tegangan di tanaman', warna: 'tinta' as const, titik: t }, { id: 'baca', nama: 'Yang tampil di alat', warna: 'aksi' as const, titik: t }];
+---
+<div class="lab" id="alat-ukur">
+  <div class="kendali">
+    <fieldset class="segmen"><legend>Sinyal yang diukur</legend><div class="isi"><label><input type="radio" name="sinyal" value="malu" checked />Putri malu, detik</label><label><input type="radio" name="sinyal" value="gandum" />Gandum, menit</label></div></fieldset>
+    <fieldset class="segmen"><legend>Hambatan masuk alat</legend><div class="isi">{[['1e6', '1 MΩ'], ['1e7', '10 MΩ'], ['1e9', '1 GΩ'], ['1e10', '10 GΩ']].map(([v, n]) => <label><input type="radio" name="masuk" value={v} checked={v === '1e10'} />{n}</label>)}</div></fieldset>
+    <fieldset class="segmen"><legend>Saringan sinyal lambat</legend><div class="isi"><label><input type="radio" name="saring" value="0" checked />Tanpa saringan</label><label><input type="radio" name="saring" value="0.07" />0,07 Hz</label><label><input type="radio" name="saring" value="0.5" />0,5 Hz</label></div></fieldset>
+    <label class="geseran"><span>Hambatan elektroda ke daun <output class="angka">16 MΩ</output></span><input type="range" min="4" max="8.3" step="0.05" value="7.2" data-kontak /></label>
+  </div>
+  <p class="hasil" role="status"></p>
+  <div data-g="malu"><Grafik judul="Putri malu diberi air es" uraian="Tegangan asli di tanaman dibandingkan dengan yang terbaca di alat" jenis="simulasi" seri={seri(malu)} x={[-1, 16]} y={[-150, 30]} langkahX={5} langkahY={50} tabel={false}><Fragment slot="asal">Garis gelap rekaman asli <Kutip k="debakker2023" />. Garis biru hasil hitungan dari pilihanmu: pembagi tegangan dan saringan orde satu.</Fragment></Grafik></div>
+  <div data-g="gandum" hidden><Grafik judul="Gandum kering 7 hari, dihangatkan" uraian="Tegangan asli di tanaman dibandingkan dengan yang terbaca di alat" jenis="simulasi" seri={seri(gandum)} x={[-6, 28]} y={[-5, 25]} langkahX={10} langkahY={10} waktu="menit" desimalY={1} tabel={false}><Fragment slot="asal">Garis gelap rekaman asli <Kutip k="yudina2023" />, hiperpolarisasi digambar ke atas. Garis biru hasil hitungan dari pilihanmu.</Fragment></Grafik></div>
+</div>
+<script>
+  import { bagianTerbaca, lolosTinggi } from '../../lib/simulasi';
+  import { angka, nilai, potong, type Titik } from '../../lib/grafik';
+  import type { GrafikListrik } from '../../lib/grafik-elemen';
+  const akar = document.querySelector<HTMLElement>('#alat-ukur')!;
+  const X = { malu: [-1, 16], gandum: [-6, 28] } as const;
+  const bingkai = { malu: akar.querySelector<GrafikListrik>('[data-g=malu] grafik-listrik')!, gandum: akar.querySelector<GrafikListrik>('[data-g=gandum] grafik-listrik')! };
+  const pilih = (n: string) => akar.querySelector<HTMLInputElement>(`[name=${n}]:checked`)!.value;
+  const asli = Object.fromEntries((['malu', 'gandum'] as const).map((k) => {
+    const d = JSON.parse(bingkai[k].querySelector('script[type="application/json"]')!.textContent!).asli as Titik[];
+    const [a, b] = [Math.max(X[k][0], d[0][0]), Math.min(X[k][1], d.at(-1)![0])]; const p = potong(d, [a, b]);
+    return [k, Array.from({ length: 1600 }, (_, i) => { const t = a + ((b - a) * i) / 1599; return [t, nilai(p, t)] as Titik; })];
+  })) as Record<'malu' | 'gandum', Titik[]>;
+  const ohm = (r: number) => (r >= 1e6 ? `${angka(r / 1e6, r < 1e7 ? 1 : 0)} MΩ` : `${angka(r / 1e3)} kΩ`);
+  const segar = () => {
+    const s = pilih('sinyal') as 'malu' | 'gandum'; const hz = +pilih('saring'); const kontak = 10 ** +akar.querySelector<HTMLInputElement>('[data-kontak]')!.value;
+    akar.querySelector('output')!.textContent = ohm(kontak);
+    const b = bagianTerbaca(kontak, +pilih('masuk')); const k = s === 'gandum' ? 60 : 1; const d = asli[s];
+    const garis = lolosTinggi(d.map(([t, v]) => [t * k, (v - (hz ? d[0][1] : 0)) * b] as Titik), hz).map(([t, v]) => [t / k, v] as Titik);
+    akar.querySelectorAll<HTMLElement>('[data-g]').forEach((g) => (g.hidden = g.dataset.g !== s));
+    bingkai[s].aturSeri('baca', garis);
+    const tinggi = (g: Titik[]) => Math.max(...g.map((p) => p[1])) - Math.min(...g.map((p) => p[1]));
+    const sisa = Math.round((tinggi(garis) / tinggi(d)) * 100);
+    const persen = Math.round(b * 100);
+    const kalimat = persen < 90 ? `Alat ini hanya membaca ${angka(persen)}% dari tegangan sebenarnya, karena hambatan masuknya terlalu kecil dibanding hambatan elektroda.` : `Alat ini membaca ${angka(persen)}% dari tegangan sebenarnya.`;
+    const saring = !hz ? '' : s === 'gandum' ? ` Saringan ${angka(hz, 2)} Hz menghapus hampir seluruh sinyal menitan. Di layar, tanaman ini tampak tidak bereaksi.` : hz > 0.1 ? ' Saringan 0,5 Hz mengubah bentuknya: sinyal yang aslinya satu arah jadi naik dan turun.' : ' Saringan 0,07 Hz masih meloloskan sinyal detik, tetapi ekornya melengkung ke arah sebaliknya.';
+    akar.querySelector('.hasil')!.textContent = `${kalimat}${saring} Tinggi yang tampil: ${angka(sisa)}% dari aslinya.`;
+  };
+  akar.addEventListener('input', segar); segar();
+</script>
+<style>
+  .lab { display: grid; gap: 1.5rem; }
+  .kendali { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2.5rem; align-items: start; }
+  .hasil { font-weight: 550; min-height: 3.3em; max-width: 78ch; }
+  @media (max-width: 52rem) { .kendali { grid-template-columns: minmax(0, 1fr); } .hasil { min-height: 8.2em; } }
+</style>

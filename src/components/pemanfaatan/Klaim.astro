@@ -1,0 +1,43 @@
+---
+import Kutip from '../Kutip.astro';
+import type { KunciSumber } from '../../lib/sumber';
+type V = 'benar' | 'sebagian' | 'belum';
+const nama: Record<V, string> = { benar: 'Benar', sebagian: 'Benar sebagian', belum: 'Tidak terbukti' };
+const item: { klaim: string; v: V; teks: string; k: KunciSumber[] }[] = [
+  { klaim: 'Tanaman bereaksi pada pikiran dan niat manusia', v: 'belum', teks: 'Klaim ini berasal dari percobaan poligraf pada 1960-an. Saat diulang dengan pembanding yang benar, tidak ada hubungan apa pun.', k: ['horowitz1975'] },
+  { klaim: 'Tanaman yang kehausan mengeluarkan bunyi', v: 'sebagian', teks: 'Bunyinya ada: klik ultrasonik 40 sampai 80 kHz yang tidak terdengar manusia. Itu bunyi, bukan sinyal listrik, dan bukan jeritan. Kemungkinan asalnya gelembung udara di pembuluh air.', k: ['khait2023'] },
+  { klaim: 'Obat bius bisa menghentikan Venus flytrap', v: 'benar', teks: 'Uap eter menghentikan potensial aksi dan jebakannya tidak menutup, lalu pulih lagi. Ini menunjukkan sinyalnya bisa dibius, bukan bahwa tanaman merasakan sakit.', k: ['scherzer2022', 'draguhn2020'] },
+  { klaim: 'Alat musik tanaman memperdengarkan lagu tanaman', v: 'sebagian', teks: 'Alatnya memang membaca perubahan daya hantar daun. Nada dan iramanya dipilih program buatan manusia.', k: ['midisprout'] },
+  { klaim: 'Tanaman punya saraf', v: 'belum', teks: 'Potensial aksinya mirip, tetapi tidak ada neuron, sinapsis, atau otak. Tiga puluh enam ahli biologi tumbuhan menulis bantahan bersama tentang ini pada 2007.', k: ['alpi2007', 'mallatt2020'] },
+  { klaim: 'Kacang polong bisa belajar seperti anjing Pavlov', v: 'belum', teks: 'Satu makalah melaporkannya pada 2016. Percobaan ulang yang lebih besar dan tertutup pada 2020 tidak menemukannya. Penulis aslinya membantah cara pengulangannya.', k: ['gagliano2016', 'markel2020'] },
+  { klaim: 'Jamur punya bahasa listrik', v: 'belum', teks: 'Lonjakan listriknya terekam, tetapi arti dan fungsinya belum terbukti.', k: ['buffi2025'] },
+];
+---
+<ol class="klaim" id="klaim">
+  {item.map((x, i) => (
+    <li data-v={x.v}>
+      <p class="judul" id={`klaim-${i}`}>{x.klaim}</p>
+      <div class="jawab" role="group" aria-labelledby={`klaim-${i}`}>{(Object.keys(nama) as V[]).map((v) => <button class="tombol" type="button" data-j={v}>{nama[v]}</button>)}</div>
+      <p class="balasan" role="status" hidden><b></b> {x.teks} <Kutip k={x.k} /></p>
+    </li>
+  ))}
+</ol>
+<script>
+  const nama: Record<string, string> = { benar: 'Benar.', sebagian: 'Benar sebagian.', belum: 'Tidak terbukti.' };
+  document.querySelector('#klaim')!.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-j]'); if (!b) return;
+    const li = b.closest('li')!; if (li.dataset.hasil) return;
+    const v = li.dataset.v!; li.dataset.hasil = v === b.dataset.j ? 'tepat' : 'meleset';
+    li.querySelectorAll<HTMLButtonElement>('[data-j]').forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); x.setAttribute('aria-disabled', 'true'); });
+    const p = li.querySelector<HTMLElement>('.balasan')!; p.hidden = false; p.querySelector('b')!.textContent = v === b.dataset.j ? `Tepat. ${nama[v]}` : `Jawabannya: ${nama[v].toLowerCase()}`;
+  });
+</script>
+<style>
+  .klaim { list-style: none; margin: 0; padding: 0; max-width: none; border-top: 3px solid var(--tinta); }
+  li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0.9rem 3rem; padding-block: 1.4rem; border-bottom: 1.5px solid var(--garis); align-items: center; }
+  .judul { font-size: 1.375rem; line-height: 1.2; }
+  .jawab { display: flex; flex-wrap: wrap; gap: 0.5rem; } .jawab .tombol { min-height: 2.75rem; font-size: 1rem; padding-inline: 1rem; }
+  .jawab .tombol[aria-disabled] { cursor: default; } li[data-hasil] .tombol[aria-pressed='false'] { opacity: 0.5; }
+  .balasan { grid-column: 2; }
+  @media (max-width: 60rem) { li { grid-template-columns: minmax(0, 1fr); } .balasan { grid-column: 1; } }
+</style>

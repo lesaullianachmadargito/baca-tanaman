@@ -1,0 +1,42 @@
+---
+import { angka } from '../../lib/grafik';
+import Kutip from '../Kutip.astro';
+const data = [
+  { v: -116, nama: 'Venus flytrap', sel: 'sel peraba di rambut pemicu', k: 'suda2025' },
+  { v: -118, nama: 'Lepidium', sel: 'kerabat sawi, sel perasa gravitasi di akar', k: 'sievers1984' },
+  { v: -149, sampai: [-141, -157], nama: 'Jagung', sel: 'sel tapis di floem', k: 'fromm2013' },
+  { v: -234, nama: 'Alga Nitellopsis', sel: 'satu sel raksasa di air kolam buatan', k: 'kisnieriene2019' },
+] as const;
+const x = (v: number) => (-v / 250) * 100;
+---
+<figure class="kertas">
+  <figcaption class="judul">Seberapa negatif bagian dalam sel tumbuhan?</figcaption>
+  <div class="papan">
+    {data.map((d) => (
+      <div class="baris">
+        <p><b>{d.nama}</b><br /><span class="kecil redup">{d.sel} <Kutip k={d.k} /></span></p>
+        <div class="lajur">
+          <i style={`width:${x(d.v)}%`}></i>
+          <b class="angka" style={`left:${x(d.v)}%`}>{'sampai' in d ? `${angka(d.sampai[0])} sampai ${angka(d.sampai[1])}` : angka(d.v)} mV</b>
+        </div>
+      </div>
+    ))}
+  </div>
+  <p class="asal"><b>Hasil pengukuran</b> di dalam sel, bukan di permukaan daun. Baterai AA bertegangan 1.500 mV, jadi satu sel tumbuhan kira-kira sepersepuluhnya.</p>
+</figure>
+<style>
+  figure { display: grid; gap: 1.25rem; }
+  .judul { font-size: 1.25rem; }
+  .baris { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 0.4rem 1.5rem; align-items: center; padding-block: 0.7rem; border-top: 1px solid var(--kisi-tebal); }
+  .baris p { line-height: 1.35; }
+  .lajur { position: relative; height: 2.25rem; background: repeating-linear-gradient(90deg, var(--kisi-tebal) 0 1px, transparent 1px 20%); }
+  .lajur i { position: absolute; inset-block: 0.55rem; left: 0; background: var(--tinta); border-radius: 0 4px 4px 0; }
+  .lajur b { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 0.6rem; white-space: nowrap; background: var(--kertas); padding-right: 0.3rem; margin-left: 2px; }
+  .baris:last-child .lajur b { transform: translate(-100%, -50%); background: none; color: var(--putih); padding-right: 0.8rem; }
+  @media (max-width: 56rem) {
+    .baris { grid-template-columns: 1fr; }
+    .lajur { height: auto; background: none; display: flex; flex-direction: column; gap: 0.3rem; }
+    .lajur i { position: static; height: 1.1rem; order: 2; }
+    .baris .lajur b, .baris:last-child .lajur b { position: static; transform: none; color: inherit; padding: 0; margin: 0; }
+  }
+</style>

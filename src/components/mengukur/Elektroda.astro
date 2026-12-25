@@ -1,0 +1,66 @@
+---
+import Kutip from '../Kutip.astro';
+import type { KunciSumber } from '../../lib/sumber';
+const jenis: { id: string; nama: string; baca: string; baik: string; batas: string; k: KunciSumber[] }[] = [
+  { id: 'permukaan', nama: 'Tempel di permukaan', baca: 'Jumlah kegiatan banyak sel di bawahnya. Arahnya bisa terbalik dibanding tegangan di dalam sel.', baik: 'Tidak melukai. Paling cocok untuk pemula.', batas: 'Lapisan lilin daun menghambat, dan gelnya mengering. Dalam 7 jam, elektroda gel agar bergeser sekitar 156 mV tanpa sinyal apa pun.', k: ['armada2023', 'kozlova2025', 'wong2026'] },
+  { id: 'jarum', nama: 'Jarum kaca di dalam sel', baca: 'Tegangan membran satu sel, dalam milivolt yang sebenarnya.', baik: 'Paling tepat untuk mengenali jenis sinyal.', batas: 'Ujungnya hanya 1 sampai 3 mikrometer. Perlu mikroskop dan tangan yang terlatih.', k: ['gunse2016', 'kozlova2025'] },
+  { id: 'kawat', nama: 'Kawat tusuk', baca: 'Gabungan tegangan jaringan di sekitar kawat.', baik: 'Bertahan berhari-hari sampai berminggu-minggu.', batas: 'Menusuk berarti melukai. Tunggu beberapa jam sampai jaringannya tenang.', k: ['tran2019', 'zoletto2026'] },
+  { id: 'kutu', nama: 'Mulut kutu daun', baca: 'Tegangan di dalam floem, jalur utama sinyal jarak jauh.', baik: 'Menjangkau floem dengan luka yang sangat kecil.', batas: 'Bergantung pada seekor kutu yang mau mengisap. Hanya untuk laboratorium.', k: ['salvador2014', 'fromm2013'] },
+];
+const sel = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+const kulit = Array.from({ length: 10 }, (_, i) => sel(i * 76 + 3, 132, 70, 44));
+const tiang = Array.from({ length: 19 }, (_, i) => sel(i * 40 + 3, 182, 34, 104));
+const spons = Array.from({ length: 17 }, (_, i) => ({ cx: 26 + i * 45, cy: 322 + (i % 2) * 34, r: 21 }));
+---
+<div class="kertas simulasi elektroda" id="elektroda" data-pilih="permukaan">
+  <fieldset class="segmen"><legend>Cara menyentuh tanaman</legend><div class="isi">{jenis.map((j, i) => <label><input type="radio" name="cara" value={j.id} checked={i === 0} />{j.nama}</label>)}</div></fieldset>
+  <svg viewBox="0 0 760 424" role="img" aria-label="Potongan melintang daun dengan empat elektroda: tempelan di permukaan, jarum kaca yang ujungnya di dalam satu sel, kawat yang menembus banyak sel, dan mulut kutu daun yang mencapai floem">
+    <g class="jaringan">
+      {kulit.map((s) => <rect x={s.x} y={s.y} width={s.w} height={s.h} rx="9" class="kulit" />)}
+      {tiang.map((s) => <rect x={s.x} y={s.y} width={s.w} height={s.h} rx="15" class="tiang" />)}
+      {spons.filter((s) => s.cx < 560 || s.cx > 710).map((s) => <circle cx={s.cx} cy={s.cy} r={s.r} class="spons" />)}
+      <rect x="0" y="122" width="760" height="8" class="lilin" />
+      <circle cx="636" cy="338" r="56" class="urat" />
+      {[[616, 318], [648, 312], [664, 338], [634, 342], [608, 346]].map(([x, y]) => <circle cx={x} cy={y} r="13" class="floem" />)}
+    </g>
+    <g class="el" data-el="permukaan"><path d="M52 122q0 -26 56 -26t56 26z" class="gel" /><rect x="66" y="86" width="84" height="14" rx="4" class="logam" /><path d="M108 86C108 50 96 40 96 0" class="kabel" /></g>
+    <g class="el" data-el="jarum"><path d="M262 0L281 158L285 158L304 0Z" class="kaca" /><path d="M283 0V126" class="kabel" /><rect x="231" y="132" width="70" height="44" rx="9" class="sorot" /></g>
+    <g class="el" data-el="kawat"><path d="M440 0V318" class="tusuk" /><ellipse cx="440" cy="236" rx="46" ry="104" class="sorot" /></g>
+    <g class="el" data-el="kutu">
+      <path d="M612 104L634 338" class="mulut" />
+      <ellipse cx="652" cy="86" rx="44" ry="26" class="kutu" /><circle cx="608" cy="94" r="14" class="kutu" />
+      {[626, 650, 674].map((x) => <path d={`M${x} 106l-7 16M${x + 6} 106l5 16`} class="kaki" />)}
+      <path d="M664 62C672 34 690 26 690 0" class="kabel" /><circle cx="634" cy="342" r="19" class="sorot" />
+    </g>
+    <g class="nama-bagian"><text x="518" y="114" text-anchor="middle">lapisan lilin</text><text x="560" y="412" text-anchor="end">floem di dalam urat daun</text></g>
+  </svg>
+  <div class="isian" role="status">
+    {jenis.map((j) => (
+      <dl data-isi={j.id}>
+        <div><dt>Yang terbaca</dt><dd>{j.baca}</dd></div><div><dt>Kelebihan</dt><dd>{j.baik}</dd></div><div><dt>Batasnya</dt><dd>{j.batas} <Kutip k={j.k} /></dd></div>
+      </dl>
+    ))}
+  </div>
+  <p class="asal"><b>Ilustrasi</b>, ukuran sel dan elektroda tidak sebanding.</p>
+</div>
+<script>
+  const akar = document.querySelector<HTMLElement>('#elektroda')!;
+  akar.addEventListener('change', (e) => { akar.dataset.pilih = (e.target as HTMLInputElement).value; });
+</script>
+<style>
+  .elektroda { display: grid; gap: 1.25rem; }
+  svg { width: 100%; height: auto; }
+  .kulit { fill: #dcebd2; stroke: #8db27f; stroke-width: 2; } .tiang { fill: #8cc079; stroke: #5b954e; stroke-width: 2; } .spons { fill: #a6d093; stroke: #6da35f; stroke-width: 2; }
+  .lilin { fill: #e8c558; } .urat { fill: #f1f5ee; stroke: #8db27f; stroke-width: 3; } .floem { fill: #ffd3a8; stroke: #c2410c; stroke-width: 2; }
+  .gel { fill: #f3a9bb; } .logam { fill: #8a938e; } .kabel { fill: none; stroke: var(--tinta); stroke-width: 4; } .kaca { fill: #cfe3f2; stroke: #3c6c93; stroke-width: 2; } .tusuk { stroke: #5b6661; stroke-width: 9; stroke-linecap: round; fill: none; }
+  .mulut { stroke: #4a2c0d; stroke-width: 4; } .kutu { fill: #7d9c3c; stroke: #3f521a; stroke-width: 2; } .kaki { stroke: #3f521a; stroke-width: 3; fill: none; }
+  .sorot { fill: rgb(29 78 158 / 0.32); stroke: var(--aksi); stroke-width: 4; }
+  .el { opacity: 0.22; transition: opacity 200ms var(--gerak); } .sorot { visibility: hidden; }
+  [data-pilih='permukaan'] [data-el='permukaan'], [data-pilih='jarum'] [data-el='jarum'], [data-pilih='kawat'] [data-el='kawat'], [data-pilih='kutu'] [data-el='kutu'] { opacity: 1; }
+  [data-pilih='jarum'] [data-el='jarum'] .sorot, [data-pilih='kawat'] [data-el='kawat'] .sorot, [data-pilih='kutu'] [data-el='kutu'] .sorot { visibility: visible; }
+  text { font-size: 17px; font-weight: 600; fill: var(--tinta); }
+  .isian { display: grid; } dl { grid-area: 1 / 1; visibility: hidden; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem 2rem; }
+  [data-pilih='permukaan'] [data-isi='permukaan'], [data-pilih='jarum'] [data-isi='jarum'], [data-pilih='kawat'] [data-isi='kawat'], [data-pilih='kutu'] [data-isi='kutu'] { visibility: visible; }
+  dt { font-weight: 650; } dd { margin: 0; line-height: 1.5; font-size: 1.0625rem; }
+  @media (max-width: 52rem) { dl { grid-template-columns: minmax(0, 1fr); align-content: start; } text { font-size: 25px; } }
+</style>

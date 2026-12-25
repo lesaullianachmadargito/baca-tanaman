@@ -1,6 +1,9 @@
 ---
-import type { KunciSumber } from '../lib/sumber';
-interface Props { daftar: readonly KunciSumber[]; ke: KunciSumber[] }
-const { daftar, ke } = Astro.props;
+import { SUMBER, type KunciSumber } from '../lib/sumber';
+interface Props { k: KunciSumber | KunciSumber[] }
+const daftar = [Astro.props.k].flat();
 ---
-<sup>{ke.map((k) => <a href={`#s-${k}`} aria-label={`Sumber ${daftar.indexOf(k) + 1}`}>{daftar.indexOf(k) + 1}</a>)}</sup>
+<span class="kutip">({daftar.map((k, i) => <Fragment>{i > 0 && '; '}<a href={SUMBER[k].url} title={SUMBER[k].judul}>{SUMBER[k].singkat}</a></Fragment>)})</span>
+<style>
+  .kutip { font-size: 0.875em; color: var(--redup); }
+</style>

@@ -1,0 +1,130 @@
+---
+import Kutip from '../Kutip.astro';
+import { ambil } from '../../lib/rekaman';
+import { flytrap } from '../../lib/rekaman';
+const contoh = {
+  flytrap: { nama: 'Venus flytrap', satuan: 'mV', t: flytrap.kuat.t, v: flytrap.kuat.mV, asal: 'Burri dkk. 2020, CC BY 4.0' },
+  gandum: { nama: 'Gandum kering 7 hari', satuan: 'mV', ...(() => { const d = ambil('gandum-kering7', 'dU'); return { t: d.map(([t]) => +((t - d[0][0]) * 60).toFixed(1)), v: d.map(([, v]) => v) }; })(), asal: 'Yudina dkk. 2023, CC BY 4.0' },
+};
+---
+<div class="kertas simulasi pembaca" id="baca-rekaman">
+  <div class="masuk">
+    <fieldset class="segmen"><legend>Coba dengan contoh</legend><div class="isi"><label><input type="radio" name="contoh" value="flytrap" checked />Venus flytrap</label><label><input type="radio" name="contoh" value="gandum" />Gandum</label><label><input type="radio" name="contoh" value="dengung" />Kabel dekat stopkontak</label></div></fieldset>
+    <div class="berkas"><p><b>Atau buka rekamanmu</b></p><label class="tombol unggah"><input type="file" accept=".csv,.txt,.tsv,.wav,text/csv,audio/wav" />Pilih CSV atau WAV</label><button class="tombol" type="button" data-unduh>Unduh contoh CSV</button></div>
+  </div>
+  <p class="galat" role="alert"></p>
+  <div class="atur">
+    <label class="pilih" data-kolom hidden>Kolom <select></select></label>
+    <label class="pilih" data-laju hidden>Sampel per detik <input type="number" min="0.01" step="any" value="10" inputmode="decimal" /></label>
+    <label class="geseran"><span>Bagian tenang di awal rekaman <output class="angka">10%</output></span><input type="range" min="3" max="50" step="1" value="10" data-tenang /></label>
+  </div>
+  <div class="grafik">
+    <div class="sumbu-y angka" aria-hidden="true"></div>
+    <div class="bidang"><div class="tenang"></div><div class="pita"></div><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img"><g class="kisi"></g><path class="dasar" /><path class="garis" /></svg></div>
+    <div class="sumbu-x angka" aria-hidden="true"></div>
+  </div>
+  <div class="dua">
+    <div class="alur" role="status"><h3 data-judul></h3><p data-alasan></p></div>
+    <dl class="angka" data-angka></dl>
+  </div>
+  <div class="alur"><p><b>Cara memastikannya</b></p><ul data-cek></ul></div>
+  <p class="asal" data-asal></p>
+  <p class="asal">Alat ini memakai aturan sederhana tentang lama dan bentuk, bukan kecerdasan buatan. Hasilnya dugaan awal, bukan diagnosis. Peneliti yang merekam putri malu dan Venus flytrap menetapkan ambang simpangan 75% lewat percobaan awal <Kutip k="madariaga2024" />. Berkasmu dibaca di perangkatmu dan tidak dikirim ke mana pun.</p>
+  <script type="application/json" set:html={JSON.stringify(contoh)} />
+</div>
+<script>
+  import { analisis, bacaCsv, bacaWav, ratakan, type Deret, type Dugaan, type Tabel } from '../../lib/analisis';
+  import { angka, jalur, langkahRapi, tanda, type Rentang, type Titik } from '../../lib/grafik';
+  const akar = document.querySelector<HTMLElement>('#baca-rekaman')!;
+  const q = <T extends Element = HTMLElement>(s: string) => akar.querySelector<T>(s)!;
+  const contoh = JSON.parse(q('script[type="application/json"]').textContent!) as Record<string, Deret & { nama: string; satuan: string; asal: string }>;
+  const galat = q('.galat'); const kolom = q<HTMLSelectElement>('select'); const laju = q<HTMLInputElement>('[type=number]'); const tenang = q<HTMLInputElement>('[data-tenang]');
+  interface Buka { tabel: Tabel; satuan: string; asal: string }
+  let kini: Buka;
+  const teks: Record<Dugaan, { judul: string; alasan: string; cek: string[] }> = {
+    aksi: { judul: 'Mirip potensial aksi', alasan: 'Perubahannya selesai dalam hitungan detik lalu berbalik ke garis awal.', cek: ['Ulangi dengan rangsang yang sedikit lebih kuat. Potensial aksi tidak ikut membesar.', 'Pasang elektroda kedua. Sinyal yang berjalan tiba terlambat, gangguan tiba serentak.', 'Sentuh kabelnya saja tanpa menyentuh tanaman. Bila bentuknya sama, itu gerakan kabel.'] },
+    lambat: { judul: 'Perubahan lambat, menitan', alasan: 'Lamanya cocok dengan potensial variasi, potensial sistem, atau respons cahaya. Bentuk saja tidak cukup untuk memilih salah satunya.', cek: ['Catat apa yang berubah: luka, panas, cahaya, atau penyiraman.', 'Periksa arahnya dan letak elektrodanya. Dari permukaan, arahnya bisa terbalik.', 'Rekam daun mati atau kering bersamaan. Hanyutan elektroda muncul di keduanya.'] },
+    kilat: { judul: 'Lonjakan terlalu cepat', alasan: 'Lamanya kurang dari sepersepuluh detik. Sinyal tanaman yang dikenal berjalan jauh lebih lambat.', cek: ['Periksa sambungan kabel dan jepitannya.', 'Cari saklar, kulkas, atau pengisi daya yang menyala pada saat itu.'] },
+    dengung: { judul: 'Dengung listrik 50 Hz', alasan: 'Sebagian besar isinya gelombang 50 Hz, sama dengan listrik rumah di Indonesia.', cek: ['Jauhkan dari stopkontak dan lepaskan pengisi daya laptop.', 'Pendekkan kabel dan pilin kedua kabel elektroda.', 'Baru sesudah itu cari sinyalnya. Saringan bisa menolong, tetapi bisa juga menghapus sinyal.'] },
+    hanyut: { judul: 'Mungkin hanyutan elektroda', alasan: 'Garisnya merayap ke satu arah dan tidak kembali.', cek: ['Tunggu lebih lama sebelum merangsang tanaman.', 'Ganti gel atau basahi lagi elektrodanya.', 'Rekam tanaman kedua yang tidak dirangsang sebagai pembanding.'] },
+    tenang: { judul: 'Tidak ada perubahan yang menonjol', alasan: 'Seluruh rekaman masih di dalam derau bagian tenangnya.', cek: ['Pastikan alatnya bekerja dengan menyentuh elektrodanya sebentar.', 'Mulai dari tanaman yang jelas bergerak, seperti putri malu.', 'Hasil kosong tetap hasil. Catat juga.'] },
+  };
+  const waktu = (d: number) => (d >= 120 ? `${angka(d / 60, 1)} menit` : `${angka(d, d < 10 ? 2 : 1)} detik`);
+  const satuanDari = (nama: string) => nama.match(/(µV|uV|mV|V)\b/)?.[1] ?? '';
+
+  function segar() {
+    galat.textContent = '';
+    const { tabel, asal } = kini; const k = tabel.kolom[+kolom.value || 0];
+    q('[data-laju]').hidden = !!tabel.waktu;
+    const t = tabel.waktu ?? k.v.map((_, i) => i / Math.max(0.01, +laju.value || 10));
+    const satuan = kini.satuan || satuanDari(k.nama) || 'satuan berkas'; const s = satuan === 'relatif' ? '' : ` ${satuan}`;
+    const h = analisis({ t, v: k.v }, +tenang.value / 100); q('output').textContent = `${tenang.value}%`;
+    const g = h.dugaan === 'dengung' ? (() => { const n = Math.max(20, Math.min(t.length, Math.round(h.laju * 0.2))); return { t: t.slice(0, n), v: k.v.slice(0, n) }; })() : ratakan({ t, v: k.v }, 1500);
+    const akhir = g.t.at(-1)!; let a = Math.min(...g.v, h.dasar); let b = Math.max(...g.v, h.dasar); const tepi = (b - a || 1) * 0.12; a -= tepi; b += tepi;
+    const X: Rentang = [0, akhir]; const Y: Rentang = [a, b]; const bagi = akhir >= 300 ? 60 : 1;
+    const lx = langkahRapi(akhir / bagi) * bagi; const ly = langkahRapi(b - a, 4); const px = (x: number) => (x / akhir) * 100; const py = (y: number) => (1 - (y - a) / (b - a)) * 100;
+    const des = (l: number) => (l < 0.01 ? 3 : l < 0.1 ? 2 : l < 1 ? 1 : 0);
+    q('.kisi').innerHTML = tanda(X, lx).map((x) => `<line x1="${px(x) * 10}" x2="${px(x) * 10}" y1="0" y2="1000"/>`).join('') + tanda(Y, ly).map((y) => `<line x1="0" x2="1000" y1="${py(y) * 10}" y2="${py(y) * 10}"/>`).join('');
+    q('.sumbu-x').innerHTML = tanda(X, lx).map((x, i) => `<span style="left:${px(x)}%">${angka(x / bagi, des(lx / bagi))}${i ? '' : bagi > 1 ? ' menit' : ' detik'}</span>`).join('');
+    q('.sumbu-y').innerHTML = tanda(Y, ly).map((y) => `<span style="top:${py(y)}%">${angka(y, des(ly))}</span>`).join('');
+    q('.garis').setAttribute('d', jalur(g.t.map((x, i) => [x, g.v[i]] as Titik), X, Y)); q('.dasar').setAttribute('d', `M0 ${py(h.dasar) * 10}H1000`);
+    q('.tenang').style.width = h.dugaan === 'dengung' ? '0' : `${tenang.value}%`;
+    q('.pita').innerHTML = h.dugaan === 'dengung' ? '' : h.kejadian.slice(0, 12).map((e) => `<i style="left:${px(e.mulai)}%;width:${Math.max(0.4, px(e.selesai) - px(e.mulai))}%"></i>`).join('');
+    const d = teks[h.dugaan]; const e = h.kejadian[0];
+    q('[data-judul]').textContent = d.judul; q('[data-alasan]').textContent = `${d.alasan}${e && h.dugaan === 'aksi' && e.jumlahPuncak > 1 ? ` Ada ${e.jumlahPuncak} denyut yang bersambung.` : ''}${e?.terbuka && h.dugaan === 'lambat' ? ' Rekamannya berhenti sebelum sinyalnya selesai.' : ''}`;
+    q('[data-cek]').innerHTML = d.cek.map((x) => `<li>${x}</li>`).join('');
+    const isi: [string, string][] = [['Panjang rekaman', waktu(t.at(-1)!)], ['Sampel per detik', angka(h.laju, h.laju < 10 ? 1 : 0)], ['Garis awal', `${angka(h.dasar, 1)}${s}`]];
+    if (e && !['dengung', 'hanyut'].includes(h.dugaan)) isi.push(['Simpangan terbesar', `${angka(e.tinggi, 1)}${s}`], ['Mulai', waktu(e.mulai)], ['Lamanya', waktu(e.lama)]);
+    if (h.dugaan === 'dengung') isi.push(['Porsi 50 Hz', `${angka(h.dengung * 100)}%`]);
+    q('[data-angka]').innerHTML = isi.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join('');
+    q('svg').setAttribute('aria-label', `${d.judul}. ${isi.map((x) => x.join(' ')).join(', ')}`);
+    q('[data-asal]').textContent = asal;
+  }
+  function buka(b: Buka) {
+    kini = b; kolom.replaceChildren(...b.tabel.kolom.map((k, i) => new Option(k.nama, String(i)))); q('[data-kolom]').hidden = b.tabel.kolom.length < 2; segar();
+  }
+  function pakaiContoh(n: string) {
+    akar.classList.toggle('simulasi', n === 'dengung');
+    if (n === 'dengung') { const t = Array.from({ length: 4000 }, (_, i) => i / 1000); buka({ tabel: { waktu: t, kolom: [{ nama: 'mV', v: t.map((x, i) => 6 * Math.sin(2 * Math.PI * 50 * x) + Math.sin(i * 12.9898) * 0.6) }] }, satuan: 'mV', asal: 'Contoh buatan. Grafik hanya menampilkan 0,2 detik pertama.' }); return; }
+    const c = contoh[n]; tenang.value = n === 'gandum' ? '20' : '15'; buka({ tabel: { waktu: c.t, kolom: [{ nama: c.nama, v: c.v }] }, satuan: c.satuan, asal: `Rekaman asli dari ${c.asal}.${n === 'gandum' ? ' Hiperpolarisasi digambar ke atas oleh penulisnya.' : ''}` });
+  }
+  akar.addEventListener('change', async (e) => {
+    const m = e.target as HTMLInputElement;
+    if (m.name === 'contoh') { pakaiContoh(m.value); return; }
+    if (m.type !== 'file' || !m.files?.[0]) return;
+    const f = m.files[0];
+    try {
+      if (f.size > 80e6) throw new Error('Berkas ini lebih dari 80 MB. Potong dulu rekamannya.');
+      const wav = /\.wav$/i.test(f.name) || f.type.includes('wav');
+      if (wav) { const w = bacaWav(await f.arrayBuffer()); const t = w.kanal[0].map((_, i) => i / w.laju); buka({ tabel: { waktu: t, kolom: w.kanal.map((v, i) => ({ nama: `Kanal ${i + 1}`, v })) }, satuan: 'relatif', asal: `Berkasmu: ${f.name}. WAV tidak menyimpan milivolt, jadi angkanya relatif terhadap batas alat.` }); }
+      else buka({ tabel: bacaCsv(await f.text()), satuan: '', asal: `Berkasmu: ${f.name}.` });
+      akar.classList.remove('simulasi'); akar.querySelectorAll<HTMLInputElement>('[name=contoh]').forEach((x) => (x.checked = false));
+    } catch (x) { galat.textContent = `${(x as Error).message} Grafik di bawah masih rekaman sebelumnya.`; }
+    m.value = '';
+  });
+  akar.addEventListener('input', (e) => { if ((e.target as Element).matches('[data-tenang],[type=number],select')) segar(); });
+  q('[data-unduh]').addEventListener('click', () => {
+    const c = contoh.flytrap; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`waktu (detik),tegangan (mV)\n${c.t.map((t, i) => `${t},${c.v[i]}`).join('\n')}\n`], { type: 'text/csv' })); a.download = 'contoh-venus-flytrap.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  pakaiContoh('flytrap');
+</script>
+<style>
+  .pembaca { display: grid; gap: 1.5rem; }
+  .masuk { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 1.25rem 2rem; }
+  .berkas { display: flex; flex-wrap: wrap; gap: 0.6rem; align-content: start; } .berkas p { flex: 1 0 100%; font-size: 1.125rem; line-height: 1.62; margin-bottom: -0.1rem; }
+  .berkas .tombol { min-height: 2.75rem; font-size: 1rem; }
+  .unggah { position: relative; overflow: hidden; } .unggah input { position: absolute; inset: 0; opacity: 0; cursor: pointer; } .unggah:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  .galat:empty { display: none; } .galat { border-left: 4px solid var(--variasi); padding-left: 0.9rem; font-weight: 600; }
+  .atur { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: end; } .atur .geseran { flex: 1 1 18rem; max-width: 30rem; } .pilih { display: grid; gap: 0.3rem; font-size: 1rem; font-weight: 600; } .pilih input { width: 8rem; min-height: 2.75rem; border: 1.5px solid var(--tinta); border-radius: var(--lengkung); padding: 0.3rem 0.7rem; background: var(--putih); }
+  .grafik { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); }
+  .bidang { position: relative; height: clamp(13rem, 32vw, 19rem); } .bidang svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bidang :global(line) { stroke: rgb(18 53 42 / 0.13); vector-effect: non-scaling-stroke; }
+  .garis { fill: none; stroke: var(--aksi); stroke-width: 2.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; } .dasar { fill: none; stroke: var(--tinta); stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+  .tenang { position: absolute; inset-block: 0; left: 0; background: rgb(18 53 42 / 0.1); } .pita :global(i) { position: absolute; inset-block: 0; background: rgb(29 78 158 / 0.13); }
+  .sumbu-y, .sumbu-x { position: relative; font-size: 0.875rem; line-height: 1; } .sumbu-y :global(span) { position: absolute; right: 0.6rem; transform: translateY(-50%); }
+  .sumbu-x { grid-column: 2; height: 1.5rem; } .sumbu-x :global(span) { position: absolute; top: 0.45rem; transform: translateX(-50%); white-space: nowrap; } .sumbu-x :global(span:first-child) { transform: none; }
+  .dua { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem 2.5rem; } h3 { font-size: 1.625rem; }
+  dl { margin: 0; display: grid; } dl :global(div) { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.4rem; border-bottom: 1px solid rgb(18 53 42 / 0.2); line-height: 1.35; } dl :global(dd) { margin: 0; font-weight: 600; }
+  ul { margin: 0.4rem 0 0; padding-left: 1.2rem; } ul :global(li + li) { margin-top: 0.3rem; }
+  @media (max-width: 52rem) { .masuk, .dua { grid-template-columns: minmax(0, 1fr); } .grafik { grid-template-columns: 2.8rem minmax(0, 1fr); } }
+</style>

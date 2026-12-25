@@ -1,10 +1,12 @@
 ---
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource-variable/familjen-grotesk/wght.css';
 import '../styles/global.css';
+import { BAB, type SlugBab } from '../lib/bab';
 import { REPO, tautan } from '../lib/sumber';
-interface Props { judul: string; deskripsi: string; halaman: 'beranda' | 'termal' }
+interface Props { judul: string; deskripsi: string; halaman: 'beranda' | SlugBab }
 const { judul, deskripsi, halaman } = Astro.props;
-const gambar = new URL(tautan('data/termal.webp'), Astro.site);
+const gambar = new URL(tautan('gambar/sampul.jpg'), Astro.site);
 ---
 <!doctype html>
 <html lang="id">
@@ -17,22 +19,56 @@ const gambar = new URL(tautan('data/termal.webp'), Astro.site);
     <meta property="og:description" content={deskripsi} />
     <meta property="og:image" content={gambar} />
     <meta property="og:locale" content="id_ID" />
-    <meta name="theme-color" content="#dee1e0" />
+    <meta name="theme-color" content="#fbe8ea" />
     <link rel="icon" type="image/svg+xml" href={tautan('ikon.svg')} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
   </head>
-  <body>
+  <body class:list={[`h-${halaman}`]}>
     <a class="lompat" href="#isi">Lompat ke isi</a>
-    <header class="wadah kepala">
-      <a class="nama" href={tautan('')}>Baca Tanaman</a>
-      <nav aria-label="Utama">
-        <a href={tautan('termal/')} aria-current={halaman === 'termal' ? 'page' : undefined}>Termal</a>
-        <a href="#sumber">Sumber</a>
-      </nav>
+    <header class="kepala">
+      <div class="wadah">
+        <a class="nama" href={tautan('')}><span class="cincin" aria-hidden="true"></span>Baca Tanaman</a>
+        <nav aria-label="Bab" class="lebar">
+          {BAB.map((b) => <a href={tautan(`${b.slug}/`)} aria-current={halaman === b.slug ? 'page' : undefined}>{b.nama}</a>)}
+        </nav>
+        <details class="ringkas">
+          <summary>Bab</summary>
+          <nav aria-label="Bab">
+            {BAB.map((b, i) => <a href={tautan(`${b.slug}/`)} aria-current={halaman === b.slug ? 'page' : undefined}><span class="angka">{i + 1}</span>{b.nama}</a>)}
+          </nav>
+        </details>
+      </div>
     </header>
     <main id="isi"><slot /></main>
-    <footer class="wadah kaki kecil redup">
-      <p>Situs ini tidak memasang pelacak dan tidak menyimpan data pengunjung. Kode dan skrip pengolah data ada di <a href={REPO}>GitHub</a>.</p>
+    <footer class="kaki">
+      <div class="wadah alur kecil">
+        <p><b>Baca Tanaman</b> adalah media belajar tentang sinyal listrik tanaman. Situs ini tidak memasang pelacak dan tidak menyimpan data pengunjung.</p>
+        <p>Kode, skrip pengolah data, dan daftar lisensi ada di <a href={REPO}>GitHub</a>. Istilah dan semua sumber ada di <a href={tautan('latihan/#istilah')}>halaman Latihan</a>.</p>
+      </div>
     </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('.ringkas')!;
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); } });
+      document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target as Node)) menu.open = false; });
+    </script>
   </body>
 </html>
+<style>
+  .kepala { position: relative; z-index: 10; }
+  .kepala { background: var(--kertas); }
+  .kepala .wadah { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.5rem; }
+  .nama { font-family: var(--judul); font-weight: 700; font-size: 1.375rem; letter-spacing: -0.03em; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; white-space: nowrap; }
+  .lebar { display: flex; gap: 0.25rem; }
+  .lebar a { padding: 0.55rem 0.75rem; text-decoration: none; font-size: 1rem; font-weight: 550; border-radius: var(--lengkung); }
+  .lebar a:hover { background: rgb(18 53 42 / 0.08); }
+  .lebar a[aria-current] { background: var(--tinta); color: var(--putih); }
+  .ringkas { display: none; position: relative; }
+  .ringkas summary { list-style: none; cursor: pointer; border: 1.5px solid var(--tinta); border-radius: var(--lengkung); min-height: 2.75rem; padding: 0.5rem 1.1rem; font-weight: 600; font-size: 1rem; background: var(--putih); }
+  .ringkas summary::-webkit-details-marker { display: none; }
+  .ringkas nav { position: absolute; right: 0; top: calc(100% + 0.5rem); width: min(17rem, 80vw); background: var(--tinta); color: var(--putih); border-radius: 12px; padding: 0.5rem; display: grid; }
+  .ringkas nav a { display: flex; gap: 0.9rem; padding: 0.7rem 0.9rem; text-decoration: none; border-radius: 6px; font-weight: 550; }
+  .ringkas nav a:hover, .ringkas nav a[aria-current] { background: rgb(255 255 255 / 0.16); }
+  .ringkas nav a:focus-visible { outline-color: var(--putih); outline-offset: -3px; }
+  .kaki { margin-top: 6rem; padding-block: 2.5rem 3.5rem; background: var(--polos); }
+  @media (max-width: 58rem) { .lebar { display: none; } .ringkas { display: block; } }
+</style>

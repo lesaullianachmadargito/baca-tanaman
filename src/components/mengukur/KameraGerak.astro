@@ -1,0 +1,144 @@
+---
+import Kutip from '../Kutip.astro';
+---
+<div class="kertas simulasi kamera" id="kamera-gerak">
+  <div class="panggung">
+    <canvas width="640" height="400" role="img" aria-label="Gambar tangkai daun putri malu dengan anak daun yang menutup berurutan"></canvas>
+    <button class="titik a" type="button" aria-label="Titik A. Geser atau pakai tombol panah.">A</button>
+    <button class="titik b" type="button" aria-label="Titik B. Geser atau pakai tombol panah.">B</button>
+  </div>
+  <div class="kendali">
+    <div class="tombol-tombol">
+      <button class="tombol utama" type="button" data-contoh>Putar contoh</button>
+      <label class="tombol unggah"><input type="file" accept="video/*" />Pakai videoku</label>
+    </div>
+    <label class="jarak">Jarak A ke B di tanaman <span><input type="number" min="1" max="500" step="1" value="26" inputmode="numeric" /> mm</span></label>
+    <button class="tombol" type="button" data-hitung hidden>Hitung dari video</button>
+    <p class="hasil" role="status">Letakkan A di anak daun dekat sentuhan dan B lebih jauh, lalu putar.</p>
+  </div>
+  <div class="kurva" hidden>
+    <p class="kecil redup">Gerak di tiap titik sepanjang waktu</p>
+    <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="ka" /><path class="kb" /></svg>
+    <span class="patok pa"><b>A</b></span><span class="patok pb"><b>B</b></span>
+    <p class="akhir angka"></p>
+  </div>
+  <p class="asal"><b>Contohnya simulasi</b>, dengan sinyal 5,5 mm per detik seperti yang terukur di poros anak daun putri malu yang disentuh <Kutip k="hagihara2022" />. Videomu diolah di perangkatmu sendiri dan tidak dikirim ke mana pun.</p>
+</div>
+<script>
+  import { angka, jalur, type Titik } from '../../lib/grafik';
+  import { beda, bersihkan, latar, saatGerak } from '../../lib/gerak';
+  const akar = document.querySelector<HTMLElement>('#kamera-gerak')!;
+  const kanvas = akar.querySelector('canvas')!; const c = kanvas.getContext('2d', { willReadFrequently: true })!;
+  const [ta, tb] = [akar.querySelector<HTMLElement>('.a')!, akar.querySelector<HTMLElement>('.b')!];
+  const hasil = akar.querySelector<HTMLElement>('.hasil')!; const jarak = akar.querySelector<HTMLInputElement>('[type=number]')!;
+  const tombolContoh = akar.querySelector<HTMLButtonElement>('[data-contoh]')!; const tombolHitung = akar.querySelector<HTMLButtonElement>('[data-hitung]')!;
+  const letak = { a: { x: 0.703, y: 0.355 }, b: { x: 0.176, y: 0.355 } };
+  const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const video = document.createElement('video'); video.muted = true; video.playsInline = true; video.className = 'sembunyi'; akar.append(video);
+  let pakaiVideo = false; let jalan = 0; let urutan = 0;
+
+  const pasang = () => ([[ta, letak.a], [tb, letak.b]] as const).forEach(([el, p]) => { el.style.left = `${p.x * 100}%`; el.style.top = `${p.y * 100}%`; });
+  ([[ta, letak.a], [tb, letak.b]] as const).forEach(([el, p]) => {
+    const ke = (x: number, y: number) => { p.x = Math.min(0.98, Math.max(0.02, x)); p.y = Math.min(0.98, Math.max(0.02, y)); pasang(); };
+    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', (e) => { if (!el.hasPointerCapture(e.pointerId)) return; const r = kanvas.getBoundingClientRect(); ke((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
+    el.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.01], ArrowDown: [0, 0.01] }[e.key]; if (d) { e.preventDefault(); ke(p.x + d[0], p.y + d[1]); } });
+  });
+
+  // Contoh: tangkai daun 40 mm dengan 12 pasang anak daun, 13 piksel per mm.
+  const PX = 13; const V = 5.5;
+  function contoh(t: number) {
+    c.fillStyle = '#eef3ea'; c.fillRect(0, 0, 640, 400);
+    c.lineCap = 'round'; c.strokeStyle = '#8d5a4c'; c.lineWidth = 7; c.beginPath(); c.moveTo(16, 200); c.lineTo(486, 200); c.stroke();
+    for (let i = 0; i < 12; i++) {
+      const x = 60 + i * 37.5; const mulai = 0.6 + (472.5 - x) / PX / V;
+      const f = Math.min(1, Math.max(0, (t - mulai) / 0.35)); const h = f * f * (3 - 2 * f);
+      for (const s of [-1, 1]) {
+        c.save(); c.translate(x, 200); c.rotate(s * (1.32 - h * 1.12)); c.fillStyle = h > 0.5 ? '#6f9a63' : s < 0 ? '#4f9a4c' : '#5aa756';
+        c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(30, -20, 90, -22, 116, 0); c.bezierCurveTo(90, 18, 30, 16, 0, 0); c.fill(); c.strokeStyle = '#eef3ea'; c.lineWidth = 2; c.stroke(); c.restore();
+      }
+    }
+    if (t < 1) { c.fillStyle = '#c98f6a'; c.beginPath(); c.roundRect(560 - Math.min(1, t / 0.5) * 60, 180, 140, 40, 20); c.fill(); }
+  }
+
+  const wilayah = () => ({ a: { x: letak.a.x * kanvas.width, y: letak.a.y * kanvas.height, r: kanvas.width * 0.035 }, b: { x: letak.b.x * kanvas.width, y: letak.b.y * kanvas.height, r: kanvas.width * 0.035 } });
+  let deret = { t: [] as number[], a: [] as number[], b: [] as number[] }; let lama: Uint8ClampedArray | null = null;
+  const mulaiUkur = () => { deret = { t: [], a: [], b: [] }; lama = null; akar.querySelector<HTMLElement>('.kurva')!.hidden = true; };
+  const catat = (t: number) => {
+    const d = c.getImageData(0, 0, kanvas.width, kanvas.height).data; const w = wilayah();
+    if (lama && lama.length === d.length) { const [l, p] = [kanvas.width, kanvas.height]; const g = latar(d, lama, l, p); deret.t.push(t); deret.a.push(bersihkan(beda(d, lama, l, p, w.a), g)); deret.b.push(bersihkan(beda(d, lama, l, p, w.b), g)); }
+    lama = d;
+  };
+  const simpulkan = () => {
+    const { t, a, b } = deret; const [sa, sb] = [saatGerak(t, a), saatGerak(t, b)];
+    if (t.length > 1) {
+      const akhir = t.at(-1)!; const maks = Math.max(...a, ...b, 1); const g = akar.querySelector<HTMLElement>('.kurva')!; g.hidden = false;
+      const d = (v: number[]) => jalur(t.map((x, i) => [x, v[i]] as Titik), [0, akhir], [0, maks * 1.05]);
+      g.querySelector('.ka')!.setAttribute('d', d(a)); g.querySelector('.kb')!.setAttribute('d', d(b)); g.querySelector('.akhir')!.textContent = `${angka(akhir, 1)} detik`;
+      ([['.pa', sa], ['.pb', sb]] as const).forEach(([k, s]) => { const el = g.querySelector<HTMLElement>(k)!; el.hidden = s === null; if (s !== null) el.style.left = `${(s / akhir) * 100}%`; });
+    }
+    if (sa === null || sb === null) { hasil.textContent = `Tidak ada gerakan yang jelas di titik ${sa === null ? 'A' : 'B'}. Letakkan titiknya tepat di anak daun yang menutup, dan pakai penyangga supaya HP tidak goyang.`; return; }
+    const beda1 = Math.abs(sb - sa); const mm = +jarak.value;
+    if (beda1 < 0.12) { hasil.textContent = 'Kedua titik bergerak hampir bersamaan. Mungkin kameranya yang goyang, atau A dan B terlalu dekat.'; return; }
+    if (!(mm > 0)) { hasil.textContent = 'Isi dulu jarak A ke B dalam milimeter.'; return; }
+    hasil.textContent = `A menutup di detik ${angka(sa, 2)}, B di detik ${angka(sb, 2)}. Kecepatannya ${angka(mm, 0)} mm ÷ ${angka(beda1, 2)} detik = ${angka(mm / beda1, 1)} mm per detik.`;
+  };
+
+  tombolContoh.addEventListener('click', () => {
+    cancelAnimationFrame(jalan); urutan++; tombolHitung.disabled = false; pakaiVideo = false; tombolHitung.hidden = true; video.pause(); kanvas.width = 640; kanvas.height = 400; akar.querySelector<HTMLElement>('.panggung')!.style.aspectRatio = '640 / 400'; mulaiUkur(); hasil.textContent = 'Ujung daun disentuh…';
+    const AKHIR = 8; const L = 1 / 15; let n = 0;
+    if (tenang) { for (; n * L <= AKHIR; n++) { contoh(n * L); catat(n * L); } simpulkan(); return; }
+    const awal = performance.now();
+    const langkah = (k: number) => { const t = (k - awal) / 1000; while (n * L <= Math.min(t, AKHIR)) { contoh(n * L); catat(n * L); n++; } if (t < AKHIR) jalan = requestAnimationFrame(langkah); else simpulkan(); };
+    jalan = requestAnimationFrame(langkah);
+  });
+
+  const gambarVideo = () => c.drawImage(video, 0, 0, kanvas.width, kanvas.height);
+  akar.querySelector<HTMLInputElement>('[type=file]')!.addEventListener('change', (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
+    cancelAnimationFrame(jalan); urutan++; tombolHitung.disabled = false; if (video.src) URL.revokeObjectURL(video.src); video.src = URL.createObjectURL(f); hasil.textContent = 'Membuka video…';
+    video.onerror = () => { hasil.textContent = 'Video ini tidak bisa dibuka di peramban ini. Coba simpan ulang sebagai MP4.'; };
+    video.onloadeddata = () => {
+      pakaiVideo = true; const s = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight)); kanvas.width = Math.round(video.videoWidth * s); kanvas.height = Math.round(video.videoHeight * s);
+      akar.querySelector<HTMLElement>('.panggung')!.style.aspectRatio = `${kanvas.width} / ${kanvas.height}`; gambarVideo(); mulaiUkur(); tombolHitung.hidden = false;
+      hasil.textContent = 'Geser A dan B ke dua anak daun, isi jaraknya, lalu tekan Hitung dari video.';
+    };
+  });
+  // Video dibaca dengan melompat ke tiap 1/15 detik, bukan sambil diputar, supaya HP lambat tidak melewatkan bingkai.
+  const lompat = (t: number) => new Promise<void>((ok, gagal) => {
+    const batas = setTimeout(() => { video.onseeked = null; gagal(new Error('lambat')); }, 4000);
+    video.onseeked = () => { clearTimeout(batas); video.onseeked = null; ok(); };
+    video.currentTime = t;
+  });
+  tombolHitung.addEventListener('click', async () => {
+    if (!pakaiVideo) return; mulaiUkur(); tombolHitung.disabled = true; const ini = ++urutan;
+    try {
+      if (!Number.isFinite(video.duration)) { await lompat(1e7); }
+      const akhir = Math.min(Number.isFinite(video.duration) ? video.duration : video.currentTime, 30); const L = 1 / 15;
+      for (let n = 0; n * L < akhir; n++) {
+        await lompat(n * L); if (ini !== urutan) return;
+        gambarVideo(); catat(n * L); if (n % 8 === 0) hasil.textContent = `Membaca video, ${Math.round((n * L * 100) / akhir)}%`;
+      }
+      simpulkan();
+    } catch { if (ini === urutan) hasil.textContent = 'Video ini tidak bisa dibaca bingkai demi bingkai di peramban ini. Coba simpan ulang sebagai MP4 yang lebih pendek.'; }
+    finally { if (ini === urutan) tombolHitung.disabled = false; }
+  });
+  contoh(0); pasang();
+</script>
+<style>
+  .kamera { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 2.5rem; align-items: start; }
+  .panggung { position: relative; aspect-ratio: 640 / 400; max-height: 70vh; justify-self: center; max-width: 100%; width: 100%; }
+  canvas { width: 100%; height: 100%; border-radius: 8px; background: var(--polos); }
+  .titik { position: absolute; width: 3rem; height: 3rem; margin: -1.5rem; border: 4px solid var(--aksi); border-radius: 50%; background: rgb(255 255 255 / 0.55); font-weight: 700; cursor: grab; touch-action: none; padding: 0; line-height: 1; }
+  .titik.b { border-color: var(--variasi); }
+  .kendali { display: grid; gap: 1rem; }
+  .tombol-tombol { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .unggah { position: relative; overflow: hidden; } .unggah input { position: absolute; inset: 0; opacity: 0; cursor: pointer; } .unggah:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  .jarak { font-weight: 600; font-size: 1rem; display: grid; gap: 0.35rem; } .jarak input { width: 6rem; min-height: 2.75rem; border: 1.5px solid var(--tinta); border-radius: var(--lengkung); padding: 0.3rem 0.7rem; background: var(--putih); }
+  .hasil { min-height: 6.6em; font-weight: 550; }
+  .kurva { grid-column: 1 / -1; position: relative; } .kurva svg { width: 100%; height: 7rem; border-bottom: 1.5px solid var(--tinta); }
+  .kurva path { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke; } .ka { stroke: var(--aksi); } .kb { stroke: var(--variasi); }
+  .patok { position: absolute; top: 1.9rem; height: 7rem; border-left: 1.5px dashed var(--tinta); } .patok b { position: absolute; top: 0; left: 0.35rem; line-height: 1; }
+  .akhir { text-align: right; font-size: 0.9375rem; max-width: none; } .asal { grid-column: 1 / -1; }
+  @media (max-width: 52rem) { .kamera { grid-template-columns: minmax(0, 1fr); } .tombol-tombol .tombol { flex: 1; padding-inline: 0.7rem; } }
+</style>

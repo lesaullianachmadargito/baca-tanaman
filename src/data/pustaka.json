@@ -1,0 +1,650 @@
+{
+  "cuin2018": {
+    "singkat": "Cuin dkk. 2018",
+    "penulis": "Cuin, Dreyer, Michard",
+    "tahun": 2018,
+    "judul": "The Role of Potassium Channels in Arabidopsis thaliana Long Distance Electrical Signalling: AKT2 Modulates Tissue Excitability While GORK Shapes Action Potentials",
+    "wadah": "International Journal of Molecular Sciences",
+    "url": "https://doi.org/10.3390/ijms19040926"
+  },
+  "klejchova2021": {
+    "singkat": "Klejchova dkk. 2021",
+    "penulis": "Klejchova, Silva-Alvim, Blatt, Alvim",
+    "tahun": 2021,
+    "judul": "Membrane voltage as a dynamic platform for spatiotemporal signaling, physiological, and developmental regulation",
+    "wadah": "Plant Physiology",
+    "url": "https://doi.org/10.1093/plphys/kiab032"
+  },
+  "mudrilov2021": {
+    "singkat": "Mudrilov dkk. 2021",
+    "penulis": "Mudrilov, Ladeynova, Grinberg, dkk.",
+    "tahun": 2021,
+    "judul": "Electrical Signaling of Plants under Abiotic Stressors: Transmission of Stimulus-Specific Information",
+    "wadah": "International Journal of Molecular Sciences",
+    "url": "https://doi.org/10.3390/ijms221910715"
+  },
+  "hedrich2023": {
+    "singkat": "Hedrich dan Kreuzer 2023",
+    "penulis": "Hedrich, Kreuzer",
+    "tahun": 2023,
+    "judul": "Demystifying the Venus flytrap action potential",
+    "wadah": "New Phytologist",
+    "url": "https://doi.org/10.1111/nph.19113"
+  },
+  "nguyen2018": {
+    "singkat": "Nguyen dkk. 2018",
+    "penulis": "Nguyen, Kurenda, Stolz, dkk.",
+    "tahun": 2018,
+    "judul": "Identification of cell populations necessary for leaf-to-leaf electrical signaling in a wounded plant",
+    "wadah": "Proceedings of the National Academy of Sciences",
+    "url": "https://doi.org/10.1073/pnas.1807049115"
+  },
+  "zimmermann2009": {
+    "singkat": "Zimmermann dkk. 2009",
+    "penulis": "Zimmermann, Maischak, Mithöfer, dkk.",
+    "tahun": 2009,
+    "judul": "System Potentials, a Novel Electrical Long-Distance Apoplastic Signal in Plants, Induced by Wounding",
+    "wadah": "Plant Physiology",
+    "url": "https://doi.org/10.1104/pp.108.133884"
+  },
+  "sukhov2021": {
+    "singkat": "Sukhova dan Sukhov 2021",
+    "penulis": "Sukhova, Sukhov",
+    "tahun": 2021,
+    "judul": "Electrical Signals, Plant Tolerance to Actions of Stressors, and Programmed Cell Death: Is Interaction Possible?",
+    "wadah": "Plants",
+    "url": "https://doi.org/10.3390/plants10081704"
+  },
+  "zimmermann2016": {
+    "singkat": "Zimmermann dkk. 2016",
+    "penulis": "Zimmermann, Mithöfer, Will, dkk.",
+    "tahun": 2016,
+    "judul": "Herbivore-Triggered Electrophysiological Reactions: Candidates for Systemic Signals in Higher Plants and the Challenge of Their Identification",
+    "wadah": "Plant Physiology",
+    "url": "https://doi.org/10.1104/pp.15.01736"
+  },
+  "kozlova2025": {
+    "singkat": "Kozlova dkk. 2025",
+    "penulis": "Kozlova, Yudina, Sukhova, Sukhov",
+    "tahun": 2025,
+    "judul": "Analysis of Electrome as a Tool for Plant Monitoring: Progress and Perspectives",
+    "wadah": "Plants",
+    "url": "https://doi.org/10.3390/plants14101500"
+  },
+  "suda2025": {
+    "singkat": "Suda dkk. 2025",
+    "penulis": "Suda, Asakawa, Hagihara, dkk.",
+    "tahun": 2025,
+    "judul": "MSL10 is a high-sensitivity mechanosensor in the tactile sense of the Venus flytrap",
+    "wadah": "Nature Communications",
+    "url": "https://doi.org/10.1038/s41467-025-63419-w"
+  },
+  "sievers1984": {
+    "singkat": "Sievers dkk. 1984",
+    "penulis": "Sievers, Behrens, Buckhout, Gradmann",
+    "tahun": 1984,
+    "judul": "Can a Ca2+ Pump in the Endoplasmic Reticulum of the Lepidium Root be the Trigger for Rapid Changes in Membrane Potential after Gravistimulation?",
+    "wadah": "Zeitschrift für Pflanzenphysiologie",
+    "url": "https://doi.org/10.1016/s0044-328x(84)80010-0"
+  },
+  "fromm2013": {
+    "singkat": "Fromm dkk. 2013",
+    "penulis": "Fromm, Hajirezaei, Becker, Lautner",
+    "tahun": 2013,
+    "judul": "Electrical signaling along the phloem and its physiological responses in the maize leaf",
+    "wadah": "Frontiers in Plant Science",
+    "url": "https://doi.org/10.3389/fpls.2013.00239"
+  },
+  "hagihara2022": {
+    "singkat": "Hagihara dkk. 2022",
+    "penulis": "Hagihara, Mano, Miura, dkk.",
+    "tahun": 2022,
+    "judul": "Calcium-mediated rapid movements defend against herbivorous insects in Mimosa pudica",
+    "wadah": "Nature Communications",
+    "url": "https://doi.org/10.1038/s41467-022-34106-x"
+  },
+  "bohm2016": {
+    "singkat": "Böhm dkk. 2016",
+    "penulis": "Böhm, Scherzer, Krol, dkk.",
+    "tahun": 2016,
+    "judul": "The Venus Flytrap Dionaea muscipula Counts Prey-Induced Action Potentials to Induce Sodium Uptake",
+    "wadah": "Current Biology",
+    "url": "https://doi.org/10.1016/j.cub.2015.11.057"
+  },
+  "sukhova2021": {
+    "singkat": "Sukhova dkk. 2021",
+    "penulis": "Sukhova, Akinchits, Gudkov, dkk.",
+    "tahun": 2021,
+    "judul": "A Theoretical Analysis of Relations between Pressure Changes along Xylem Vessels and Propagation of Variation Potential in Higher Plants",
+    "wadah": "Plants",
+    "url": "https://doi.org/10.3390/plants10020372"
+  },
+  "gao2023": {
+    "singkat": "Gao dkk. 2023",
+    "penulis": "Gao, Jimenez-Sandoval, Tiwari, dkk.",
+    "tahun": 2023,
+    "judul": "Ricca’s factors as mobile proteinaceous effectors of electrical signaling",
+    "wadah": "Cell",
+    "url": "https://doi.org/10.1016/j.cell.2023.02.006"
+  },
+  "yudina2023": {
+    "singkat": "Yudina dkk. 2023",
+    "penulis": "Yudina, Sukhova, Popova, dkk.",
+    "tahun": 2023,
+    "judul": "Hyperpolarization electrical signals induced by local action of moderate heating influence photosynthetic light reactions in wheat plants",
+    "wadah": "Frontiers in Plant Science",
+    "url": "https://doi.org/10.3389/fpls.2023.1153731"
+  },
+  "mousavi2013": {
+    "singkat": "Mousavi dkk. 2013",
+    "penulis": "Mousavi, Chauvin, Pascaud, dkk.",
+    "tahun": 2013,
+    "judul": "GLUTAMATE RECEPTOR-LIKE genes mediate leaf-to-leaf wound signalling",
+    "wadah": "Nature",
+    "url": "https://doi.org/10.1038/nature12478"
+  },
+  "li2019": {
+    "singkat": "Li dkk. 2019",
+    "penulis": "Li, Yue, Wang, dkk.",
+    "tahun": 2019,
+    "judul": "Illumination/Darkness-Induced Changes in Leaf Surface Potential Linked With Kinetics of Ion Fluxes",
+    "wadah": "Frontiers in Plant Science",
+    "url": "https://doi.org/10.3389/fpls.2019.01407"
+  },
+  "kisnieriene2019": {
+    "singkat": "Kisnieriene dkk. 2019",
+    "penulis": "Kisnieriene, Lapeikaite, Pupkis, Beilby",
+    "tahun": 2019,
+    "judul": "Modeling the Action Potential in Characeae Nitellopsis obtusa: Effect of Saline Stress",
+    "wadah": "Frontiers in Plant Science",
+    "url": "https://doi.org/10.3389/fpls.2019.00082"
+  },
+  "freudling1980": {
+    "singkat": "Freudling dkk. 1980",
+    "penulis": "Freudling, Mayer, Gradmann",
+    "tahun": 1980,
+    "judul": "Electrical Membrane Properties and Circadian Rhythm in Extensor Cells of the Laminar Pulvini of Phaseolus coccineus L.",
+    "wadah": "Plant Physiology",
+    "url": "https://doi.org/10.1104/pp.65.5.966"
+  },
+  "hao2020": {
+    "singkat": "Hao dkk. 2020",
+    "penulis": "Hao, Li, Hao",
+    "tahun": 2020,
+    "judul": "Variations of electric potential in the xylem of tree trunks associated with water content rhythms",
+    "wadah": "Journal of Experimental Botany",
+    "url": "https://doi.org/10.1093/jxb/eraa492"
+  },
+  "toyota2018": {
+    "singkat": "Toyota dkk. 2018",
+    "penulis": "Toyota, Spencer, Sawai-Toyota, dkk.",
+    "tahun": 2018,
+    "judul": "Glutamate triggers long-distance, calcium-based plant defense signaling",
+    "wadah": "Science",
+    "url": "https://doi.org/10.1126/science.aat7744"
+  },
+  "bellandi2022": {
+    "singkat": "Bellandi dkk. 2022",
+    "penulis": "Bellandi, Papp, Breakspear, dkk.",
+    "tahun": 2022,
+    "judul": "Diffusion and bulk flow of amino acids mediate calcium waves in plants",
+    "wadah": "Science Advances",
+    "url": "https://doi.org/10.1126/sciadv.abo6693"
+  },
+  "suda2020": {
+    "singkat": "Suda dkk. 2020",
+    "penulis": "Suda, Mano, Toyota, dkk.",
+    "tahun": 2020,
+    "judul": "Calcium dynamics during trap closure visualized in transgenic Venus flytrap",
+    "wadah": "Nature Plants",
+    "url": "https://doi.org/10.1038/s41477-020-00773-1"
+  },
+  "scherzer2022": {
+    "singkat": "Scherzer dkk. 2022",
+    "penulis": "Scherzer, Huang, Iosip, dkk.",
+    "tahun": 2022,
+    "judul": "Ether anesthetics prevents touch-induced trigger hair calcium-electrical signals excite the Venus flytrap",
+    "wadah": "Scientific Reports",
+    "url": "https://doi.org/10.1038/s41598-022-06915-z"
+  },
+  "armada2023": {
+    "singkat": "Armada-Moreira dkk. 2023",
+    "penulis": "Armada-Moreira, Dar, Zhao, dkk.",
+    "tahun": 2023,
+    "judul": "Plant electrophysiology with conformable organic electronics: Deciphering the propagation of Venus flytrap action potentials",
+    "wadah": "Science Advances",
+    "url": "https://doi.org/10.1126/sciadv.adh4443"
+  },
+  "burri2020": {
+    "singkat": "Burri dkk. 2020",
+    "penulis": "Burri, Saikia, Läubli, dkk.",
+    "tahun": 2020,
+    "judul": "A single touch can provide sufficient mechanical stimulation to trigger Venus flytrap closure",
+    "wadah": "PLOS Biology",
+    "url": "https://doi.org/10.1371/journal.pbio.3000740"
+  },
+  "debakker2023": {
+    "singkat": "de Bakker dan Coronel 2023",
+    "penulis": "de Bakker, Coronel",
+    "tahun": 2023,
+    "judul": "Summation of activation at the branch-stem transition of Mimosa pudica; a comparison with summation in cardiac tissue",
+    "wadah": "PLOS ONE",
+    "url": "https://doi.org/10.1371/journal.pone.0286103"
+  },
+  "hagihara2020": {
+    "singkat": "Hagihara dan Toyota 2020",
+    "penulis": "Hagihara, Toyota",
+    "tahun": 2020,
+    "judul": "Mechanical Signaling in the Sensitive Plant Mimosa pudica L.",
+    "wadah": "Plants",
+    "url": "https://doi.org/10.3390/plants9050587"
+  },
+  "kurenda2019": {
+    "singkat": "Kurenda dkk. 2019",
+    "penulis": "Kurenda, Nguyen, Chételat, dkk.",
+    "tahun": 2019,
+    "judul": "Insect-damaged Arabidopsis moves like wounded Mimosa pudica",
+    "wadah": "Proceedings of the National Academy of Sciences",
+    "url": "https://doi.org/10.1073/pnas.1912386116"
+  },
+  "scherzer2019": {
+    "singkat": "Scherzer dkk. 2019",
+    "penulis": "Scherzer, Federle, Al-Rasheid, Hedrich",
+    "tahun": 2019,
+    "judul": "Venus flytrap trigger hairs are micronewton mechano-sensors that can detect small insect prey",
+    "wadah": "Nature Plants",
+    "url": "https://doi.org/10.1038/s41477-019-0465-1"
+  },
+  "yu2021": {
+    "singkat": "Yu dkk. 2021",
+    "penulis": "Yu, Wu, Li, dkk.",
+    "tahun": 2021,
+    "judul": "GLUTAMATE RECEPTOR‐like gene OsGLR3.4 is required for plant growth and systemic wound signaling in rice ( Oryza sativa )",
+    "wadah": "New Phytologist",
+    "url": "https://doi.org/10.1111/nph.17859"
+  },
+  "tran2019": {
+    "singkat": "Tran dkk. 2019",
+    "penulis": "Tran, Dutoit, Najdenovska, dkk.",
+    "tahun": 2019,
+    "judul": "Electrophysiological assessment of plant status outside a Faraday cage using supervised machine learning",
+    "wadah": "Scientific Reports",
+    "url": "https://doi.org/10.1038/s41598-019-53675-4"
+  },
+  "kim2023": {
+    "singkat": "Kim dkk. 2023",
+    "penulis": "Kim, Seok, Park, dkk.",
+    "tahun": 2023,
+    "judul": "Monitoring of plant-induced electrical signal of pepper plants (Capsicum annuum L.) according to urea fertilizer application",
+    "wadah": "Scientific Reports",
+    "url": "https://doi.org/10.1038/s41598-022-26687-w"
+  },
+  "khaled2018": {
+    "singkat": "Khaled dkk. 2018",
+    "penulis": "Khaled, Abd Aziz, Bejo, dkk.",
+    "tahun": 2018,
+    "judul": "Spectral features selection and classification of oil palm leaves infected by Basal stem rot (BSR) disease using dielectric spectroscopy",
+    "wadah": "Computers and Electronics in Agriculture",
+    "url": "https://doi.org/10.1016/j.compag.2017.11.012"
+  },
+  "gil2008": {
+    "singkat": "Gil dkk. 2008",
+    "penulis": "Gil, Gurovich, Schaffer, dkk.",
+    "tahun": 2008,
+    "judul": "Root to leaf electrical signaling in avocado in response to light and soil water content",
+    "wadah": "Journal of Plant Physiology",
+    "url": "https://doi.org/10.1016/j.jplph.2007.07.014"
+  },
+  "toledo2024": {
+    "singkat": "de Toledo dkk. 2024",
+    "penulis": "de Toledo, Reissig, Senko, dkk.",
+    "tahun": 2024,
+    "judul": "Common bean under different water availability reveals classifiable stimuli-specific signatures in plant electrome",
+    "wadah": "Plant Signaling & Behavior",
+    "url": "https://doi.org/10.1080/15592324.2024.2333144"
+  },
+  "lautner2005": {
+    "singkat": "Lautner dkk. 2005",
+    "penulis": "Lautner, Grams, Matyssek, Fromm",
+    "tahun": 2005,
+    "judul": "Characteristics of Electrical Signals in Poplar and Responses in Photosynthesis",
+    "wadah": "Plant Physiology",
+    "url": "https://doi.org/10.1104/pp.105.064196"
+  },
+  "buffi2025": {
+    "singkat": "Buffi dkk. 2025",
+    "penulis": "Buffi, Kelliher, Robinson, dkk.",
+    "tahun": 2025,
+    "judul": "Electrical signaling in fungi: past and present challenges",
+    "wadah": "FEMS Microbiology Reviews",
+    "url": "https://doi.org/10.1093/femsre/fuaf009"
+  },
+  "burdon1873": {
+    "singkat": "Burdon-Sanderson 1873",
+    "penulis": "Burdon-Sanderson",
+    "tahun": 1873,
+    "judul": "I. Note on the electrical phenomena which accompany irritation of the leaf of Dionæa muscipula",
+    "wadah": "Proceedings of the Royal Society of London",
+    "url": "https://doi.org/10.1098/rspl.1872.0092"
+  },
+  "minorsky2020": {
+    "singkat": "Minorsky 2020",
+    "penulis": "Minorsky",
+    "tahun": 2020,
+    "judul": "American racism and the lost legacy of Sir Jagadis Chandra Bose, the father of plant neurobiology",
+    "wadah": "Plant Signaling & Behavior",
+    "url": "https://doi.org/10.1080/15592324.2020.1818030"
+  },
+  "najdenovska2021": {
+    "singkat": "Najdenovska dkk. 2021",
+    "penulis": "Najdenovska, Dutoit, Tran, dkk.",
+    "tahun": 2021,
+    "judul": "Classification of Plant Electrophysiology Signals for Detection of Spider Mites Infestation in Tomatoes",
+    "wadah": "Applied Sciences",
+    "url": "https://doi.org/10.3390/app11041414"
+  },
+  "bose1914": {
+    "singkat": "Bose 1914",
+    "penulis": "Bose",
+    "tahun": 1914,
+    "judul": "III. An automatic method for the investigation of velocity of transmission of excitation in mimosa",
+    "wadah": "Philosophical Transactions of the Royal Society B",
+    "url": "https://doi.org/10.1098/rstb.1914.0003"
+  },
+  "kingsland2024": {
+    "singkat": "Kingsland dan Taiz 2024",
+    "penulis": "Kingsland, Taiz",
+    "tahun": 2024,
+    "judul": "Plant “intelligence” and the misuse of historical sources as evidence",
+    "wadah": "Protoplasma",
+    "url": "https://doi.org/10.1007/s00709-024-01988-1"
+  },
+  "horowitz1975": {
+    "singkat": "Horowitz dkk. 1975",
+    "penulis": "Horowitz, Lewis, Gasteiger",
+    "tahun": 1975,
+    "judul": "Plant \"Primary Perception\": Electrophysiological Unresponsiveness to Brine Shrimp Killing",
+    "wadah": "Science",
+    "url": "https://doi.org/10.1126/science.189.4201.478"
+  },
+  "alpi2007": {
+    "singkat": "Alpi dkk. 2007",
+    "penulis": "Alpi, Amrhein, Bertl, dkk.",
+    "tahun": 2007,
+    "judul": "Plant neurobiology: no brain, no gain?",
+    "wadah": "Trends in Plant Science",
+    "url": "https://doi.org/10.1016/j.tplants.2007.03.002"
+  },
+  "mallatt2020": {
+    "singkat": "Mallatt dkk. 2020",
+    "penulis": "Mallatt, Blatt, Draguhn, dkk.",
+    "tahun": 2020,
+    "judul": "Debunking a myth: plant consciousness",
+    "wadah": "Protoplasma",
+    "url": "https://doi.org/10.1007/s00709-020-01579-w"
+  },
+  "markel2020": {
+    "singkat": "Markel 2020",
+    "penulis": "Markel",
+    "tahun": 2020,
+    "judul": "Lack of evidence for associative learning in pea plants",
+    "wadah": "eLife",
+    "url": "https://doi.org/10.7554/eLife.57614"
+  },
+  "gagliano2016": {
+    "singkat": "Gagliano dkk. 2016",
+    "penulis": "Gagliano, Vyazovskiy, Borbély, dkk.",
+    "tahun": 2016,
+    "judul": "Learning by Association in Plants",
+    "wadah": "Scientific Reports",
+    "url": "https://doi.org/10.1038/srep38427"
+  },
+  "draguhn2020": {
+    "singkat": "Draguhn dkk. 2020",
+    "penulis": "Draguhn, Mallatt, Robinson",
+    "tahun": 2020,
+    "judul": "Anesthetics and plants: no pain, no brain, and therefore no consciousness",
+    "wadah": "Protoplasma",
+    "url": "https://doi.org/10.1007/s00709-020-01550-9"
+  },
+  "khait2023": {
+    "singkat": "Khait dkk. 2023",
+    "penulis": "Khait, Lewin-Epstein, Sharon, dkk.",
+    "tahun": 2023,
+    "judul": "Sounds emitted by plants under stress are airborne and informative",
+    "wadah": "Cell",
+    "url": "https://doi.org/10.1016/j.cell.2023.03.009"
+  },
+  "wong2026": {
+    "singkat": "Wong dkk. 2026",
+    "penulis": "Wong, Luo, Li, dkk.",
+    "tahun": 2026,
+    "judul": "Adaptable thermoresponsive polymer for long-term electrical coupling in plant electrophysiology monitoring",
+    "wadah": "Science Advances",
+    "url": "https://doi.org/10.1126/sciadv.ady1400"
+  },
+  "gunse2016": {
+    "singkat": "Gunsé dkk. 2016",
+    "penulis": "Gunsé, Poschenrieder, Rankl, dkk.",
+    "tahun": 2016,
+    "judul": "A highly versatile and easily configurable system for plant electrophysiology",
+    "wadah": "MethodsX",
+    "url": "https://doi.org/10.1016/j.mex.2016.05.007"
+  },
+  "madariaga2024": {
+    "singkat": "Madariaga dkk. 2024",
+    "penulis": "Madariaga, Arro, Irarrázaval, dkk.",
+    "tahun": 2024,
+    "judul": "A library of electrophysiological responses in plants - a model of transversal education and open science",
+    "wadah": "Plant Signaling & Behavior",
+    "url": "https://doi.org/10.1080/15592324.2024.2310977"
+  },
+  "crichton2026": {
+    "singkat": "Crichton dkk. 2026",
+    "penulis": "Crichton, Sharpe, López-Pozo, dkk.",
+    "tahun": 2026,
+    "judul": "Long-term on-leaf monitoring of plant electrophysiology with printed adhesive gel bioelectrodes",
+    "wadah": "Communications Engineering",
+    "url": "https://doi.org/10.1038/s44172-026-00638-z"
+  },
+  "zoletto2026": {
+    "singkat": "Zoletto dkk. 2026",
+    "penulis": "Zoletto, van der Sande, van der Sleen, dkk.",
+    "tahun": 2026,
+    "judul": "Electrical dynamics in a tropical tree under varying atmospheric electric fields",
+    "wadah": "Royal Society Open Science",
+    "url": "https://doi.org/10.1098/rsos.262280"
+  },
+  "hori2026": {
+    "singkat": "Hori dkk. 2026",
+    "penulis": "Hori, Horii, Masuda, Fujie",
+    "tahun": 2026,
+    "judul": "Pierceable, Water‐Resistant, and Transparent Nanofilm Electrodes Comprising Carbon Nanotubes for Long‐Term Monitoring of Plant Electrophysiology",
+    "wadah": "Advanced Science",
+    "url": "https://doi.org/10.1002/advs.202522824"
+  },
+  "salvador2014": {
+    "singkat": "Salvador‐Recatalà dkk. 2014",
+    "penulis": "Salvador‐Recatalà, Tjallingii, Farmer",
+    "tahun": 2014,
+    "judul": "Real‐time, in vivo intracellular recordings of caterpillar‐induced depolarization waves in sieve elements using aphid electrodes",
+    "wadah": "New Phytologist",
+    "url": "https://doi.org/10.1111/nph.12807"
+  },
+  "kocheva2026": {
+    "singkat": "Kocheva dkk. 2026",
+    "penulis": "Kocheva, Kamenov, Kirova, dkk.",
+    "tahun": 2026,
+    "judul": "Electrical Impedance Spectroscopy Update on Abiotic Stress Responses in Plants",
+    "wadah": "Plants",
+    "url": "https://doi.org/10.3390/plants15223534"
+  },
+  "gloor2025": {
+    "singkat": "Gloor dan Weinbeer 2025",
+    "penulis": "Gloor, Weinbeer",
+    "tahun": 2025,
+    "judul": "Machine Learning Distinguishes Plant Bioelectric Recordings with and Without Nearby Human Movement",
+    "wadah": "Biomimetics",
+    "url": "https://doi.org/10.3390/biomimetics10110776"
+  },
+  "gonzalez2023": {
+    "singkat": "González I Juclà dkk. 2023",
+    "penulis": "González I Juclà, Najdenovska, Dutoit, Raileanu",
+    "tahun": 2023,
+    "judul": "Detecting stress caused by nitrogen deficit using deep learning techniques applied on plant electrophysiological data",
+    "wadah": "Scientific Reports",
+    "url": "https://doi.org/10.1038/s41598-023-36683-3"
+  },
+  "knapp2022": {
+    "singkat": "Knapp dan Bloom 2022",
+    "penulis": "Knapp, Bloom",
+    "tahun": 2022,
+    "judul": "Easy as piadcs: A low‐cost, ultra‐high‐resolution data acquisition system using a Raspberry Pi",
+    "wadah": "Applications in Plant Sciences",
+    "url": "https://doi.org/10.1002/aps3.11485"
+  },
+  "reissig2021": {
+    "singkat": "Reissig dkk. 2021",
+    "penulis": "Reissig, Oliveira, Oliveira, dkk.",
+    "tahun": 2021,
+    "judul": "Fruit Herbivory Alters Plant Electrome: Evidence for Fruit-Shoot Long-Distance Electrical Signaling in Tomato Plants",
+    "wadah": "Frontiers in Sustainable Food Systems",
+    "url": "https://doi.org/10.3389/fsufs.2021.657401"
+  },
+  "minorsky2024": {
+    "singkat": "Minorsky 2024",
+    "penulis": "Minorsky",
+    "tahun": 2024,
+    "judul": "The “plant neurobiology” revolution",
+    "wadah": "Plant Signaling & Behavior",
+    "url": "https://doi.org/10.1080/15592324.2024.2345413"
+  },
+  "vodeneev2015": {
+    "singkat": "Vodeneev dkk. 2015",
+    "penulis": "Vodeneev, Akinchits, Sukhov",
+    "tahun": 2015,
+    "judul": "Variation potential in higher plants: Mechanisms of generation and propagation",
+    "wadah": "Plant Signaling & Behavior",
+    "url": "https://doi.org/10.1080/15592324.2015.1057365"
+  },
+  "sanmartin2024": {
+    "singkat": "Sanmartín dkk. 2024",
+    "penulis": "Sanmartín, Rojo, Kurenda, dkk.",
+    "tahun": 2024,
+    "judul": "GLR‐dependent calcium and electrical signals are not coupled to systemic, oxylipin‐based wound‐induced gene expression in Marchantia polymorpha",
+    "wadah": "New Phytologist",
+    "url": "https://doi.org/10.1111/nph.19803"
+  },
+  "atanjaoui2025": {
+    "singkat": "Atanjaoui dkk. 2025",
+    "penulis": "Atanjaoui, Kleist, Barbosa-Caro, Wudick",
+    "tahun": 2025,
+    "judul": "A Detailed Guide to Recording and Analyzing Arabidopsis thaliana Leaf Surface Potential Dynamics Elicited by Mechanical Wounding",
+    "wadah": "BIO-PROTOCOL",
+    "url": "https://doi.org/10.21769/bioprotoc.5252"
+  },
+  "moelange2021": {
+    "singkat": "Moe-Lange dkk. 2021",
+    "penulis": "Moe-Lange, Gappel, Machado, dkk.",
+    "tahun": 2021,
+    "judul": "Interdependence of a mechanosensitive anion channel and glutamate receptors in distal wound signaling",
+    "wadah": "Science Advances",
+    "url": "https://doi.org/10.1126/sciadv.abg4298"
+  },
+  "gil2009": {
+    "singkat": "Gil dkk. 2009",
+    "penulis": "Gil, Gurovich, Schaffer, dkk.",
+    "tahun": 2009,
+    "judul": "Electrical signaling, stomatal conductance, ABA and Ethylene content in avocado trees in response to root hypoxia",
+    "wadah": "Plant Signaling & Behavior",
+    "url": "https://doi.org/10.4161/psb.4.2.7872"
+  },
+  "darwin1873": {
+    "singkat": "Surat Darwin 1873",
+    "penulis": "Darwin Correspondence Project",
+    "tahun": 1873,
+    "judul": "Surat no. 9013 kepada J. S. Burdon-Sanderson, 15 Agustus 1873",
+    "wadah": "University of Cambridge",
+    "url": "https://www.darwinproject.ac.uk/letter/DCP-LETT-9013.xml"
+  },
+  "darwin1873b": {
+    "singkat": "Surat Darwin, September 1873",
+    "penulis": "Darwin Correspondence Project",
+    "tahun": 1873,
+    "judul": "Surat no. 9055 kepada J. S. Burdon-Sanderson, 13 September 1873",
+    "wadah": "University of Cambridge",
+    "url": "https://www.darwinproject.ac.uk/letter/DCP-LETT-9055.xml"
+  },
+  "spikerbox": {
+    "singkat": "Backyard Brains",
+    "penulis": "Backyard Brains",
+    "tahun": 0,
+    "judul": "Plant SpikerBox",
+    "wadah": "Dokumentasi produk",
+    "url": "https://docs.backyardbrains.com/plant/plant-spikerbox"
+  },
+  "openephys": {
+    "singkat": "Open Ephys",
+    "penulis": "Open Ephys",
+    "tahun": 0,
+    "judul": "Safety, kursus elektrofisiologi",
+    "wadah": "Materi kursus",
+    "url": "https://open-ephys.github.io/ephys-course/EEA/safety.html"
+  },
+  "hortidaily2026": {
+    "singkat": "HortiDaily 2026",
+    "penulis": "HortiDaily",
+    "tahun": 2026,
+    "judul": "Biosensors show yield gains in Dutch tomato trials for second consecutive season",
+    "wadah": "Berita industri",
+    "url": "https://www.hortidaily.com/article/9838920/biosensors-show-yield-gains-in-dutch-tomato-trials-for-second-consecutive-season/"
+  },
+  "aust2024": {
+    "singkat": "Aust dkk. 2024",
+    "penulis": "Aust, Buss, Mohr, Hamann",
+    "tahun": 2024,
+    "judul": "Automated Phytosensing: Ozone Exposure Classification Based on Plant Electrical Signals (pracetak)",
+    "wadah": "arXiv 2412.13312",
+    "url": "https://arxiv.org/abs/2412.13312"
+  },
+  "watchplant": {
+    "singkat": "WatchPlant",
+    "penulis": "Komisi Eropa, CORDIS",
+    "tahun": 2024,
+    "judul": "WatchPlant, laporan proyek 101017899",
+    "wadah": "CORDIS",
+    "url": "https://cordis.europa.eu/project/id/101017899/reporting"
+  },
+  "elowan": {
+    "singkat": "Elowan",
+    "penulis": "MIT Media Lab",
+    "tahun": 0,
+    "judul": "Elowan: A plant-robot hybrid",
+    "wadah": "Halaman proyek",
+    "url": "https://www.media.mit.edu/projects/elowan-a-plant-robot-hybrid/overview/"
+  },
+  "midisprout": {
+    "singkat": "WPSU 2014",
+    "penulis": "WPSU",
+    "tahun": 2014,
+    "judul": "MIDI Sprout helps plants play music",
+    "wadah": "Radio WPSU",
+    "url": "https://radio.wpsu.org/arts-and-entertainment/2014-07-23/midi-sprout-helps-plants-play-music"
+  },
+  "listrikid": {
+    "singkat": "WorldStandards",
+    "penulis": "WorldStandards",
+    "tahun": 0,
+    "judul": "Indonesia: plug, voltage and frequency",
+    "wadah": "worldstandards.eu",
+    "url": "https://www.worldstandards.eu/electricity/plug-voltage-by-country/indonesia/"
+  },
+  "wildon1992": {
+    "singkat": "Wildon dkk. 1992",
+    "penulis": "Wildon, Thain, Minchin, dkk.",
+    "tahun": 1992,
+    "judul": "Electrical signalling and systemic proteinase inhibitor induction in the wounded plant",
+    "wadah": "Nature",
+    "url": "https://doi.org/10.1038/360062a0"
+  }
+}

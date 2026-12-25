@@ -1,0 +1,29 @@
+---
+import Kutip from '../Kutip.astro';
+import type { KunciSumber } from '../../lib/sumber';
+const jejak: { th: string; judul: string; teks: string; k: KunciSumber[] }[] = [
+  { th: '1873', judul: 'Darwin menyarankan, Burdon-Sanderson merekam', teks: 'Pada 15 Agustus, Charles Darwin menulis bahwa Venus flytrap lebih cocok dari Drosera, si embun matahari, untuk mencari perubahan listrik. Belum sebulan kemudian, John Burdon-Sanderson mengirim telegram: sinyalnya ada.', k: ['darwin1873', 'darwin1873b', 'burdon1873'] },
+  { th: '1914', judul: 'Bose mengukur kecepatannya', teks: 'Di Kolkata, Jagadish Chandra Bose membuat alat otomatis untuk mengukur kecepatan rangsang di putri malu. Kenapa karyanya lama diabaikan masih diperdebatkan sejarawan.', k: ['bose1914', 'minorsky2020', 'kingsland2024'] },
+  { th: '1975', judul: 'Klaim telepati diuji dan gugur', teks: 'Percobaan dengan pembanding yang benar tidak menemukan tanaman bereaksi pada kejadian di dekatnya, seperti yang diklaim sebelumnya.', k: ['horowitz1975'] },
+  { th: '1992', judul: 'Sinyal luka terkait pertahanan', teks: 'Pada tomat yang dilukai, sinyal listrik tampak sebagai pembawa kabar yang menyalakan pertahanan di daun lain.', k: ['wildon1992'] },
+  { th: '2009', judul: 'Jenis baru: potensial sistem', teks: 'Sinyal jarak jauh yang arahnya terbalik ditemukan pada kacang babi dan barli.', k: ['zimmermann2009'] },
+  { th: '2013', judul: 'Gennya ditemukan', teks: 'Pada Arabidopsis yang gen GLR-nya dirusak, sinyal luka yang sampai ke daun lain melemah.', k: ['mousavi2013'] },
+  { th: '2018', judul: 'Sinyalnya terlihat', teks: 'Kalsium yang menyala dalam rekaman video menunjukkan kabar luka berjalan dari daun ke daun.', k: ['toyota2018'] },
+  { th: '2022', judul: 'Gunanya terukur', teks: 'Putri malu yang tidak bisa bergerak dimakan belalang sekitar dua kali lebih banyak.', k: ['hagihara2022'] },
+  { th: '2023', judul: 'Petanya digambar', teks: 'Seratus dua puluh elektroda lentur memetakan perjalanan potensial aksi di jebakan Venus flytrap.', k: ['armada2023'] },
+  { th: '2026', judul: 'Rekaman berbulan', teks: 'Elektroda yang menempel tanpa melukai merekam empat tanaman terus-menerus selama 28 hari.', k: ['wong2026'] },
+];
+---
+<ol class="sejarah">
+  {jejak.map((j) => <li><p class="th judul angka">{j.th}</p><i aria-hidden="true"></i><div><h3>{j.judul}</h3><p>{j.teks} <Kutip k={j.k} /></p></div></li>)}
+</ol>
+<style>
+  .sejarah { list-style: none; margin: 0; padding: 0; max-width: none; }
+  li { display: grid; grid-template-columns: 8.5rem 1.6rem minmax(0, 1fr); gap: 1.5rem; padding-bottom: 2.25rem; position: relative; }
+  li:last-child { padding-bottom: 0; }
+  .th { font-size: clamp(2rem, 4vw, 2.875rem); line-height: 1; text-align: right; }
+  i { width: 1.6rem; height: 1.6rem; border: 0.36rem solid var(--tinta); border-radius: 50%; background: var(--putih); margin-top: 0.35rem; position: relative; z-index: 1; }
+  li:not(:last-child)::before { content: ''; position: absolute; left: calc(8.5rem + 1.5rem + 0.8rem - 1.5px); top: 1.2rem; bottom: -0.6rem; border-left: 3px solid var(--tinta); }
+  h3 { line-height: 1.2; margin: 0.35rem 0 0.3rem; }
+  @media (max-width: 40rem) { li { grid-template-columns: 1.6rem minmax(0, 1fr); gap: 0 1rem; } .th { grid-column: 2; grid-row: 1; text-align: left; font-size: 1.75rem; } i { grid-column: 1; grid-row: 1; margin-top: 0.05rem; } li > div { grid-column: 2; } li:not(:last-child)::before { left: calc(0.8rem - 1.5px); } }
+</style>

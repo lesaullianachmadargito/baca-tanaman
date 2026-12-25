@@ -1,0 +1,44 @@
+---
+interface Props { soal: string; pilihan: { teks: string; benar?: boolean; balasan: string }[]; nama: string }
+const { soal, pilihan, nama } = Astro.props;
+---
+<div class="tanya" data-tanya role="radiogroup" aria-labelledby={`${nama}-soal`}>
+  <p class="judul" id={`${nama}-soal`}>{soal}</p>
+  <div class="pilihan">
+    {pilihan.map((p, i) => (
+      <label><input type="radio" name={nama} value={i} data-benar={p.benar ? '' : undefined} data-balasan={p.balasan} /><span>{p.teks}</span></label>
+    ))}
+  </div>
+  <p class="balasan" role="status"></p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tanya]').forEach((el) =>
+    el.addEventListener('change', (e) => {
+      const m = e.target as HTMLInputElement;
+      const benar = 'benar' in m.dataset;
+      el.dataset.hasil = benar ? 'benar' : 'salah';
+      el.querySelector('.balasan')!.textContent = `${benar ? 'Benar.' : 'Belum tepat.'} ${m.dataset.balasan}`;
+    }),
+  );
+</script>
+<style>
+  .tanya { display: grid; gap: 0.9rem; }
+  .judul { font-size: 1.375rem; line-height: 1.2; max-width: 34ch; }
+  .pilihan { display: grid; gap: 0.5rem; max-width: 40rem; }
+  label { display: flex; gap: 0.8rem; align-items: center; min-height: 3rem; padding: 0.6rem 1rem; background: var(--putih); border: 1.5px solid var(--garis); border-radius: var(--lengkung); cursor: pointer; line-height: 1.35; }
+  label:hover { border-color: var(--tinta); }
+  input { appearance: none; width: 1.25rem; height: 1.25rem; margin: 0; flex: none; border: 2px solid var(--tinta); border-radius: 50%; background: var(--putih); cursor: pointer; }
+  input:checked { border-width: 0.4rem; }
+  label:has(:checked) { border-color: var(--tinta); font-weight: 600; }
+  .balasan { min-height: 5em; max-width: 60ch; }
+  .balasan:not(:empty) { border-top: 3px solid var(--tinta); padding-top: 0.75rem; }
+  .tanya[data-hasil='benar'] .balasan { border-color: #2f7d3f; }
+  .tanya[data-hasil='salah'] .balasan { border-color: var(--variasi); }
+  @media (max-width: 59.99rem) { .balasan:empty { display: none; } .balasan { min-height: 0; } }
+  @media (min-width: 60rem) {
+    .tanya { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 3rem; }
+    .tanya { grid-template-rows: auto 1fr; }
+    .pilihan { grid-column: 2; grid-row: 1 / span 2; }
+    .balasan { grid-column: 1; grid-row: 2; align-self: start; max-width: 42ch; }
+  }
+</style>

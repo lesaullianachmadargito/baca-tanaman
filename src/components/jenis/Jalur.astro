@@ -1,0 +1,72 @@
+---
+import Kutip from '../Kutip.astro';
+const kondisi = [
+  { id: 'utuh', nama: 'Jaringan utuh' },
+  { id: 'mati', nama: 'Ada bagian yang mati' },
+  { id: 'jeda', nama: 'Baru dilewati potensial aksi' },
+];
+---
+<div class="kertas simulasi jalur" id="lab-jalur" data-kondisi="utuh">
+  <fieldset class="segmen"><legend>Keadaan tangkai</legend><div class="isi">{kondisi.map((k, i) => <label><input type="radio" name="kondisi" value={k.id} checked={i === 0} />{k.nama}</label>)}</div></fieldset>
+  <fieldset class="segmen"><legend>Menurutmu, sinyal mana yang sampai ke ujung kanan?</legend><div class="isi">{[['aksi', 'Potensial aksi saja'], ['variasi', 'Potensial variasi saja'], ['dua', 'Keduanya']].map(([v, t]) => <label><input type="radio" name="ramal" value={v} />{t}</label>)}</div></fieldset>
+  <div class="lintasan" role="img" aria-label="Dua tangkai mendatar. Sinyal berjalan dari kiri ke kanan.">
+    {[['aksi', 'Potensial aksi, dipicu air es'], ['variasi', 'Potensial variasi, dipicu api']].map(([w, t]) => (
+      <div class={`tangkai w-${w}`}><span class="nama">{t}</span><div class="pipa"><b class="rusak"></b><i class="denyut"></i></div><span class="cincin ujung" aria-hidden="true"></span></div>
+    ))}
+  </div>
+  <div class="bawah"><button class="tombol utama" type="button" disabled>Kirim kedua sinyal</button><p class="hasil" role="status">Pilih dugaanmu dulu, baru kirim sinyalnya.</p></div>
+  <p class="asal"><b>Ilustrasi.</b> Perilakunya menurut ulasan <Kutip k="sukhov2021" />. Kecepatan kedua sinyal di gambar ini tidak sebanding dengan aslinya.</p>
+</div>
+<script>
+  type Kondisi = 'utuh' | 'mati' | 'jeda';
+  const akar = document.querySelector<HTMLElement>('#lab-jalur')!;
+  const tombol = akar.querySelector('button')!;
+  const hasil = akar.querySelector<HTMLElement>('.hasil')!;
+  const denyut = [...akar.querySelectorAll<HTMLElement>('.denyut')];
+  const ujung = [...akar.querySelectorAll<HTMLElement>('.ujung')];
+  const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let kondisi: Kondisi = 'utuh';
+  let ramal = '';
+  let putaran = 0;
+  const jawab: Record<Kondisi, string> = { utuh: 'dua', mati: 'variasi', jeda: 'variasi' };
+  const sebab: Record<Kondisi, string> = {
+    utuh: 'Keduanya sampai. Potensial aksi dibangkitkan ulang dari sel ke sel. Potensial variasi mengikuti perubahan tekanan air dan zat dari luka.',
+    mati: 'Hanya potensial variasi yang sampai. Potensial aksi butuh sel hidup yang bersambung. Potensial variasi menumpang pada aliran di pembuluh kayu, yang memang tersusun dari sel mati.',
+    jeda: 'Hanya potensial variasi yang sampai. Setelah satu potensial aksi, sel perlu waktu pulih sebelum bisa menyala lagi. Pemicu potensial variasi tidak menunggu pemulihan itu.',
+  };
+  const bersih = () => { putaran++; denyut.forEach((d) => { d.getAnimations().forEach((a) => a.cancel()); d.style.opacity = '0'; }); ujung.forEach((u) => u.classList.remove('kena')); };
+  akar.addEventListener('change', (e) => {
+    const m = e.target as HTMLInputElement;
+    if (m.name === 'kondisi') { kondisi = m.value as Kondisi; akar.dataset.kondisi = kondisi; ramal = ''; akar.querySelectorAll<HTMLInputElement>('[name=ramal]').forEach((r) => (r.checked = false)); tombol.disabled = true; hasil.textContent = 'Pilih dugaanmu dulu, baru kirim sinyalnya.'; bersih(); }
+    else { ramal = m.value; tombol.disabled = false; }
+  });
+  tombol.addEventListener('click', async () => {
+    bersih();
+    const ini = putaran;
+    hasil.textContent = 'Sinyal berjalan…';
+    await Promise.all(denyut.map(async (d, i) => {
+      const lolos = i === 1 || kondisi === 'utuh';
+      const jauh = (d.parentElement!.clientWidth - 20) * (lolos ? 1 : kondisi === 'mati' ? 0.4 : 0.08);
+      if (!diam) await d.animate([{ transform: 'translateX(-20px)', opacity: 1 }, { transform: `translateX(${jauh}px)`, opacity: 1, offset: 0.94 }, { transform: `translateX(${jauh}px)`, opacity: lolos ? 1 : 0 }], { duration: (i ? 3600 : 2100) * (lolos ? 1 : kondisi === 'mati' ? 0.55 : 0.4), easing: 'linear' }).finished.catch(() => {});
+      if (ini === putaran && lolos) ujung[i].classList.add('kena');
+    }));
+    if (ini !== putaran) return;
+    hasil.textContent = `${ramal === jawab[kondisi] ? 'Dugaanmu tepat.' : 'Dugaanmu belum tepat.'} ${sebab[kondisi]}`;
+  });
+</script>
+<style>
+  .jalur { display: grid; gap: 1.5rem; }
+  .lintasan { display: grid; gap: 1.5rem; padding-block: 0.5rem; }
+  .tangkai { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 0.8rem; align-items: center; }
+  .nama { grid-column: 1 / -1; font-weight: 600; font-size: 1rem; }
+  .pipa { position: relative; height: 2.5rem; border-radius: 1.25rem; background: #b9d8b4; overflow: hidden; box-shadow: inset 0 0 0 1.5px #5f9365; }
+  .rusak { position: absolute; inset-block: 0; left: 42%; width: 16%; background: repeating-linear-gradient(115deg, #8d6b4c 0 9px, #a98663 9px 18px); display: none; }
+  [data-kondisi='mati'] .rusak { display: block; }
+  [data-kondisi='jeda'] .w-aksi .pipa { background: #dcd9c4; box-shadow: inset 0 0 0 1.5px #a9a276; }
+  .denyut { position: absolute; left: 0; top: 0; width: 1.6rem; height: 100%; background: var(--w); border-radius: 1rem; opacity: 0; }
+  .ujung { font-size: 1.6rem; }
+  .ujung.kena { background: var(--w); }
+  .bawah { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem 1.5rem; align-items: center; }
+  .hasil { min-height: 5em; display: flex; align-items: center; }
+  @media (max-width: 48rem) { .bawah { grid-template-columns: 1fr; } .hasil { min-height: 9.8em; align-items: start; } }
+</style>

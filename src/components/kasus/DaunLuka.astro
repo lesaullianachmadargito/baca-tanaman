@@ -1,0 +1,59 @@
+---
+import Kutip from '../Kutip.astro';
+// Mawar daun Arabidopsis: sudut emas antardaun, daun 8 dimakan ulat.
+const daun = Array.from({ length: 13 }, (_, i) => { const n = i + 1; const r = 34 + (13 - i) * 9.2; return { n, sudut: (n * 137.5 + 48) % 360, r, l: 26 + (13 - i) * 5.4 }; });
+const luka = daun[7];
+const sudutBeda = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+// Daun yang tersambung langsung lewat pembuluh menyala lebih dulu. Daun 13 mengikuti waktu terukur.
+const tiba = (n: number, s: number) => (n === 8 ? 2 : n === 13 ? 66 : [5, 11].includes(n) ? 74 : [3, 16].includes(n) ? 95 : n === 1 ? 999 : 80 + sudutBeda(s, luka.sudut) * 0.9 > 120 ? 999 : 80 + sudutBeda(s, luka.sudut) * 0.9);
+---
+<div class="kertas simulasi luka" id="daun-luka">
+  <svg viewBox="-262 -262 524 524" role="img" aria-label="Tanaman Arabidopsis dilihat dari atas, satu daunnya dimakan ulat">
+    {daun.map((d) => (
+      <g transform={`rotate(${d.sudut})`} data-tiba={tiba(d.n, d.sudut)} class="daun">
+        <path class="tangkai" d={`M0 0L${d.r} 0`} />
+        <path class="helai" d={`M${d.r - 8} 0C${d.r + d.l * 0.2} ${-d.l * 0.72} ${d.r + d.l * 1.15} ${-d.l * 0.7} ${d.r + d.l * 1.25} 0C${d.r + d.l * 1.15} ${d.l * 0.7} ${d.r + d.l * 0.2} ${d.l * 0.72} ${d.r - 8} 0Z`} />
+        <path class="tulang" d={`M${d.r - 6} 0L${d.r + d.l} 0`} />
+        {(d.n === 8 || d.n === 13) && <text transform={`translate(${d.r + d.l * 0.55} 0) rotate(${-d.sudut})`} text-anchor="middle" dominant-baseline="central">{d.n}</text>}
+      </g>
+    ))}
+    <g transform={`rotate(${luka.sudut}) translate(${luka.r + luka.l * 1.16} 0) rotate(68)`} class="ulat">{[0, 1, 2, 3, 4].map((i) => <circle cx={(i - 2) * 11} cy={i % 2 ? -3 : 1} r="8.5" />)}<circle cx="-26" cy="0" r="8" class="kepala" /></g>
+  </svg>
+  <div class="alur">
+    <label class="geseran"><span>Waktu sejak daun digigit <output class="angka">0 detik</output></span><input type="range" min="0" max="120" step="1" value="0" /></label>
+    <p class="cerita" role="status">Ulat mulai menggigit daun nomor 8.</p>
+    <p class="asal"><b>Ilustrasi.</b> Dua waktu diambil dari pengukuran: daun 13 menyala sekitar 66 detik setelah daun 8 dilukai <Kutip k="nguyen2018" />, dan kalsium naik di luka dalam 2 detik lalu di daun jauh dalam 2 menit <Kutip k="toyota2018" />. Waktu di daun lain perkiraan.</p>
+  </div>
+</div>
+<script>
+  import { angka } from '../../lib/grafik';
+  const akar = document.querySelector<HTMLElement>('#daun-luka')!;
+  const geser = akar.querySelector('input')!;
+  const cerita = akar.querySelector<HTMLElement>('.cerita')!;
+  const tahap: [number, string][] = [
+    [0, 'Ulat mulai menggigit daun nomor 8.'],
+    [2, 'Kalsium sudah naik di tempat luka. Daun lain belum tahu apa-apa.'],
+    [20, 'Sinyal merambat lewat pembuluh, sekitar 7 sampai 8 cm per menit.'],
+    [66, 'Daun 13 yang tidak disentuh ikut berubah tegangannya.'],
+    [100, 'Beberapa daun jauh mulai membuat jasmonat, hormon pertahanan. Daun itu bersiap sebelum ulatnya datang.'],
+  ];
+  const segar = () => {
+    const t = +geser.value;
+    akar.querySelector('output')!.textContent = `${angka(t)} detik`;
+    akar.querySelectorAll<SVGElement>('.daun').forEach((d) => d.classList.toggle('kena', t >= +d.dataset.tiba!));
+    const teks = tahap.filter(([x]) => t >= x).at(-1)![1];
+    if (cerita.textContent !== teks) cerita.textContent = teks;
+  };
+  geser.addEventListener('input', segar); segar();
+</script>
+<style>
+  .luka { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 1.5rem 3rem; align-items: center; }
+  svg { width: 100%; max-height: 31rem; }
+  .helai { fill: #6cab5c; stroke: #3d7a3d; stroke-width: 2; transition: fill 500ms var(--gerak); }
+  .tangkai { stroke: #4c8a3c; stroke-width: 6; } .tulang { stroke: #cfe6c4; stroke-width: 2.5; }
+  .kena .helai { fill: var(--variasi); stroke: #8b2c06; }
+  text { font-weight: 700; font-size: 20px; fill: var(--tinta); paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+  .ulat circle { fill: #e9c23d; stroke: #7a5a00; stroke-width: 2; } .ulat .kepala { fill: #5a3a12; }
+  .cerita { min-height: 5em; font-weight: 550; }
+  @media (max-width: 52rem) { .luka { grid-template-columns: minmax(0, 1fr); } }
+</style>
