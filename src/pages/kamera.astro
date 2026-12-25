@@ -10,5 +10,7 @@ import DuluMana from '../components/kamera/DuluMana.astro';
   <Ketepatan />
 </Dasar>
 <style>
+  /* Hasil muncul di atas foto contoh. Tanpa ini peramban menggulir halaman dan fotonya terpotong. */
+  :global(body) { overflow-anchor: none; }
   .pentas { margin-top: calc(var(--kepala) * -1); padding-block: calc(var(--kepala) + 1.75rem) clamp(4rem, 8vw, 6.5rem); }
 </style>

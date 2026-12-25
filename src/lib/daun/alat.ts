@@ -14,8 +14,8 @@ export function jalankan(akar: HTMLElement) {
   const peka = Object.assign(document.createElement('canvas'), { width: N, height: N }).getContext('2d', { willReadFrequently: true })!;
   const chip = q('.chip'); const muat = q('.muat'); const rana = q('.rana'); const balik = q<HTMLButtonElement>('[data-aksi=balik]'); const elektroda = q('.elektroda'); const rangsangTitik = q('.rangsang'); const tenang = matchMedia('(prefers-reduced-motion: reduce)');
 
-  /** Di layar sempit, hasil di foto bisa tergulir keluar layar. Kembalikan fotonya ke tengah. */
-  const keFoto = () => { const b = q('.layar').getBoundingClientRect(); if (innerWidth < 992 && (b.top < 0 || b.bottom > innerHeight)) q('.layar').scrollIntoView({ block: 'center', behavior: tenang.matches ? 'auto' : 'smooth' }); };
+  /** Hasil di foto bisa tergulir keluar layar. Kembalikan fotonya ke tengah. */
+  const keFoto = () => { const b = q('.layar').getBoundingClientRect(); if (b.top < 0 || (innerWidth < 992 && b.bottom > innerHeight)) q('.layar').scrollIntoView({ block: 'center', behavior: tenang.matches ? 'auto' : 'smooth' }); };
 
   // --- Model ---
   let pekerja: Worker | null = null; let siap: Promise<void> | null = null; let nomor = 0; const tunggu = new Map<number, (d: any) => void>();
