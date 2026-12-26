@@ -50,6 +50,11 @@ const layar = () => js('location.pathname'); const langkah = () => js("document.
 const luber = async () => { await sampai('halaman selesai dimuat', () => js("document.readyState === 'complete' && !!document.body")); return js('document.documentElement.scrollWidth - innerWidth'); };
 const ui = () => { sh('uiautomator', 'dump', '/sdcard/ui.xml'); return sh('cat', '/sdcard/ui.xml'); };
 const ketukSistem = async (pola) => { const m = await sampai(`tombol sistem ${pola}`, () => ui().match(new RegExp(`(?:text|resource-id)="[^"]*(?:${pola})[^"]*"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i')), 12000); if (!m) return false; sh('input', 'tap', (+m[1] + +m[3]) >> 1, (+m[2] + +m[4]) >> 1); await tunggu(900); return true; };
+/** Tulisan di layar beserta letaknya, dari catatan uiautomator. Tombol di halaman web bisa menyimpan namanya di text atau di content-desc. */
+const bacaLayar = (xml) => [...xml.matchAll(/<node [^>]*>/g)].flatMap(([n]) => {
+  const teks = [n.match(/ text="([^"]*)"/)?.[1], n.match(/ content-desc="([^"]*)"/)?.[1]].filter(Boolean).join(' ').trim(); const b = n.match(/bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"/);
+  return teks && b ? [{ teks, x0: +b[1], y0: +b[2], x1: +b[3], y1: +b[4] }] : [];
+});
 /** Aplikasi bawaan emulator sering macet saat mesinnya sibuk, lalu kotak pesannya menutupi layar. Kotak tentang aplikasi ini sendiri dihitung sebagai kegagalan. */
 async function tutupKotakMacet() {
   for (let i = 0; i < 4; i++) {
@@ -65,7 +70,7 @@ async function bukaAplikasi() {
   let depan = 0; for (let i = 0; i < 25 && depan < 3; i++) { if (diDepan()) depan++; else { depan = 0; sh('am', 'start', '-n', `${ID}/.MainActivity`); } await tunggu(1500); }
   await tutupKotakMacet(); cek('aplikasi terbuka di depan', depan >= 3);
 }
-const simpanLog = () => { const log = adb('logcat', '-d').toString(); fs.writeFileSync(path.join(folder, 'logcat.txt'), log.split('\n').filter((b) => /bacatanaman|Capacitor|chromium|AndroidRuntime|FATAL|ANR in/.test(b)).slice(-1500).join('\n')); return log; };
+const simpanLog = () => { const log = adb('logcat', '-d').toString(); if (/ANR in id\.bacatanaman/.test(log)) try { adb('root'); adb('wait-for-device'); adb('pull', '/data/anr', path.join(folder, 'anr')); } catch (e) { console.log('  jejak ANR tidak terbaca:', e.message); } fs.writeFileSync(path.join(folder, 'logcat.txt'), log.split('\n').filter((b) => /bacatanaman|Capacitor|chromium|AndroidRuntime|FATAL|ANR in/.test(b)).slice(-1500).join('\n')); return log; };
 
 const api = sh('getprop', 'ro.build.version.sdk'); console.log(`Android API ${api}, WebView ${sh('dumpsys', 'package', 'com.google.android.webview').match(/versionName=(\S+)/)?.[1] ?? sh('dumpsys', 'package', 'com.android.webview').match(/versionName=(\S+)/)?.[1]}`);
 for (const k of ['window_animation_scale', 'transition_animation_scale']) sh('settings', 'put', 'global', k, '0'); // Aplikasi bawaan emulator sering tidak menjawab saat mesinnya sibuk, dan kotak pesannya menutupi aplikasi ini. Macetnya aplikasi ini sendiri diperiksa lewat log.
@@ -102,11 +107,9 @@ const cekBilah = async (nama, atas, bawah) => {
 const kodeWarna = { bunga: '#ffb3d1', putih: '#ffffff', malam: '#0a4a41' };
 if (cara === 'rilis') {
   // APK rilis dipadatkan R8 dan tidak membuka DevTools, jadi hanya dipakai dan dibaca dari yang terlihat di layar, seperti pembaca layar.
-  const terlihat = (pola, batas = 40000) => sampai(`terlihat "${pola}"`, () => new RegExp(`(?:text|content-desc)="[^"]*(?:${pola})`, 'i').test(ui()), batas).then((v) => { if (v) cek(`terlihat "${pola}"`, true); return v; });
-  const tekan = async (pola) => {
-    const m = await sampai(`bisa ditekan "${pola}"`, () => [...ui().matchAll(/<node [^>]*>/g)].map((x) => x[0]).filter((n) => new RegExp(`(?:text|content-desc)="[^"]*(?:${pola})[^"]*"`, 'i').test(n)).map((n) => n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)).find((b) => b && b[3] > b[1] && b[4] > b[2]), 30000);
-    if (!m) return; sh('input', 'tap', (+m[1] + +m[3]) >> 1, (+m[2] + +m[4]) >> 1); await tunggu(1200);
-  };
+  const bacaan = () => { sh('rm', '-f', '/sdcard/ui.xml'); return bacaLayar(ui()); };
+  const terlihat = async (pola, batas = 40000) => { const v = await sampai(`terlihat "${pola}"`, () => bacaan().some((n) => new RegExp(pola, 'i').test(n.teks)), batas); if (v) cek(`terlihat "${pola}"`, true); else throw new Error(`"${pola}" tidak muncul. Yang terbaca: ${bacaan().map((n) => n.teks).join(' | ').slice(0, 500)}`); };
+  const tekan = async (pola) => { const n = await sampai(`bisa ditekan "${pola}"`, () => bacaan().find((n) => new RegExp(pola, 'i').test(n.teks) && n.x1 > n.x0 && n.y1 > n.y0), 30000); if (!n) throw new Error(`"${pola}" tidak bisa ditekan`); sh('input', 'tap', (n.x0 + n.x1) >> 1, (n.y0 + n.y1) >> 1); await tunggu(1200); };
   try {
     sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(6000); await bukaAplikasi(); await terlihat('Coba sentuh'); potret('perkenalan');
     await tekan('^Lanjut'); await terlihat('menggerakkannya'); await tekan('^Lanjut'); await terlihat('Mau penjelasan'); await tekan('Mulai belajar'); await terlihat('Mulai dari sini'); await cekBilah('beranda rilis', kodeWarna.bunga, kodeWarna.putih);
