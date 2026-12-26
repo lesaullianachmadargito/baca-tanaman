@@ -121,7 +121,7 @@ if (cara === 'rilis') {
   fs.writeFileSync(path.join(folder, 'layar-akhir.xml'), ui()); cek('tidak mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(simpanLog())); console.log(`\n${lolos.length} lolos, ${meleset.length} meleset`); process.exit(meleset.length ? 1 : 0);
 }
 if (cara === 'dini') {
-  // Orang mengetuk begitu tombolnya terlihat, sering saat beranda masih memuat 3D. Setiap ketukan harus sampai. Kejadian di halaman dicatat supaya yang hilang bisa dilacak.
+  // Orang mengetuk begitu tombolnya terlihat, sering saat beranda masih memuat 3D. Setiap ketukan harus sampai. Sebelum halaman baru tergambar, Chromium memang mengabaikan sentuhan. Kejadian di halaman dicatat supaya yang hilang bisa dilacak.
   const pencatat = `(() => {
     const c = (x) => { try { const a = JSON.parse(sessionStorage.getItem('__jejak') ?? '[]'); a.push([Math.round(performance.timeOrigin + performance.now()), location.pathname.split('/').pop(), x]); sessionStorage.setItem('__jejak', JSON.stringify(a)); } catch {} };
     c('mulai');
@@ -134,7 +134,7 @@ if (cara === 'dini') {
     const letak = (s) => js(`(() => { const k = document.querySelector(${JSON.stringify(s)}).getBoundingClientRect(); return { x: Math.round((k.x + k.width / 2) * devicePixelRatio), y: Math.round((k.y + k.height / 2) * devicePixelRatio) }; })()`);
     await buka('/index.html'); const kamera = await letak('a[href="/kamera.html"]'); const mulai = await letak('.lanjutkan'); await kirim('Page.enable'); await kirim('Page.addScriptToEvaluateOnNewDocument', { source: pencatat });
     const coba = async (nama, dari, pergi, titik, tujuan, jeda, baca) => {
-      await buka(dari); await js("(sessionStorage.removeItem('__jejak'), 1)"); await pergi(); await sampai('beranda dibuka', async () => (await layar()) === '/index.html'); if (baca) ui(); await tunggu(jeda);
+      await buka(dari); await js("(sessionStorage.removeItem('__jejak'), 1)"); await pergi(); await sampai('beranda terlihat', () => js("location.pathname === '/index.html' && performance.getEntriesByName('first-contentful-paint').length > 0")); if (baca) ui(); await tunggu(jeda);
       const [t0] = sh(`date +%s%3N; input tap ${titik.x + geser.x} ${titik.y + geser.y}`).split('\n').map(Number); let v = false; for (let i = 0; i < 40 && !v; i++) { await tunggu(250); v = await js(`location.pathname === '${tujuan}'`).catch(() => false); }
       const jejak = (await js("JSON.parse(sessionStorage.getItem('__jejak') ?? '[]')")).filter((x) => x[1] !== dari.split('/').pop()).map(([t, h, x]) => `${t - t0} ${h} ${x}`); cek(`${nama}, jeda ${jeda} ms${baca ? ' sesudah layar dibaca' : ''}`, v, jejak); if (v) console.log('     ', jejak.filter((x) => /click|sibuk/.test(x)).slice(0, 9).join('; '));
     };

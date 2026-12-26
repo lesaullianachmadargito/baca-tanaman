@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { cahaya } from './bahan';
+import { cahaya, pantulan } from './bahan';
 
 /** Panggung WebGL: ukuran, lingkaran gambar, dan berhenti sendiri saat tidak terlihat. */
 export class Panggung {
@@ -31,7 +31,7 @@ export class Panggung {
     this.perender.toneMapping = T.NeutralToneMapping; this.perender.toneMappingExposure = 1.08;
     this.perender.shadowMap.enabled = true; this.perender.shadowMap.type = T.PCFSoftShadowMap;
     this.kamera = new T.PerspectiveCamera(fov, 1, 0.1, 80);
-    this.terang = cahaya(this.adegan, this.perender, bayangan, 64); // bahan tanamannya kesat, jadi pantulan kecil sudah cukup
+    this.terang = cahaya(this.adegan, this.perender, bayangan, false);
     new ResizeObserver(() => this.ukur()).observe(kanvas);
     new IntersectionObserver(([e]) => { this.terlihat = e.isIntersecting; this.jalan(); }).observe(kanvas);
     document.addEventListener('visibilitychange', () => this.jalan());
@@ -59,6 +59,8 @@ export class Panggung {
    */
   async siapkan() {
     this.siap = false; this.tandai(); await this.reda();
+    // Bahan tanamannya kesat, jadi pantulan kecil sudah cukup
+    pantulan(this.adegan, this.perender, 64); this.tandai(); await this.reda();
     // Satu bahan sekali jalan. Di aplikasi Android, halaman dan tampilan sistemnya berbagi satu utas GPU, jadi menyusun semuanya sekaligus membuat Android mengira aplikasinya macet.
     const benda = new Map<string, T.Object3D>(); this.adegan.traverse((o) => { const m = o as T.InstancedMesh; if (m.isMesh) benda.set(`${[m.material].flat().map((b) => b.uuid)} ${!!m.isInstancedMesh}`, o); });
     for (const b of benda.values()) {

@@ -49,10 +49,12 @@ export function bahanSinyal(warna: number, pakai?: Sinar): { bahan: T.MeshPhysic
   return { bahan, sinar };
 }
 
+/** Pantulan studio di permukaan benda. Bagian terberat dari cahayanya, jadi bisa dipasang terpisah. */
+export function pantulan(adegan: T.Scene, perender: T.WebGLRenderer, ukuran = 256) { adegan.environment = new T.PMREMGenerator(perender).fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: ukuran }).texture; }
+
 /** Cahaya studio yang sama untuk semua benda. */
-export function cahaya(adegan: T.Scene, perender: T.WebGLRenderer, bayangan = 1024, pantulan = 256) {
-  const pm = new T.PMREMGenerator(perender);
-  adegan.environment = pm.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: pantulan }).texture;
+export function cahaya(adegan: T.Scene, perender: T.WebGLRenderer, bayangan = 1024, langsung = true) {
+  if (langsung) pantulan(adegan, perender);
   adegan.environmentIntensity = 0.55;
   const utama = new T.DirectionalLight(0xfff3dc, 2.6);
   utama.position.set(4.5, 8, 5);
