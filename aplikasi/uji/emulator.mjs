@@ -1,7 +1,7 @@
 /**
  * Menjalankan APK debug di Android tiruan dan memakainya seperti orang: mengetuk layar, memberi izin, mengetik, menekan tombol kembali.
  * Halamannya dibaca lewat DevTools milik WebView, tetapi semua ketukan dikirim lewat Android, supaya lapisan sistemnya ikut teruji.
- * Pakai: node uji/emulator.mjs <berkas.apk> <folder hasil> [penuh|bilah|rilis|lama]
+ * Pakai: node uji/emulator.mjs <berkas.apk> <folder hasil> [penuh|bilah|rilis|dini|lama]
  */
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
 const [apk, folder, cara = 'penuh'] = process.argv.slice(2); const ID = 'id.bacatanaman.app'; fs.mkdirSync(folder, { recursive: true });
@@ -119,6 +119,29 @@ if (cara === 'rilis') {
     await tekan('Ambil foto'); await terlihat('Foto lagi'); await terlihat('yakin'); potret('hasil'); await tekan('^Jurnal$|Foto lagi'); await terlihat('Potret satu daun|Ambil foto|Nyalakan kamera');
   } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); } potret('akhir');
   fs.writeFileSync(path.join(folder, 'layar-akhir.xml'), ui()); cek('tidak mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(simpanLog())); console.log(`\n${lolos.length} lolos, ${meleset.length} meleset`); process.exit(meleset.length ? 1 : 0);
+}
+if (cara === 'dini') {
+  // Orang mengetuk begitu tombolnya terlihat, sering saat beranda masih memuat 3D. Setiap ketukan harus sampai. Kejadian di halaman dicatat supaya yang hilang bisa dilacak.
+  const pencatat = `(() => {
+    const c = (x) => { try { const a = JSON.parse(sessionStorage.getItem('__jejak') ?? '[]'); a.push([Math.round(performance.timeOrigin + performance.now()), location.pathname.split('/').pop(), x]); sessionStorage.setItem('__jejak', JSON.stringify(a)); } catch {} };
+    c('mulai'); addEventListener('pagereveal', (e) => { c('pagereveal ' + !!e.viewTransition); e.viewTransition?.finished.then(() => c('peralihan usai'), () => c('peralihan batal')); });
+    for (const n of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'pageswap', 'pagehide', 'load']) addEventListener(n, (e) => c(n + ' ' + (e.target?.nodeName ?? '') + (n === 'click' && !e.isTrusted ? ' diteruskan' : '')), true);
+    new PerformanceObserver((d) => d.getEntries().forEach((x) => x.duration > 150 && c('sibuk ' + Math.round(x.duration) + ' ms sejak ' + Math.round(performance.timeOrigin + x.startTime)))).observe({ type: 'longtask', buffered: true });
+  })()`;
+  try {
+    sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(5000); await bukaAplikasi(); await sambung(); await js("(localStorage.setItem('mulai', 'true'), localStorage.setItem('getaran', 'false'), 1)");
+    const buka = async (alamat) => { await js(`(location.href = '${alamat}', 1)`); await tunggu(1500); await sampai(`${alamat} siap`, () => js(`document.readyState === 'complete' && location.pathname === '${alamat}'`)); await tunggu(2500); };
+    const letak = (s) => js(`(() => { const k = document.querySelector(${JSON.stringify(s)}).getBoundingClientRect(); return { x: Math.round((k.x + k.width / 2) * devicePixelRatio), y: Math.round((k.y + k.height / 2) * devicePixelRatio) }; })()`);
+    await buka('/index.html'); const kamera = await letak('a[href="/kamera.html"]'); const mulai = await letak('.lanjutkan'); await kirim('Page.enable'); await kirim('Page.addScriptToEvaluateOnNewDocument', { source: pencatat });
+    const coba = async (nama, dari, pergi, titik, tujuan, jeda, baca) => {
+      await buka(dari); await js("(sessionStorage.removeItem('__jejak'), 1)"); await pergi(); await sampai('beranda dibuka', async () => (await layar()) === '/index.html'); if (baca) ui(); await tunggu(jeda);
+      const [t0] = sh(`date +%s%3N; input tap ${titik.x + geser.x} ${titik.y + geser.y}`).split('\n').map(Number); let v = false; for (let i = 0; i < 40 && !v; i++) { await tunggu(250); v = await js(`location.pathname === '${tujuan}'`).catch(() => false); }
+      const jejak = (await js("JSON.parse(sessionStorage.getItem('__jejak') ?? '[]')")).filter((x) => x[1] !== dari.split('/').pop()).map(([t, h, x]) => `${t - t0} ${h} ${x}`); cek(`${nama}, jeda ${jeda} ms${baca ? ' sesudah layar dibaca' : ''}`, v, jejak); if (v) console.log('     ', jejak.filter((x) => /click|pagereveal|usai|sibuk/.test(x)).slice(0, 9).join('; '));
+    };
+    for (const [jeda, baca] of [[0, false], [400, false], [1000, false], [2000, false], [0, true], [1000, true]]) await coba('kembali lalu Kamera', '/belajar/kenalan.html', () => sh('input', 'keyevent', '4'), kamera, '/kamera.html', jeda, baca);
+    for (const [jeda, baca] of [[0, false], [600, false], [1500, false], [0, true]]) await coba('perkenalan lalu Mulai', '/mulai.html', () => js("([...document.querySelectorAll('.mulai-belajar')].at(-1).click(), 1)"), mulai, '/belajar/kenalan.html', jeda, baca);
+  } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); } potret('akhir');
+  cek('tidak mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(simpanLog())); console.log(`\n${lolos.length} lolos, ${meleset.length} meleset`); process.exit(meleset.length ? 1 : 0);
 }
 if (cara === 'bilah') {
   // Android 14 ke bawah menggambar bilahnya dengan cara lain. WebView di gambarnya sedikit terlalu lama, jadi APK-nya dibuat menerima WebView lama.
