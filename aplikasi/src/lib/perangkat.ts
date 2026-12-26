@@ -7,6 +7,7 @@ interface Perangkat {
   getar(p: Pola): Promise<void>;
   henti(): Promise<void>;
   latar(o: { atas: string; bawah: string }): Promise<void>;
+  pembaca(): Promise<{ nyala: boolean }>;
 }
 const alat = registerPlugin<Perangkat>('Perangkat');
 export const diHP = Capacitor.isNativePlatform();
@@ -37,3 +38,5 @@ export async function ketuk(jenis: keyof typeof KETUK) {
 }
 /** Warna di balik bilah status dan bilah navigasi. Ikon bilahnya ikut menjadi terang atau gelap. */
 export const latarBilah = (atas: string, bawah = atas) => { if (diHP) alat.latar({ atas, bawah }).catch(() => {}); };
+/** TalkBack atau layanan aksesibilitas lain sedang menyala. */
+export const pembacaNyala = () => (diHP ? alat.pembaca().then((h) => h.nyala, () => false) : Promise.resolve(false));

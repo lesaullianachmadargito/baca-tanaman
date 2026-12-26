@@ -9,6 +9,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
 import android.view.Window;
+import android.view.accessibility.AccessibilityManager;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -19,8 +20,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import org.json.JSONException;
 
 /**
- * Dua hal yang tidak bisa dilakukan halaman web sendiri: menggetarkan HP dengan kuat yang berubah-ubah,
- * dan mewarnai bidang di balik bilah status pada WebView lama.
+ * Tiga hal yang tidak bisa dilakukan halaman web sendiri: menggetarkan HP dengan kuat yang berubah-ubah,
+ * mewarnai bidang di balik bilah status pada WebView lama, dan mengetahui apakah pembaca layar menyala.
  */
 @CapacitorPlugin(name = "Perangkat")
 public class PerangkatPlugin extends Plugin {
@@ -134,6 +135,12 @@ public class PerangkatPlugin extends Plugin {
         super.handleOnConfigurationChanged(baru);
         Window jendela = getActivity().getWindow();
         jendela.getDecorView().post(() -> Bilah.warnai(jendela, warnaAtas, warnaBawah));
+    }
+
+    @PluginMethod
+    public void pembaca(PluginCall call) {
+        AccessibilityManager m = getContext().getSystemService(AccessibilityManager.class);
+        call.resolve(new JSObject().put("nyala", m != null && m.isEnabled()));
     }
 
     @PluginMethod

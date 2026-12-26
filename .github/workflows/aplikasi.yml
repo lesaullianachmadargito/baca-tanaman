@@ -47,13 +47,13 @@ jobs:
         working-directory: aplikasi
       - run: npm run build && npm run salin
         working-directory: aplikasi
-      - run: chmod +x gradlew && ./gradlew testDebugUnitTest assembleDebug --console=plain
+      - run: chmod +x gradlew && ./gradlew testDebugUnitTest assembleDebug :app:assembleDebugAndroidTest --console=plain && cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk app/build/outputs/apk/debug/
         working-directory: aplikasi/android
       # APK percobaan ini ditandatangani dengan kunci debug sekali pakai. APK untuk pemakai ada di halaman Releases.
       - uses: actions/upload-artifact@v7
         with:
           name: apk-debug
-          path: aplikasi/android/app/build/outputs/apk/debug/app-debug.apk
+          path: aplikasi/android/app/build/outputs/apk/debug/*.apk
       # APK rilis dipadatkan R8, jadi diuji juga. Kuncinya dibuat di sini dan dibuang bersama mesinnya.
       - run: node skrip/kunci.mjs && node skrip/apk.mjs && mv hasil/baca-tanaman-*.apk app-debug.apk
         working-directory: aplikasi

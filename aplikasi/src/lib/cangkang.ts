@@ -1,5 +1,5 @@
 import { App } from '@capacitor/app';
-import { diHP, hentikan, ketuk, latarBilah } from './perangkat';
+import { diHP, hentikan, ketuk, latarBilah, pembacaNyala } from './perangkat';
 
 /** Perilaku yang sama di semua layar: tombol kembali Android, arah perpindahan, lembar arti, dan ketukan jari. */
 const akar = document.documentElement;
@@ -41,6 +41,15 @@ addEventListener('pagehide', hentikan); document.addEventListener('visibilitycha
 
 const dasar = getComputedStyle(akar).getPropertyValue('--dasar').trim() || '#ffffff';
 latarBilah(dasar, document.body.classList.contains('ada-bilah') ? '#ffffff' : dasar);
+
+// Sesudah pindah layar, WebView kadang hanya menyerahkan sebagian isinya ke TalkBack. Penyebabnya di dalam WebView. Yang memulihkannya: isi disembunyikan sesaat dari pembaca layar, lalu ada elemen baru. Di layar tidak ada yang berubah.
+async function lengkapiPembaca() {
+  if (!(await pembacaNyala())) return;
+  const jeda = (ms: number) => new Promise((r) => setTimeout(r, ms)); const isi = [...document.body.children].filter((e) => !e.matches('script, [popover], [aria-hidden]'));
+  await jeda(500); isi.forEach((e) => e.setAttribute('aria-hidden', 'true')); await jeda(200); isi.forEach((e) => e.removeAttribute('aria-hidden'));
+  for (const ms of [1500, 2500]) { await jeda(ms); const p = document.createElement('p'); p.textContent = '.'; p.style.cssText = 'height: 1px; margin: 0; overflow: hidden; opacity: 0'; document.querySelector('main')?.append(p); await jeda(250); p.remove(); }
+}
+if (document.readyState === 'complete') lengkapiPembaca(); else addEventListener('load', lengkapiPembaca, { once: true });
 
 // Arti istilah
 const kotak = document.querySelector<HTMLElement>('#kotak-arti');
