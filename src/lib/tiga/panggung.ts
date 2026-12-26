@@ -54,12 +54,17 @@ export class Panggung {
   /** Menunggu GPU selesai sambil membiarkan layar tetap menanggapi. Hasilnya lama menunggu dalam milidetik. */
   private async reda(batas = 15000) { const t = performance.now(); while (this.antre() && performance.now() - t < batas) await new Promise((r) => setTimeout(r, 4)); return performance.now() - t; }
   /**
-   * Dipanggil sekali sesudah semua benda dipasang. Bahan disusun di belakang layar, lalu satu bingkai kecil diukur untuk memilih mutu yang sanggup dikerjakan perangkat ini.
+   * Dipanggil sekali sesudah semua benda dipasang. Bahan disusun sedikit demi sedikit, lalu satu bingkai kecil diukur untuk memilih mutu yang sanggup dikerjakan perangkat ini.
    * Tanpa ini, HP yang lambat membeku saat 3D dimuat dan ketukan yang datang saat itu hilang.
    */
   async siapkan() {
     this.siap = false; this.tandai(); await this.reda();
-    await this.perender.compileAsync(this.adegan, this.kamera); this.tandai(); await this.reda();
+    // Satu bahan sekali jalan. Di aplikasi Android, halaman dan tampilan sistemnya berbagi satu utas GPU, jadi menyusun semuanya sekaligus membuat Android mengira aplikasinya macet.
+    const benda = new Map<string, T.Object3D>(); this.adegan.traverse((o) => { const m = o as T.InstancedMesh; if (m.isMesh) benda.set(`${[m.material].flat().map((b) => b.uuid)} ${!!m.isInstancedMesh}`, o); });
+    for (const b of benda.values()) {
+      const sendiri = Object.create(b, { children: { value: [] } }) as T.Object3D; const program = this.perender.info.programs!; const n = program.length; this.perender.compile(sendiri, this.kamera, this.adegan);
+      if (program.length > n) { await this.perender.compileAsync(sendiri, this.kamera, this.adegan); this.tandai(); await this.reda(); }
+    }
     this.perender.setPixelRatio(1); this.perender.setSize(96, 96, false);
     this.gambar(); await this.reda(); this.gambar(); const lama = await this.reda();
     this.mutu = lama > 160 ? 2 : lama > 60 ? 1 : 0; if (this.mutu === 2) this.perender.shadowMap.autoUpdate = false;
