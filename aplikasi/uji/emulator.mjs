@@ -53,7 +53,7 @@ const ketukSistem = async (pola) => { const m = await sampai(`tombol sistem ${po
 /** Aplikasi bawaan emulator sering macet saat mesinnya sibuk, lalu kotak pesannya menutupi layar. Kotak tentang aplikasi ini sendiri dihitung sebagai kegagalan. */
 async function tutupKotakMacet() {
   for (let i = 0; i < 4; i++) {
-    const judul = ui().match(/text="([^"]*(?:isn't responding|keeps stopping|has stopped))"/)?.[1]; if (!judul) return i > 0;
+    const judul = ui().match(/text="([^"]*(?:isn.{1,6}t responding|keeps stopping|has stopped))"/)?.[1]; if (!judul) return i > 0;
     if (/Baca Tanaman/.test(judul)) { cek('aplikasi tidak macet', false, judul); return false; }
     console.log('  kotak milik emulator ditutup:', judul); const m = ui().match(/resource-id="android:id\/aerr_(?:close|wait)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!m) return false;
     sh('input', 'tap', (+m[1] + +m[3]) >> 1, (+m[2] + +m[4]) >> 1); await tunggu(3000);
@@ -65,7 +65,7 @@ async function bukaAplikasi() {
   let depan = 0; for (let i = 0; i < 25 && depan < 3; i++) { if (diDepan()) depan++; else { depan = 0; sh('am', 'start', '-n', `${ID}/.MainActivity`); } await tunggu(1500); }
   await tutupKotakMacet(); cek('aplikasi terbuka di depan', depan >= 3);
 }
-const simpanLog = () => { const log = simpanLog();
+const simpanLog = () => { const log = adb('logcat', '-d').toString(); fs.writeFileSync(path.join(folder, 'logcat.txt'), log.split('\n').filter((b) => /bacatanaman|Capacitor|chromium|AndroidRuntime|FATAL|ANR in/.test(b)).slice(-1500).join('\n')); return log; };
 
 const api = sh('getprop', 'ro.build.version.sdk'); console.log(`Android API ${api}, WebView ${sh('dumpsys', 'package', 'com.google.android.webview').match(/versionName=(\S+)/)?.[1] ?? sh('dumpsys', 'package', 'com.android.webview').match(/versionName=(\S+)/)?.[1]}`);
 for (const k of ['window_animation_scale', 'transition_animation_scale']) sh('settings', 'put', 'global', k, '0'); // Aplikasi bawaan emulator sering tidak menjawab saat mesinnya sibuk, dan kotak pesannya menutupi aplikasi ini. Macetnya aplikasi ini sendiri diperiksa lewat log.
@@ -148,7 +148,7 @@ try {
   // Pembanding: Setelan milik Android dalam mode malam. Kalau tombol navigasinya gelap juga di sana, emulatornya yang salah gambar.
   sh('cmd', 'uimode', 'night', 'yes'); sh('am', 'start', '-a', 'android.settings.SETTINGS'); await tunggu(5000); potret('pembanding-setelan-android'); sh('cmd', 'uimode', 'night', 'no');
 } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); potret('berhenti-di-sini'); }
-const log = adb('logcat', '-d').toString(); fs.writeFileSync(path.join(folder, 'logcat.txt'), log.split('\n').filter((b) => /bacatanaman|Capacitor|chromium|AndroidRuntime|FATAL/.test(b)).slice(-1500).join('\n'));
+const log = simpanLog();
 cek('tidak pernah mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(log)); console.log(`  ketukan sampai dalam ${lama.sort((a, b) => a - b)[lama.length >> 1]} ms (tengah), ${lama.at(-1)} ms (terlama)`);
 // Animasi pindah layar boleh batal, layarnya tetap pindah. Capacitor mencoba menulis jarak aman sebelum halamannya ada, lalu mengulanginya sendiri.
 const sungguhan = galat.filter((g) => !/Transition was (skipped|aborted)|Error injecting safe area CSS/.test(g)); cek('tidak ada galat halaman', !sungguhan.length, [...new Set(sungguhan)].slice(0, 8)); soket?.close();
