@@ -43,5 +43,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- AndroidX memuat huruf emoji dari Layanan Google Play. Selama tersambung, aplikasi ini ikut dimatikan Android setiap kali layanan itu memulai ulang. Semua isinya berupa halaman web, jadi hurufnya tidak dibutuhkan. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
     </application>
 </manifest>
