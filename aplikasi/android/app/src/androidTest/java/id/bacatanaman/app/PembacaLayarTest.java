@@ -84,7 +84,7 @@ public class PembacaLayarTest {
             long mulai = SystemClock.uptimeMillis();
             String isi = "";
             boolean ada = false;
-            while (!ada && SystemClock.uptimeMillis() - mulai < 8000) {
+            while (!ada && SystemClock.uptimeMillis() - mulai < 14000) {
                 StringBuilder s = new StringBuilder();
                 kumpulkan(mata.getRootInActiveWindow(), s, 0);
                 isi = s.toString();

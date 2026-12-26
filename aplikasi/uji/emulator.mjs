@@ -77,8 +77,13 @@ for (const k of ['window_animation_scale', 'transition_animation_scale']) sh('se
 sh('settings', 'put', 'global', 'hide_error_dialogs', '1'); adb('logcat', '-G', '16M'); adb('logcat', '-c'); adb('install', '-r', apk);
 // Ukuran layar HP murah. Tanpa GPU, layar penuh Pixel 6 terlalu berat digambar.
 if (cara !== 'lama') { sh('wm', 'size', '720x1600'); sh('wm', 'density', '280'); }
-// Sesaat sesudah menyala, Android masih sibuk sendiri dan semua aplikasi terasa macet
+// Sesaat sesudah menyala, Android masih sibuk sendiri sampai peluncurnya pun macet. Uji dimulai sesudah prosesornya tiga kali berturut-turut longgar, paling lama tiga menit.
 await tunggu(25000);
+{
+  const cpu = () => sh('cat', '/proc/stat').split('\n')[0].trim().split(/\s+/).slice(1, 9).map(Number); const t = Date.now(); let tenang = 0; let a = cpu();
+  while (tenang < 3 && Date.now() - t < 155000) { await tunggu(2500); const b = cpu(); const beda = b.map((x, i) => x - a[i]); const semua = beda.reduce((x, y) => x + y, 0); a = b; tenang = semua && (beda[3] + beda[4]) / semua > 0.6 ? tenang + 1 : 0; }
+  console.log(`Emulator ${tenang < 3 ? 'masih sibuk' : 'tenang'} sesudah ${Math.round((Date.now() - t) / 1000) + 25} detik`);
+}
 if (cara === 'lama') {
   // WebView di gambar Android lama tidak pernah diperbarui. Yang diuji hanya layar penjelasannya.
   sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(9000); potret('perbarui'); cek('aplikasi tetap terbuka', diDepan()); cek('tidak mogok', !/FATAL EXCEPTION/.test(adb('logcat', '-d').toString())); process.exit(meleset.length ? 1 : 0);
@@ -154,6 +159,7 @@ if (cara === 'dini') {
 }
 if (cara === 'pembaca') {
   // Dijalankan dari dalam Android (PembacaLayarTest.java), karena uiautomator mematikan aksesibilitas lagi sesudah setiap bacaan
+  await tutupKotakMacet();
   adb('install', '-r', path.join(path.dirname(apk), 'app-debug-androidTest.apk')); const h = sh('am', 'instrument', '-w', `${ID}.test/androidx.test.runner.AndroidJUnitRunner`); console.log(h); fs.writeFileSync(path.join(folder, 'pembaca.txt'), h);
   cek('semua layar lengkap untuk pembaca layar', /^OK \(1 test\)/m.test(h)); cek('tidak mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(simpanLog())); console.log(`\n${lolos.length} lolos, ${meleset.length} meleset`); process.exit(meleset.length ? 1 : 0);
 }
