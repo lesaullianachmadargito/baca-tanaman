@@ -67,7 +67,7 @@ jobs:
   emulator:
     needs: bangun
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.cara == 'penuh' && 30 || 12 }}
     strategy:
       fail-fast: false
       matrix:
@@ -77,7 +77,7 @@ jobs:
           - { api: '36', gambar: '37.2', cara: penuh, apk: apk-debug }
           - { api: '34', gambar: '34', cara: bilah, apk: apk-webview-lama }
           - { api: '28', gambar: '28', cara: lama, apk: apk-debug }
-          - { api: '24', gambar: '24', cara: lama, apk: apk-debug }
+          - { api: '25', gambar: '25', cara: lama, apk: apk-debug }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

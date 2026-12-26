@@ -37,19 +37,35 @@ const nilai = (kode) => kirim('Runtime.evaluate', { expression: `(async () => ($
 const js = async (kode) => { const h = await nilai(kode).catch(() => nilai(kode)); if (h.exceptionDetails) throw new Error(h.exceptionDetails.exception?.description ?? 'galat halaman'); return h.result.value; };
 const ada = (s) => js(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(s)})].find((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); return !!e; })()`);
 /** Mengetuk elemen lewat Android. Gagal kalau elemennya tertutup sesuatu, karena jari orang juga akan gagal. */
-async function ketuk(s, teks) {
+async function ketuk(s, teks, ulang = false) {
   const t = await sampai(`ada ${teks ?? s}`, () => js(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(s)})].find((e) => e.checkVisibility({ contentVisibilityAuto: false, visibilityProperty: true }) && e.getClientRects().length && (!${JSON.stringify(teks ?? '')} || e.textContent.includes(${JSON.stringify(teks ?? '')}))); if (!e) return null; const k0 = e.getBoundingClientRect(); if (k0.top < 60 || k0.bottom > innerHeight - 110) e.scrollIntoView({ block: 'center' }); const k = e.getBoundingClientRect(); const x = k.left + k.width / 2, y = k.top + k.height / 2; const kena = document.elementFromPoint(x, y); return { x: x * devicePixelRatio, y: y * devicePixelRatio, bebas: !!kena && (e.contains(kena) || kena.contains(e) || kena.closest('label') === e) , oleh: kena?.outerHTML?.slice(0, 90) }; })()`));
   if (!t) return false; if (!t.bebas) cek(`${teks ?? s} tidak tertutup`, false, t.oleh);
   if (!diDepan()) { cek(`aplikasi di depan saat mengetuk ${teks ?? s}`, false); sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(2500); }
   // Android tiruan di Actions tidak punya GPU, jadi ketukan bisa baru sampai beberapa detik kemudian. Tunggu sampai halaman benar-benar menerimanya.
   await js("(window.__ketuk = 0, addEventListener('click', () => { window.__ketuk = 1; }, { capture: true, once: true }), 1)"); const mulai = Date.now(); sh('input', 'tap', Math.round(t.x + geser.x), Math.round(t.y + geser.y));
-  let sampaiKah = false; while (!sampaiKah && Date.now() - mulai < 20000) { await tunggu(120); sampaiKah = await js('window.__ketuk !== 0').catch(() => false); } if (!sampaiKah) cek(`ketukan sampai ke ${teks ?? s}`, false); lama.push(Date.now() - mulai); await tunggu(450); return sampaiKah;
+  let sampaiKah = false; while (!sampaiKah && Date.now() - mulai < 20000) { await tunggu(120); sampaiKah = await js('window.__ketuk !== 0').catch(() => false); } if (!sampaiKah && !ulang && (await tutupKotakMacet())) return ketuk(s, teks, true); if (!sampaiKah) cek(`ketukan sampai ke ${teks ?? s}`, false); lama.push(Date.now() - mulai); await tunggu(450); return sampaiKah;
 }
 const kembali = async () => { sh('input', 'keyevent', '4'); await tunggu(900); };
 const layar = () => js('location.pathname'); const langkah = () => js("document.querySelector('.langkah.kini')?.id ?? null"); const diDepan = () => /ResumedActivity[^\n]*id\.bacatanaman\.app/.test(sh('dumpsys', 'activity', 'activities'));
 const luber = async () => { await sampai('halaman selesai dimuat', () => js("document.readyState === 'complete' && !!document.body")); return js('document.documentElement.scrollWidth - innerWidth'); };
 const ui = () => { sh('uiautomator', 'dump', '/sdcard/ui.xml'); return sh('cat', '/sdcard/ui.xml'); };
 const ketukSistem = async (pola) => { const m = await sampai(`tombol sistem ${pola}`, () => ui().match(new RegExp(`(?:text|resource-id)="[^"]*(?:${pola})[^"]*"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i')), 12000); if (!m) return false; sh('input', 'tap', (+m[1] + +m[3]) >> 1, (+m[2] + +m[4]) >> 1); await tunggu(900); return true; };
+/** Aplikasi bawaan emulator sering macet saat mesinnya sibuk, lalu kotak pesannya menutupi layar. Kotak tentang aplikasi ini sendiri dihitung sebagai kegagalan. */
+async function tutupKotakMacet() {
+  for (let i = 0; i < 4; i++) {
+    const judul = ui().match(/text="([^"]*(?:isn't responding|keeps stopping|has stopped))"/)?.[1]; if (!judul) return i > 0;
+    if (/Baca Tanaman/.test(judul)) { cek('aplikasi tidak macet', false, judul); return false; }
+    console.log('  kotak milik emulator ditutup:', judul); const m = ui().match(/resource-id="android:id\/aerr_(?:close|wait)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!m) return false;
+    sh('input', 'tap', (+m[1] + +m[3]) >> 1, (+m[2] + +m[4]) >> 1); await tunggu(3000);
+  }
+  return true;
+}
+/** Peluncur emulator kadang baru muncul sesudah aplikasi dibuka, dan mendorongnya ke belakang. Selesai kalau aplikasi tiga kali berturut-turut terlihat di depan. */
+async function bukaAplikasi() {
+  let depan = 0; for (let i = 0; i < 25 && depan < 3; i++) { if (diDepan()) depan++; else { depan = 0; sh('am', 'start', '-n', `${ID}/.MainActivity`); } await tunggu(1500); }
+  await tutupKotakMacet(); cek('aplikasi terbuka di depan', depan >= 3);
+}
+const simpanLog = () => { const log = simpanLog();
 
 const api = sh('getprop', 'ro.build.version.sdk'); console.log(`Android API ${api}, WebView ${sh('dumpsys', 'package', 'com.google.android.webview').match(/versionName=(\S+)/)?.[1] ?? sh('dumpsys', 'package', 'com.android.webview').match(/versionName=(\S+)/)?.[1]}`);
 for (const k of ['window_animation_scale', 'transition_animation_scale']) sh('settings', 'put', 'global', k, '0'); // Aplikasi bawaan emulator sering tidak menjawab saat mesinnya sibuk, dan kotak pesannya menutupi aplikasi ini. Macetnya aplikasi ini sendiri diperiksa lewat log.
@@ -78,9 +94,9 @@ const kodeWarna = { bunga: '#ffb3d1', putih: '#ffffff', malam: '#0a4a41' };
 if (cara === 'bilah') {
   // Android 14 ke bawah menggambar bilahnya dengan cara lain. WebView di gambarnya sedikit terlalu lama, jadi APK-nya dibuat menerima WebView lama.
   try {
-    sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(5000); await sambung(); await js("(localStorage.setItem('mulai', 'true'), localStorage.setItem('getaran', 'false'), 1)");
+    sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(5000); await bukaAplikasi(); await sambung(); await js("(localStorage.setItem('mulai', 'true'), localStorage.setItem('getaran', 'false'), 1)");
     for (const tombol of ['threebutton', 'gestural']) {
-      sh('cmd', 'overlay', 'enable-exclusive', '--category', `com.android.internal.systemui.navbar.${tombol}`); await tunggu(4000); if (!diDepan()) sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(2500); await sambung();
+      sh('cmd', 'overlay', 'enable-exclusive', '--category', `com.android.internal.systemui.navbar.${tombol}`); await tunggu(4000); await bukaAplikasi(); await sambung();
       const buka = async (alamat) => { await js(`(location.href = '${alamat}', 1)`); await tunggu(1500); await sampai(`${alamat} siap`, () => js("document.readyState === 'complete'")); };
       await buka('/index.html'); await cekBilah(`beranda ${tombol}`, kodeWarna.bunga, kodeWarna.putih);
       await buka('/belajar/listrik.html#rangkum'); await cekBilah(`rangkuman ${tombol}`, kodeWarna.malam, kodeWarna.malam);
@@ -88,9 +104,9 @@ if (cara === 'bilah') {
       await buka('/setelan.html'); await cekBilah(`setelan ${tombol}`, kodeWarna.putih, kodeWarna.putih);
     }
   } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); potret('berhenti-di-sini'); }
-  cek('tidak mogok', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman/.test(adb('logcat', '-d').toString())); console.log(`\n${lolos.length} lolos, ${meleset.length} meleset`); process.exit(meleset.length ? 1 : 0);
+  cek('tidak mogok', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman/.test(simpanLog())); console.log(`\n${lolos.length} lolos, ${meleset.length} meleset`); process.exit(meleset.length ? 1 : 0);
 }
-sh('am', 'start', '-n', `${ID}/.MainActivity`); for (const n of ['a', 'b', 'c']) { await tunggu(250); potret(`pembuka-${n}`); } await tunggu(3500);
+sh('am', 'start', '-n', `${ID}/.MainActivity`); for (const n of ['a', 'b', 'c']) { await tunggu(250); potret(`pembuka-${n}`); } await tunggu(3500); await bukaAplikasi();
 try {
   await sambung(); await sampai('layar perkenalan', async () => (await layar()).includes('mulai')); await tunggu(1500); potret('perkenalan');
   const info = await js("({ asli: Capacitor.isNativePlatform(), plugin: Object.keys(Capacitor.Plugins), sat: getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top'), sab: getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-bottom'), lebar: innerWidth, tinggi: innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent.match(/Chrome\\/\\S+/)[0], webgl: !!document.createElement('canvas').getContext('webgl2') })"); console.log(JSON.stringify(info), 'letak halaman', JSON.stringify(geser));
@@ -128,7 +144,9 @@ try {
   await js("(location.href = '/index.html', 1)"); await sampai('beranda siap', () => js("location.pathname.includes('index') && document.readyState === 'complete'")); await tunggu(3000); await kembali(); await sampai('tombol kembali di beranda menutup aplikasi', () => !diDepan()); await tunggu(1500); sh('am', 'kill', ID); await tunggu(600); const mulai = sh('am', 'start', '-W', '-n', `${ID}/.MainActivity`); console.log('  buka ulang:', mulai.match(/TotalTime: \d+/)?.[0], mulai.match(/LaunchState: \w+/)?.[0]); await tunggu(3500); await sambung(); cek('data masih ada setelah dibuka ulang', (await js("localStorage.getItem('mulai')")) === 'true' && /^\/(index\.html)?$/.test(await layar()), await layar()); potret('buka-ulang');
   // Pemakai awam: menelusuri satu pelajaran penuh hanya dengan mengetuk
   await js("(localStorage.setItem('tingkat', 'santai'), localStorage.removeItem('langkah'), location.href = '/belajar/listrik.html', 1)"); await tunggu(1800); const jejak = []; for (let i = 0; i < 20; i++) { const l = await langkah(); jejak.push(l); if (l === 'rangkum') break; if ((await js("document.querySelector('.langkah.kini').dataset.jenis")) === 'tebak') { await js("(document.querySelector('.langkah.kini [data-benar], .langkah.kini input[type=radio]')?.click(), 1)"); await tunggu(400); } await ketuk('.ke-depan'); await tunggu(350); } console.log('  jejak:', jejak.join(' > ')); await tunggu(1200); cek('pelajaran tamat dengan ketukan', jejak.at(-1) === 'rangkum', jejak); potret('rangkuman');
-  await cekBilah('layar gelap', kodeWarna.malam, kodeWarna.malam);
+  await tutupKotakMacet(); await cekBilah('layar gelap', kodeWarna.malam, kodeWarna.malam);
+  // Pembanding: Setelan milik Android dalam mode malam. Kalau tombol navigasinya gelap juga di sana, emulatornya yang salah gambar.
+  sh('cmd', 'uimode', 'night', 'yes'); sh('am', 'start', '-a', 'android.settings.SETTINGS'); await tunggu(5000); potret('pembanding-setelan-android'); sh('cmd', 'uimode', 'night', 'no');
 } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); potret('berhenti-di-sini'); }
 const log = adb('logcat', '-d').toString(); fs.writeFileSync(path.join(folder, 'logcat.txt'), log.split('\n').filter((b) => /bacatanaman|Capacitor|chromium|AndroidRuntime|FATAL/.test(b)).slice(-1500).join('\n'));
 cek('tidak pernah mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(log)); console.log(`  ketukan sampai dalam ${lama.sort((a, b) => a - b)[lama.length >> 1]} ms (tengah), ${lama.at(-1)} ms (terlama)`);
