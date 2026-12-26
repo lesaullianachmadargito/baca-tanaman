@@ -30,20 +30,10 @@ const WARNA = { putih: '#ffffff', bunga: '#ffb3d1', kuning: '#ffe14a', langit: '
     <link rel="icon" href="/ikon.svg" />
     <script is:inline>try { if (localStorage.getItem('tingkat') === 'ahli') document.documentElement.dataset.tingkat = 'ahli'; } catch {}</script>
     <script is:inline>
-      // Peralihan boleh batal, misalnya saat layar ditekan dua kali cepat. Layarnya tetap pindah, jadi itu bukan galat.
-      let peralihan = null; let tampil;
-      // Yang berat, misalnya 3D, menunggu ini supaya peralihannya tidak tersendat
-      window.layarTampil = new Promise((r) => { tampil = r; }); if (!('onpagereveal' in window)) tampil(); setTimeout(tampil, 1500);
-      // Selama peralihan, lapisannya berada di atas halaman dan menelan ketukan. Ketukannya diteruskan ke tombol yang terlihat di titik itu.
-      addEventListener('click', (e) => {
-        const t = peralihan; if (!t || e.target !== document.documentElement) return; e.stopImmediatePropagation(); const { clientX: x, clientY: y } = e;
-        const teruskan = () => document.elementFromPoint(x, y)?.closest('a[href], button, label, summary, input')?.click(); t.finished.then(teruskan, teruskan); t.skipTransition();
-      }, true);
-      ['pageswap', 'pagereveal'].forEach((n) => addEventListener(n, (e) => {
-        const t = e.viewTransition; let a = null; try { a = sessionStorage.getItem('arah'); if (n === 'pagereveal') sessionStorage.removeItem('arah'); } catch {}
-        if (n === 'pagereveal') { const usai = () => { if (peralihan === t) peralihan = null; tampil(); }; peralihan = t; if (t) t.finished.then(usai, usai); else tampil(); }
-        if (!t) return; [t.ready, t.finished, t.updateCallbackDone].forEach((j) => j && j.catch(() => {})); if (a && a !== 'tab') t.types.add(a);
-      }));
+      // Dari mana layar ini datang. Dipakai aplikasi.css untuk menggerakkan isinya.
+      try { const a = sessionStorage.getItem('arah'); sessionStorage.removeItem('arah'); if (a) document.documentElement.dataset.masuk = a; } catch {}
+      // Yang berat, misalnya 3D, menunggu layarnya tampil dulu, supaya gerakannya tidak tersendat dan ketukan pertama cepat ditanggapi
+      window.layarTampil = new Promise((r) => { requestAnimationFrame(() => setTimeout(r, document.documentElement.dataset.masuk ? 300 : 0)); setTimeout(r, 1500); });
     </script>
     <slot name="kepala" />
   </head>

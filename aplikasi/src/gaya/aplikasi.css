@@ -2,7 +2,6 @@
   Tambahan untuk aplikasi, di atas src/styles/global.css milik situs.
   Aturan yang sama tetap berlaku: yang timbul bisa ditekan, yang datar hanya dibaca.
 */
-@view-transition { navigation: auto; }
 :root {
   --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --sar: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
@@ -45,15 +44,17 @@ body.tanpa-kepala.ada-bilah::before { content: ''; position: fixed; z-index: 14;
 @keyframes naik { from { transform: translateY(100%); } }
 .lembar .judul { font-size: 1.5rem; }
 
-/* Perpindahan layar: maju bergeser dari kanan, mundur dari kiri, antartab hanya memudar */
-::view-transition-group(*) { animation-duration: 240ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
-::view-transition-old(root) { animation: 110ms linear both pudar-keluar; }
-::view-transition-new(root) { animation: 200ms linear 40ms both pudar-masuk; }
-html:active-view-transition-type(maju)::view-transition-new(root) { animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both dari-kanan, 160ms linear both pudar-masuk; }
-html:active-view-transition-type(mundur)::view-transition-new(root) { animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both dari-kiri, 160ms linear both pudar-masuk; }
-@keyframes pudar-keluar { to { opacity: 0; } } @keyframes pudar-masuk { from { opacity: 0; } }
+/*
+  Perpindahan layar: maju bergeser dari kanan, mundur dari kiri, antartab hanya memudar. Yang bergerak isi layarnya sendiri.
+  @view-transition sengaja tidak dipakai: selama peralihannya berjalan, lapisannya menelan ketukan.
+*/
+[data-masuk] body { overflow-x: clip; }
+[data-masuk] :is(.layar-isi, .pelajaran) { animation: pudar-masuk 160ms linear backwards; }
+[data-masuk='maju'] :is(.layar-isi, .pelajaran) { animation: dari-kanan 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards, pudar-masuk 160ms linear backwards; }
+[data-masuk='mundur'] :is(.layar-isi, .pelajaran) { animation: dari-kiri 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards, pudar-masuk 160ms linear backwards; }
+@keyframes pudar-masuk { from { opacity: 0; } }
 @keyframes dari-kanan { from { transform: translateX(3.5rem); } } @keyframes dari-kiri { from { transform: translateX(-3.5rem); } }
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { [data-masuk] :is(.layar-isi, .pelajaran) { animation: none !important; } }
 
 /* HP yang direbahkan dan tablet: isi tidak melebar tanpa batas */
 @media (min-width: 40rem) { .layar-isi { max-width: 40rem; margin-inline: auto; } }

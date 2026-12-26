@@ -38,7 +38,7 @@ const getar = { sentuh: simpangan(ES, [0, 9], 60, ES[0][1]).map((v) => +v.toFixe
       const m = new Mimosa(); p.adegan.add(m.grup); p.lantai(0, 0.2); let tunggu: Jenis | null = null; let dipakai: Jenis = 'sentuh'; let putar = 0; let sasar = 0;
       p.saatUkur = (w, h) => { const s = w / h; p.kamera.position.set(0.3, 4.6, Math.max(10.4, 5.4 / s + 5)); p.kamera.lookAt(0, 2.12, 0); };
       p.tiapBingkai = (dt) => { putar += (sasar - putar) * Math.min(1, dt * 6); m.grup.rotation.y = putar; m.perbarui(dt, p.tenang.matches); if (tunggu && m.umur > (tunggu === 'api' ? 3.8 : 1.9)) { kabar.textContent = HASIL[tunggu]; tunggu = null; } };
-      p.aktif = () => m.sibuk || Math.abs(sasar - putar) > 0.004; m.perbarui(0.001); p.ukur(); akar.classList.add('hidup');
+      p.aktif = () => m.sibuk || Math.abs(sasar - putar) > 0.004; m.perbarui(0.001); await p.siapkan(); akar.classList.add('hidup');
       const picu = (i: number) => { m.rangsang(i, jenis); m.tunjuk(null); akar.dataset.jenis = jenis; akar.classList.remove('jalan'); void akar.offsetWidth; akar.classList.add('jalan'); kabar.textContent = 'Sinyalnya berjalan…'; tunggu = dipakai = jenis; rasakan(G[jenis]); akar.dispatchEvent(new CustomEvent('tersentuh', { bubbles: true })); }; void dipakai;
       // Geser untuk memutar pot, ketuk untuk menyentuh daun. Geser ke atas dan bawah tetap menggulung layar.
       let a: { x: number; y: number; r: number; jalan: boolean } | null = null;

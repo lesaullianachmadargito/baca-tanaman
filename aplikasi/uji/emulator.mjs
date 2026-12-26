@@ -124,8 +124,8 @@ if (cara === 'dini') {
   // Orang mengetuk begitu tombolnya terlihat, sering saat beranda masih memuat 3D. Setiap ketukan harus sampai. Kejadian di halaman dicatat supaya yang hilang bisa dilacak.
   const pencatat = `(() => {
     const c = (x) => { try { const a = JSON.parse(sessionStorage.getItem('__jejak') ?? '[]'); a.push([Math.round(performance.timeOrigin + performance.now()), location.pathname.split('/').pop(), x]); sessionStorage.setItem('__jejak', JSON.stringify(a)); } catch {} };
-    c('mulai'); addEventListener('pagereveal', (e) => { c('pagereveal ' + !!e.viewTransition); e.viewTransition?.finished.then(() => c('peralihan usai'), () => c('peralihan batal')); });
-    for (const n of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'pageswap', 'pagehide', 'load']) addEventListener(n, (e) => c(n + ' ' + (e.target?.nodeName ?? '') + (n === 'click' && !e.isTrusted ? ' diteruskan' : '')), true);
+    c('mulai');
+    for (const n of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'pagehide', 'load']) addEventListener(n, (e) => c(n + ' ' + (e.target?.nodeName ?? '') + (/pointerdown|click/.test(n) ? \` di \${Math.round(e.clientX)},\${Math.round(e.clientY)} dari \${innerWidth}x\${innerHeight}, bilah mulai \${Math.round(document.querySelector('.bilah')?.getBoundingClientRect().top ?? -1)}\` : '')), true);
     new PerformanceObserver((d) => d.getEntries().forEach((x) => x.duration > 150 && c('sibuk ' + Math.round(x.duration) + ' ms sejak ' + Math.round(performance.timeOrigin + x.startTime)))).observe({ type: 'longtask', buffered: true });
   })()`;
   try {
@@ -136,7 +136,7 @@ if (cara === 'dini') {
     const coba = async (nama, dari, pergi, titik, tujuan, jeda, baca) => {
       await buka(dari); await js("(sessionStorage.removeItem('__jejak'), 1)"); await pergi(); await sampai('beranda dibuka', async () => (await layar()) === '/index.html'); if (baca) ui(); await tunggu(jeda);
       const [t0] = sh(`date +%s%3N; input tap ${titik.x + geser.x} ${titik.y + geser.y}`).split('\n').map(Number); let v = false; for (let i = 0; i < 40 && !v; i++) { await tunggu(250); v = await js(`location.pathname === '${tujuan}'`).catch(() => false); }
-      const jejak = (await js("JSON.parse(sessionStorage.getItem('__jejak') ?? '[]')")).filter((x) => x[1] !== dari.split('/').pop()).map(([t, h, x]) => `${t - t0} ${h} ${x}`); cek(`${nama}, jeda ${jeda} ms${baca ? ' sesudah layar dibaca' : ''}`, v, jejak); if (v) console.log('     ', jejak.filter((x) => /click|pagereveal|usai|sibuk/.test(x)).slice(0, 9).join('; '));
+      const jejak = (await js("JSON.parse(sessionStorage.getItem('__jejak') ?? '[]')")).filter((x) => x[1] !== dari.split('/').pop()).map(([t, h, x]) => `${t - t0} ${h} ${x}`); cek(`${nama}, jeda ${jeda} ms${baca ? ' sesudah layar dibaca' : ''}`, v, jejak); if (v) console.log('     ', jejak.filter((x) => /click|sibuk/.test(x)).slice(0, 9).join('; '));
     };
     for (const [jeda, baca] of [[0, false], [400, false], [1000, false], [2000, false], [0, true], [1000, true]]) await coba('kembali lalu Kamera', '/belajar/kenalan.html', () => sh('input', 'keyevent', '4'), kamera, '/kamera.html', jeda, baca);
     for (const [jeda, baca] of [[0, false], [600, false], [1500, false], [0, true]]) await coba('perkenalan lalu Mulai', '/mulai.html', () => js("([...document.querySelectorAll('.mulai-belajar')].at(-1).click(), 1)"), mulai, '/belajar/kenalan.html', jeda, baca);
@@ -206,5 +206,5 @@ try {
 const log = simpanLog();
 cek('tidak pernah mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(log)); console.log(`  ketukan sampai dalam ${lama.sort((a, b) => a - b)[lama.length >> 1]} ms (tengah), ${lama.at(-1)} ms (terlama)`);
 // Animasi pindah layar boleh batal, layarnya tetap pindah. Capacitor mencoba menulis jarak aman sebelum halamannya ada, lalu mengulanginya sendiri.
-const sungguhan = galat.filter((g) => !/Transition was (skipped|aborted)|Error injecting safe area CSS/.test(g)); cek('tidak ada galat halaman', !sungguhan.length, [...new Set(sungguhan)].slice(0, 8)); soket?.close();
+const sungguhan = galat.filter((g) => !/Error injecting safe area CSS/.test(g)); cek('tidak ada galat halaman', !sungguhan.length, [...new Set(sungguhan)].slice(0, 8)); soket?.close();
 console.log(`\n${lolos.length} lolos, ${meleset.length} meleset${meleset.length ? ': ' + meleset.join('; ') : ''}`); process.exit(meleset.length ? 1 : 0);

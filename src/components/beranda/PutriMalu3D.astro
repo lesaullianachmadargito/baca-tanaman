@@ -64,7 +64,7 @@ const BARIS = ['Tanaman', 'punya', 'listrik'];
       if (tunggu && m.umur > (tunggu === 'api' ? 3.8 : 1.9)) { beriKabar(HASIL[tunggu]); tunggu = null; }
     };
     p.aktif = () => m.sibuk || Math.abs(mx - sx) > 0.02 || redup < 0.98;
-    m.perbarui(0.001); p.ukur(); akar.classList.add('hidup');
+    m.perbarui(0.001); await p.siapkan(); akar.classList.add('hidup');
     let urut = 0; const URUTAN = [0, 1, 3, 2];
     const picu = (i: number) => {
       m.rangsang(i, jenis); m.tunjuk(null); akar.dataset.jenis = jenis; akar.classList.remove('jalan'); void akar.offsetWidth; akar.classList.add('jalan'); beriKabar('Sinyal berjalan…'); tunggu = dipakai = jenis;

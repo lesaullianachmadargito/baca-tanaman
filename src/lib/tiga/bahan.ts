@@ -50,9 +50,9 @@ export function bahanSinyal(warna: number, pakai?: Sinar): { bahan: T.MeshPhysic
 }
 
 /** Cahaya studio yang sama untuk semua benda. */
-export function cahaya(adegan: T.Scene, perender: T.WebGLRenderer, bayangan = 1024) {
+export function cahaya(adegan: T.Scene, perender: T.WebGLRenderer, bayangan = 1024, pantulan = 256) {
   const pm = new T.PMREMGenerator(perender);
-  adegan.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  adegan.environment = pm.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: pantulan }).texture;
   adegan.environmentIntensity = 0.55;
   const utama = new T.DirectionalLight(0xfff3dc, 2.6);
   utama.position.set(4.5, 8, 5);
