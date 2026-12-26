@@ -1,7 +1,7 @@
 /**
  * Menjalankan APK debug di Android tiruan dan memakainya seperti orang: mengetuk layar, memberi izin, mengetik, menekan tombol kembali.
  * Halamannya dibaca lewat DevTools milik WebView, tetapi semua ketukan dikirim lewat Android, supaya lapisan sistemnya ikut teruji.
- * Pakai: node uji/emulator.mjs <berkas.apk> <folder hasil> [penuh|bilah|rilis|dini|lama]
+ * Pakai: node uji/emulator.mjs <berkas.apk> <folder hasil> [penuh|bilah|rilis|dini|pembaca|lama]
  */
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
 const [apk, folder, cara = 'penuh'] = process.argv.slice(2); const ID = 'id.bacatanaman.app'; fs.mkdirSync(folder, { recursive: true });
@@ -70,7 +70,7 @@ async function bukaAplikasi() {
   let depan = 0; for (let i = 0; i < 25 && depan < 3; i++) { if (diDepan()) depan++; else { depan = 0; sh('am', 'start', '-n', `${ID}/.MainActivity`); } await tunggu(1500); }
   await tutupKotakMacet(); cek('aplikasi terbuka di depan', depan >= 3);
 }
-const simpanLog = () => { const log = adb('logcat', '-d').toString(); if (/ANR in id\.bacatanaman/.test(log)) try { adb('root'); adb('wait-for-device'); adb('pull', '/data/anr', path.join(folder, 'anr')); } catch (e) { console.log('  jejak ANR tidak terbaca:', e.message); } fs.writeFileSync(path.join(folder, 'logcat.txt'), log.split('\n').filter((b) => /bacatanaman|Capacitor|chromium|AndroidRuntime|FATAL|ANR in|depends on provider/.test(b)).slice(-1500).join('\n')); return log; };
+const simpanLog = () => { const log = adb('logcat', '-d').toString(); if (/ANR in id\.bacatanaman/.test(log)) try { adb('root'); adb('wait-for-device'); adb('pull', '/data/anr', path.join(folder, 'anr')); } catch (e) { console.log('  jejak ANR tidak terbaca:', e.message); } fs.writeFileSync(path.join(folder, 'logcat.txt'), log.split('\n').filter((b) => /bacatanaman|Capacitor|chromium|AndroidRuntime|FATAL|ANR in|depends on provider|NodeInfoDumper/.test(b)).slice(-1500).join('\n')); return log; };
 
 const api = sh('getprop', 'ro.build.version.sdk'); console.log(`Android API ${api}, WebView ${sh('dumpsys', 'package', 'com.google.android.webview').match(/versionName=(\S+)/)?.[1] ?? sh('dumpsys', 'package', 'com.android.webview').match(/versionName=(\S+)/)?.[1]}`);
 for (const k of ['window_animation_scale', 'transition_animation_scale']) sh('settings', 'put', 'global', k, '0'); // Aplikasi bawaan emulator sering tidak menjawab saat mesinnya sibuk, dan kotak pesannya menutupi aplikasi ini. Macetnya aplikasi ini sendiri diperiksa lewat log.
@@ -140,6 +140,26 @@ if (cara === 'dini') {
     };
     for (const [jeda, baca] of [[0, false], [400, false], [1000, false], [2000, false], [0, true], [1000, true]]) await coba('kembali lalu Kamera', '/belajar/kenalan.html', () => sh('input', 'keyevent', '4'), kamera, '/kamera.html', jeda, baca);
     for (const [jeda, baca] of [[0, false], [600, false], [1500, false], [0, true]]) await coba('perkenalan lalu Mulai', '/mulai.html', () => js("([...document.querySelectorAll('.mulai-belajar')].at(-1).click(), 1)"), mulai, '/belajar/kenalan.html', jeda, baca);
+  } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); } potret('akhir');
+  cek('tidak mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(simpanLog())); console.log(`\n${lolos.length} lolos, ${meleset.length} meleset`); process.exit(meleset.length ? 1 : 0);
+}
+if (cara === 'pembaca') {
+  // Pembaca layar seperti TalkBack membaca daftar isi yang dikirim WebView ke Android. Isi tiap layar harus ada di sana, bukan hanya judul dan bilah bawahnya.
+  const LAYAR = [['/kamera.html', 'Potret satu daun'], ['/lab.html', 'Baca rekamanmu'], ['/setelan.html', 'Getaran'], ['/index.html', 'Sulur belajar'], ['/belajar/kenalan.html', 'putri malu']];
+  try {
+    sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(5000); await bukaAplikasi(); await sambung(); await js("(localStorage.setItem('mulai', 'true'), localStorage.setItem('getaran', 'false'), 1)");
+    for (const gerak of [true, false]) {
+      sh('settings', 'put', 'global', 'animator_duration_scale', gerak ? '1' : '0'); await js("(location.href = '/jurnal.html', 1)"); await tunggu(2500); const dikurangi = await js("matchMedia('(prefers-reduced-motion: reduce)').matches"); let telat = 0; const kosong = [];
+      for (let putaran = 0; putaran < 5; putaran++) for (const [alamat, isi] of LAYAR) {
+        await js(`(sessionStorage.setItem('arah', '${putaran % 2 ? 'tab' : 'maju'}'), location.href = '${alamat}', 1)`); await sampai(`${alamat} terbuka`, async () => (await layar()) === alamat);
+        const terbaca = () => { const t = bacaLayar(ui()).map((n) => n.teks); return t.some((x) => new RegExp(isi, 'i').test(x)); }; let ada = terbaca(); if (!ada) { telat++; for (let i = 0; i < 4 && !ada; i++) { await tunggu(700); ada = terbaca(); } }
+        if (!ada) {
+          kosong.push(`${alamat}#${putaran}`); console.log(`  kosong di ${alamat}:`, bacaLayar(ui()).map((n) => n.teks).join(' | ').slice(0, 160));
+          for (const [cara, kode] of [['ubah atribut', "document.querySelector('main').setAttribute('data-x', '1')"], ['fokus', "document.querySelector('main').focus({ preventScroll: true })"], ['ubah aria', "document.querySelector('main').setAttribute('aria-busy', 'false')"], ['sembunyikan sekejap', "(() => { const m = document.querySelector('main'); m.style.display = 'none'; m.offsetWidth; m.style.display = ''; })()"]]) { await js(`(${kode}, 1)`); await tunggu(900); if (terbaca()) { console.log('  pulih dengan:', cara); break; } }
+        }
+      }
+      console.log(`  gerak ${gerak ? 'biasa' : 'dikurangi'} (${dikurangi}): ${telat} terlambat, ${kosong.length} tetap kosong dari ${5 * LAYAR.length}`); cek(`semua layar terbaca pembaca layar, gerak ${gerak ? 'biasa' : 'dikurangi'}`, !kosong.length, kosong);
+    }
   } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); } potret('akhir');
   cek('tidak mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(simpanLog())); console.log(`\n${lolos.length} lolos, ${meleset.length} meleset`); process.exit(meleset.length ? 1 : 0);
 }

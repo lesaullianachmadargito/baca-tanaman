@@ -86,6 +86,8 @@ jobs:
           - { api: '36', gambar: '37.2', cara: rilis, apk: apk-rilis-coba }
           - { api: '35', gambar: '35', cara: dini, apk: apk-debug }
           - { api: '36', gambar: '37.2', cara: dini, apk: apk-debug }
+          - { api: '35', gambar: '35', cara: pembaca, apk: apk-debug }
+          - { api: '36', gambar: '37.2', cara: pembaca, apk: apk-debug }
           - { api: '34', gambar: '34', cara: bilah, apk: apk-webview-lama }
           - { api: '28', gambar: '28', cara: lama, apk: apk-debug }
           - { api: '24', gambar: '24', cara: lama, apk: apk-debug }
