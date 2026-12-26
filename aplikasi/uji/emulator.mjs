@@ -1,7 +1,7 @@
 /**
  * Menjalankan APK debug di Android tiruan dan memakainya seperti orang: mengetuk layar, memberi izin, mengetik, menekan tombol kembali.
  * Halamannya dibaca lewat DevTools milik WebView, tetapi semua ketukan dikirim lewat Android, supaya lapisan sistemnya ikut teruji.
- * Pakai: node uji/emulator.mjs <berkas.apk> <folder hasil> [penuh|bilah|lama]
+ * Pakai: node uji/emulator.mjs <berkas.apk> <folder hasil> [penuh|bilah|rilis|lama]
  */
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
 const [apk, folder, cara = 'penuh'] = process.argv.slice(2); const ID = 'id.bacatanaman.app'; fs.mkdirSync(folder, { recursive: true });
@@ -100,6 +100,23 @@ const cekBilah = async (nama, atas, bawah) => {
   cek(`ikon bilah terbaca: ${nama}`, /LIGHT_STATUS_BARS/.test(ikon) !== gelap(atas) && /LIGHT_NAVIGATION_BARS/.test(ikon) !== gelap(bawah), ikon);
 };
 const kodeWarna = { bunga: '#ffb3d1', putih: '#ffffff', malam: '#0a4a41' };
+if (cara === 'rilis') {
+  // APK rilis dipadatkan R8 dan tidak membuka DevTools, jadi hanya dipakai dan dibaca dari yang terlihat di layar, seperti pembaca layar.
+  const terlihat = (pola, batas = 40000) => sampai(`terlihat "${pola}"`, () => new RegExp(`(?:text|content-desc)="[^"]*(?:${pola})`, 'i').test(ui()), batas).then((v) => { if (v) cek(`terlihat "${pola}"`, true); return v; });
+  const tekan = async (pola) => {
+    const m = await sampai(`bisa ditekan "${pola}"`, () => [...ui().matchAll(/<node [^>]*>/g)].map((x) => x[0]).filter((n) => new RegExp(`(?:text|content-desc)="[^"]*(?:${pola})[^"]*"`, 'i').test(n)).map((n) => n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)).find((b) => b && b[3] > b[1] && b[4] > b[2]), 30000);
+    if (!m) return; sh('input', 'tap', (+m[1] + +m[3]) >> 1, (+m[2] + +m[4]) >> 1); await tunggu(1200);
+  };
+  try {
+    sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(6000); await bukaAplikasi(); await terlihat('Coba sentuh'); potret('perkenalan');
+    await tekan('^Lanjut'); await terlihat('menggerakkannya'); await tekan('^Lanjut'); await terlihat('Mau penjelasan'); await tekan('Mulai belajar'); await terlihat('Mulai dari sini'); await cekBilah('beranda rilis', kodeWarna.bunga, kodeWarna.putih);
+    await tekan('Mulai dari sini'); await terlihat('Daun disentuh'); await tekan('^Lanjut'); await terlihat('Denyutnya menjalar'); await tunggu(800);
+    const g = sh('dumpsys', Number(api) >= 31 ? 'vibrator_manager' : 'vibrator'); cek('getaran sampai ke sistem', g.includes(ID)); await kembali(); await terlihat('Daun disentuh'); await kembali(); await terlihat('Mulai dari sini|Lanjutkan');
+    await tekan('^Kamera$'); await terlihat('Potret satu daun'); await tekan('Nyalakan kamera'); await ketukSistem('permission_allow_foreground_only|While using|allow_button'); await terlihat('Ambil foto'); await tunggu(2500); potret('kamera');
+    await tekan('Ambil foto'); await terlihat('Foto lagi'); await terlihat('yakin'); potret('hasil'); await tekan('^Jurnal$|Foto lagi'); await terlihat('Potret satu daun|Ambil foto|Nyalakan kamera');
+  } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); } potret('akhir');
+  fs.writeFileSync(path.join(folder, 'layar-akhir.xml'), ui()); cek('tidak mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(simpanLog())); console.log(`\n${lolos.length} lolos, ${meleset.length} meleset`); process.exit(meleset.length ? 1 : 0);
+}
 if (cara === 'bilah') {
   // Android 14 ke bawah menggambar bilahnya dengan cara lain. WebView di gambarnya sedikit terlalu lama, jadi APK-nya dibuat menerima WebView lama.
   try {

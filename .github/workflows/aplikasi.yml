@@ -54,6 +54,13 @@ jobs:
         with:
           name: apk-debug
           path: aplikasi/android/app/build/outputs/apk/debug/app-debug.apk
+      # APK rilis dipadatkan R8, jadi diuji juga. Kuncinya dibuat di sini dan dibuang bersama mesinnya.
+      - run: node skrip/kunci.mjs && node skrip/apk.mjs && mv hasil/baca-tanaman-*.apk app-debug.apk
+        working-directory: aplikasi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-rilis-coba
+          path: aplikasi/app-debug.apk
       # Varian khusus uji: menerima WebView 113 bawaan gambar Android 14, supaya bilah sistemnya bisa diperiksa di sana
       - run: |
           sed -i 's/"minWebViewVersion": *114/"minWebViewVersion": 100/' app/src/main/assets/capacitor.config.json
@@ -76,6 +83,7 @@ jobs:
           - { api: '35', gambar: '35', cara: penuh, apk: apk-debug }
           - { api: '36', gambar: '37.2', cara: penuh, apk: apk-debug }
           - { api: '35', gambar: '35', cara: bilah, apk: apk-debug }
+          - { api: '36', gambar: '37.2', cara: rilis, apk: apk-rilis-coba }
           - { api: '34', gambar: '34', cara: bilah, apk: apk-webview-lama }
           - { api: '28', gambar: '28', cara: lama, apk: apk-debug }
           - { api: '24', gambar: '24', cara: lama, apk: apk-debug }
