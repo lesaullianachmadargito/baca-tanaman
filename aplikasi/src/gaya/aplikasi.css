@@ -15,7 +15,7 @@ html { scroll-behavior: auto; scroll-padding-top: calc(var(--sat) + var(--kepala
 body { min-height: 100dvh; font-size: 1.0625rem; line-height: 1.5; background: var(--dasar, var(--putih)); padding-inline: var(--sal) var(--sar); overscroll-behavior: none; }
 button, a, label, summary, input, select { touch-action: manipulation; }
 button, summary, label, .bilah, .kepala-layar, .tombol, img { user-select: none; -webkit-user-select: none; }
-img { -webkit-user-drag: none; }
+a, img { -webkit-user-drag: none; }
 h1 { font-size: 2.125rem; line-height: 0.98; letter-spacing: -0.045em; font-stretch: 116%; }
 h2 { font-size: 1.75rem; line-height: 1.02; letter-spacing: -0.042em; }
 h3 { font-size: 1.3125rem; line-height: 1.12; letter-spacing: -0.03em; }

@@ -74,7 +74,7 @@ const simpanLog = () => { const log = adb('logcat', '-d').toString(); if (/ANR i
 
 const api = sh('getprop', 'ro.build.version.sdk'); console.log(`Android API ${api}, WebView ${sh('dumpsys', 'package', 'com.google.android.webview').match(/versionName=(\S+)/)?.[1] ?? sh('dumpsys', 'package', 'com.android.webview').match(/versionName=(\S+)/)?.[1]}`);
 for (const k of ['window_animation_scale', 'transition_animation_scale']) sh('settings', 'put', 'global', k, '0'); // Aplikasi bawaan emulator sering tidak menjawab saat mesinnya sibuk, dan kotak pesannya menutupi aplikasi ini. Macetnya aplikasi ini sendiri diperiksa lewat log.
-sh('settings', 'put', 'global', 'hide_error_dialogs', '1'); adb('logcat', '-c'); adb('install', '-r', apk);
+sh('settings', 'put', 'global', 'hide_error_dialogs', '1'); adb('logcat', '-G', '16M'); adb('logcat', '-c'); adb('install', '-r', apk);
 // Ukuran layar HP murah. Tanpa GPU, layar penuh Pixel 6 terlalu berat digambar.
 if (cara !== 'lama') { sh('wm', 'size', '720x1600'); sh('wm', 'density', '280'); }
 // Sesaat sesudah menyala, Android masih sibuk sendiri dan semua aplikasi terasa macet
@@ -125,7 +125,7 @@ if (cara === 'dini') {
   const pencatat = `(() => {
     const c = (x) => { try { const a = JSON.parse(sessionStorage.getItem('__jejak') ?? '[]'); a.push([Math.round(performance.timeOrigin + performance.now()), location.pathname.split('/').pop(), x]); sessionStorage.setItem('__jejak', JSON.stringify(a)); } catch {} };
     c('mulai');
-    for (const n of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'pagehide', 'load']) addEventListener(n, (e) => c(n + ' ' + (e.target?.nodeName ?? '') + (/pointerdown|click/.test(n) ? \` di \${Math.round(e.clientX)},\${Math.round(e.clientY)} dari \${innerWidth}x\${innerHeight}, bilah mulai \${Math.round(document.querySelector('.bilah')?.getBoundingClientRect().top ?? -1)}\` : '')), true);
+    for (const n of ['pointerdown', 'pointerup', 'pointercancel', 'contextmenu', 'dragstart', 'click', 'pagehide', 'load']) addEventListener(n, (e) => c(n + ' ' + (e.target?.nodeName ?? '') + (/pointerdown|click/.test(n) ? \` di \${Math.round(e.clientX)},\${Math.round(e.clientY)} dari \${innerWidth}x\${innerHeight}, bilah mulai \${Math.round(document.querySelector('.bilah')?.getBoundingClientRect().top ?? -1)}\` : '')), true);
     new PerformanceObserver((d) => d.getEntries().forEach((x) => x.duration > 150 && c('sibuk ' + Math.round(x.duration) + ' ms sejak ' + Math.round(performance.timeOrigin + x.startTime)))).observe({ type: 'longtask', buffered: true });
   })()`;
   try {
@@ -140,6 +140,14 @@ if (cara === 'dini') {
     };
     for (const [jeda, baca] of [[0, false], [400, false], [1000, false], [2000, false], [0, true], [1000, true]]) await coba('kembali lalu Kamera', '/belajar/kenalan.html', () => sh('input', 'keyevent', '4'), kamera, '/kamera.html', jeda, baca);
     for (const [jeda, baca] of [[0, false], [600, false], [1500, false], [0, true]]) await coba('perkenalan lalu Mulai', '/mulai.html', () => js("([...document.querySelectorAll('.mulai-belajar')].at(-1).click(), 1)"), mulai, '/belajar/kenalan.html', jeda, baca);
+    // Jari yang menempel lama tetap menekan tombolnya, sekali saja. Tanpa penanganan khusus, Android mengubahnya menjadi seret tautan atau menu, lalu ketukannya hilang.
+    const tahan = async (nama, alamat, pilih, hasil, geserX = 0) => {
+      await buka(alamat); await js(`(document.querySelector(${JSON.stringify(pilih)}).scrollIntoView({ block: 'center' }), sessionStorage.removeItem('__jejak'), 1)`); await tunggu(400); const t = await letak(pilih); const x = t.x + geser.x; const y = t.y + geser.y;
+      sh('input', 'swipe', x, y, x + geserX, y, '1200'); await tunggu(2200); const jejak = (await js("JSON.parse(sessionStorage.getItem('__jejak') ?? '[]')")).map(([, h, x]) => `${h} ${x}`); const klik = jejak.filter((x) => / click /.test(x)).length; const v = await js(hasil);
+      if (geserX) cek(`${nama} ditahan lalu digeser, tidak menekan`, !v && klik === 0, jejak); else cek(`${nama} ditahan 1,2 detik, menekan sekali`, v && klik === 1, jejak);
+    };
+    await tahan('kartu pelajaran', '/index.html', '.lanjutkan', "location.pathname === '/belajar/kenalan.html'"); await tahan('kartu pelajaran', '/index.html', '.lanjutkan', "location.pathname === '/belajar/kenalan.html'", 160); await tahan('tab Kamera', '/index.html', 'a[href="/kamera.html"]', "location.pathname === '/kamera.html'");
+    await tahan('tombol Lanjut', '/belajar/kenalan.html', '.ke-depan', "document.querySelector('.langkah.kini')?.id === 'jalar'"); await tahan('pilihan Ahli', '/setelan.html', 'label:has(input[value=ahli])', "document.documentElement.dataset.tingkat === 'ahli'");
   } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); } potret('akhir');
   cek('tidak mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(simpanLog())); console.log(`\n${lolos.length} lolos, ${meleset.length} meleset`); process.exit(meleset.length ? 1 : 0);
 }

@@ -19,6 +19,14 @@ document.addEventListener('click', (e) => {
   pindah(a.href, (a.dataset.arah as 'maju') ?? 'maju');
 });
 
+// Tombol yang ditekan lama tetap bekerja saat dilepas, seperti di aplikasi Android lain. Chromium menganggapnya permintaan menu, lalu ketukannya hilang.
+let tekan: { e: HTMLElement; x: number; y: number; lama: boolean } | null = null;
+const tombolDari = (e: Event) => (e.target as Element | null)?.closest?.<HTMLElement>('a[href], button, summary, label') ?? null;
+addEventListener('pointerdown', (e) => { const t = e.isPrimary && e.pointerType !== 'mouse' ? tombolDari(e) : null; tekan = t && { e: t, x: e.clientX, y: e.clientY, lama: false }; }, true);
+addEventListener('contextmenu', (e) => { const t = tombolDari(e); if (!t) return; e.preventDefault(); if (tekan?.e === t) tekan.lama = true; }, true);
+addEventListener('pointercancel', () => (tekan = null), true);
+addEventListener('pointerup', (e) => { const t = tekan; tekan = null; if (t?.lama && t.e.isConnected && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 14) t.e.click(); }, true);
+
 const lembarTerbuka = () => [...document.querySelectorAll<HTMLElement>('[popover]')].filter((p) => p.matches(':popover-open')).at(-1);
 /** Urutan tombol kembali: tutup lembar, mundur satu langkah, naik ke layar induk, ke beranda, lalu ke layar utama HP. */
 export function mundur() {
