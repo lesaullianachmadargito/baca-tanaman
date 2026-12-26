@@ -25,6 +25,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            aplikasi/android/**/*.gradle
+            aplikasi/android/gradle/wrapper/gradle-wrapper.properties
+      # Maven Central sering menolak mesin GitHub karena alamatnya dipakai bersama. Cermin resmi milik Google dicoba lebih dulu.
+      - name: Pakai cermin Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/cermin.gradle <<'AKHIR'
+          def cermin = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          allprojects {
+              buildscript { repositories { google(); maven { url = cermin } } }
+              repositories { google(); maven { url = cermin } }
+          }
+          AKHIR
       - run: npm ci
       - run: npm ci
         working-directory: aplikasi
