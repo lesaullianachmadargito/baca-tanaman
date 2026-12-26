@@ -21,7 +21,7 @@ document.addEventListener('click', (e) => {
 
 // Tombol yang ditekan lama tetap bekerja saat dilepas, seperti di aplikasi Android lain. Chromium menganggapnya permintaan menu, lalu ketukannya hilang.
 let tekan: { e: HTMLElement; x: number; y: number; lama: boolean } | null = null;
-const tombolDari = (e: Event) => (e.target as Element | null)?.closest?.<HTMLElement>('a[href], button, summary, label') ?? null;
+const tombolDari = (e: Event) => (e.target as Element | null)?.closest?.<HTMLElement>('a[href], button, summary, input:is([type=radio], [type=checkbox], [type=file]), label') ?? null;
 addEventListener('pointerdown', (e) => { const t = e.isPrimary && e.pointerType !== 'mouse' ? tombolDari(e) : null; tekan = t && { e: t, x: e.clientX, y: e.clientY, lama: false }; }, true);
 addEventListener('contextmenu', (e) => { const t = tombolDari(e); if (!t) return; e.preventDefault(); if (tekan?.e === t) tekan.lama = true; }, true);
 addEventListener('pointercancel', () => (tekan = null), true);
