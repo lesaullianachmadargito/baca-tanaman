@@ -1,0 +1,80 @@
+name: Uji aplikasi Android
+on:
+  push:
+    branches: [main, aplikasi-android]
+    paths: ['aplikasi/**', 'src/**', 'public/**', '.github/workflows/aplikasi.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: aplikasi-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bangun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            aplikasi/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm ci
+        working-directory: aplikasi
+      - run: node --test uji/*.test.ts
+        working-directory: aplikasi
+      - run: npm run build && npm run salin
+        working-directory: aplikasi
+      - run: chmod +x gradlew && ./gradlew testDebugUnitTest assembleDebug --console=plain
+        working-directory: aplikasi/android
+      # APK percobaan ini ditandatangani dengan kunci debug sekali pakai. APK untuk pemakai ada di halaman Releases.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-debug
+          path: aplikasi/android/app/build/outputs/apk/debug/app-debug.apk
+  emulator:
+    needs: bangun
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 35, target: google_apis, cara: penuh }
+          - { api: 36, target: google_apis, cara: penuh }
+          - { api: 28, target: google_apis, cara: lama }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk-debug
+      - name: Nyalakan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene -camera-front emulated
+          script: node aplikasi/uji/emulator.mjs app-debug.apk hasil-uji ${{ matrix.cara }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: layar-api-${{ matrix.api }}
+          path: hasil-uji

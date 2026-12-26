@@ -1,0 +1,53 @@
+---
+import Pelajaran from '../../komponen/Pelajaran.astro';
+import Langkah from '../../komponen/Langkah.astro';
+import Tanaman from '../../komponen/Tanaman.astro';
+import Engsel from '../../komponen/Engsel.astro';
+import Kenapa from '../../../../src/components/Kenapa.astro';
+import Kutip from '../../../../src/components/Kutip.astro';
+import Arti from '../../../../src/components/Arti.astro';
+import Tanya from '../../../../src/components/Tanya.astro';
+import Batang from '../../../../src/components/Batang.astro';
+---
+<Pelajaran slug="kenalan" inti={['Daun putri malu menguncup karena <b>sinyal listrik</b>, bukan karena angin atau rasa malu.', 'Sinyalnya menjalar, lalu <b>engsel berisi air</b> di pangkal daun mengempis.', 'Es hanya menutup satu daun. Api mengirim <b>dua sinyal</b> yang menembus sampai batang.']}>
+  <Langkah id="sentuh" judul="Daun disentuh" gambar="malu-sentuh" alt="Jari menyentuh satu dari empat anak tangkai daun putri malu. Hanya anak daun di tangkai itu yang menguncup.">
+    <p>Putri malu tumbuh liar di pinggir jalan dan lapangan. Sentuh daunnya, ia menguncup.</p>
+    <p>Sel yang tersentuh menyalakan satu <Arti k="potensialaksi">denyut listrik</Arti>.</p>
+    <p class="ahli">Nama ilmiahnya <i>Mimosa pudica</i>. Saat disentuh, membran selnya mengalami depolarisasi: Ca²⁺ masuk, Cl⁻ keluar <Kutip k="klejchova2021" />.</p>
+    <Kenapa slot="tanya" tanya="Kenapa belajar dari putri malu?"><p>Tanaman lain juga mengirim sinyal seperti ini, hanya saja diam-diam. Pada putri malu akibatnya kelihatan.</p></Kenapa>
+  </Langkah>
+  <Langkah id="jalar" judul="Denyutnya menjalar" gambar="malu-jalar" alt="Semua anak daun sudah menguncup. Empat butir kuning berjalan di tangkai menuju batang, menggambarkan denyut listrik.">
+    <p>Denyut itu berjalan di tangkai, sejauh 5 sampai 19 mm setiap detik. Daun yang dilewati ikut menutup.</p>
+    <p class="ahli">5,5 mm per detik di poros anak daun setelah sentuhan <Kutip k="hagihara2022" />, 1,9 cm per detik di tangkai setelah air es <Kutip k="debakker2023" />.</p>
+  </Langkah>
+  <Langkah id="engsel" jenis="coba" judul="Engselnya kempis">
+    <p>Di pangkal daun ada <Arti k="pulvinus">engsel</Arti> berisi air. Tekan tombolnya untuk mengirim denyut ke sana.</p>
+    <Engsel slot="alat" />
+    <p slot="tanya" class="ahli">Sel di sisi bawah pulvinus melepas K⁺ dan Cl⁻. Air menyusul keluar, turgornya hilang <Kutip k="hagihara2020" />.</p>
+  </Langkah>
+  <Langkah id="bangun" judul="Terkulai, lalu bangun lagi" gambar="malu-kulai" alt="Daun putri malu yang sudah terkulai. Tangkainya jatuh ke bawah dan semua anak daunnya merapat.">
+    <p>Air perlahan masuk kembali ke engselnya. Tangkainya tegak lagi dalam 5 sampai 15 menit.</p>
+    <p class="ahli">Anak daunnya lebih cepat, 3 sampai 10 menit. Ion kembali lewat jalur yang lebih lambat, jadi membuka makan waktu jauh lebih lama daripada menutup <Kutip k="kellogg2025" />.</p>
+  </Langkah>
+  <Langkah id="es-api" jenis="coba" judul="Air es atau api?">
+    <p>Pilih satu, lalu ketuk salah satu daun. Mana yang membuat seluruh tanaman terkulai?</p>
+    <Tanaman slot="alat" lengkap />
+    <Kenapa slot="tanya" tanya="Kenapa es hanya menutup satu daun?"><p>Air es mengejutkan tanpa merusak. Denyutnya berhenti di pangkal daun, sebelum sampai ke batang.</p><p>Api memicu dua sinyal yang hampir bersamaan: denyut tadi, lalu sinyal luka. Gabungan keduanya cukup kuat untuk menembus batang <Kutip k="debakker2023" />.</p></Kenapa>
+  </Langkah>
+  <Langkah id="untung" jenis="tebak" judul="Terkulai itu mahal">
+    <p>Terkulai butuh tenaga dan membuat daun berhenti menangkap cahaya sebentar. Pasti ada gunanya.</p>
+    <Fragment slot="alat"><Tanya nama="k-malu" soal="Apa keuntungan terkulai bagi putri malu?" pilihan={[
+      { teks: 'Menghemat air saat siang', balasan: 'Itu gagasan yang masuk akal, tetapi bukan yang diuji di percobaan berikut. Lihat datanya di bawah.' },
+      { teks: 'Belalang makan lebih sedikit', benar: true, balasan: 'Daun yang tidak bisa bergerak kehilangan bobot sekitar dua kali lebih banyak, dan belalang bertahan lebih lama di sana.' },
+      { teks: 'Tidak ada, hanya kebetulan', balasan: 'Ada percobaan yang mengukurnya langsung. Lihat datanya di bawah.' },
+    ]} />
+    <div class="tunggu"><Batang judul="Bobot daun yang hilang dimakan belalang" satuan=" %" desimal={1} maks={52} grup={[
+      { nama: 'Gerak daun dihentikan dengan zat kimia', isi: [{ nama: 'Tidak bisa bergerak', v: 38.0, warna: 'variasi' }, { nama: 'Bisa bergerak', v: 18.9, warna: 'tinta' }] },
+      { nama: 'Gerak daun dihentikan dengan penyuntingan gen', isi: [{ nama: 'Tidak bisa bergerak', v: 30.7, warna: 'variasi' }, { nama: 'Bisa bergerak', v: 15.3, warna: 'tinta' }] },
+    ]}><b>Hasil pengukuran.</b> <Kutip k="hagihara2022" /></Batang></div></Fragment>
+  </Langkah>
+  <Langkah id="sakit" judul="Apakah ia merasa malu?" gambar="belalang" alt="Belalang hijau hinggap di atas daun yang ujungnya sudah habis dimakan.">
+    <p>Tidak ada buktinya. Tumbuhan tidak punya saraf maupun otak. Ia menangkap sentuhan dan menanggapinya, tanpa perlu merasakannya <Kutip k="draguhn2020" />.</p>
+    <p>Lalu dari mana datangnya listrik itu? Jawabannya di pelajaran berikutnya.</p>
+  </Langkah>
+</Pelajaran>

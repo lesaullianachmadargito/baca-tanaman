@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon bertema di Android 13 ke atas. Denyutnya berupa lubang, karena sistem hanya memakai bentuknya. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="56" android:pivotY="55" android:scaleX="0.88" android:scaleY="0.88" android:translateX="-1.500">
+        <path android:pathData="M29,79L35,71" android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M31,71C25,49 38,33 62,33c9,0 15,0.6 18.5,1.2c1.2,0.2 1.8,1 1.8,2.2c0,24 -13,40 -32,40c-8,0 -15,-1.800 -19.300,-5.400zM40.500,53.500a2.500,2.500 0,0 0,0 5h8.200l2.300,-5.600l4.300,12.900a2.400,2.400 0,0 0,4.500 0.200l3.400,-8.500h5.800a2.500,2.500 0,0 0,0 -5h-7.500a2.500,2.500 0,0 0,-2.300 1.600l-1.500,3.800l-4.400,-13a2.400,2.400 0,0 0,-4.500 -0.200l-4.300,8.800z" />
+    </group>
+</vector>

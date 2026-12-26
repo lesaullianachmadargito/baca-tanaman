@@ -1,0 +1,6 @@
+---
+import Aplikasi from '../layouts/Aplikasi.astro';
+import Ketepatan from '../../../src/components/kamera/Ketepatan.astro';
+---
+<Aplikasi judul="Seberapa tepat kameranya" latar="langit" kembali="/kamera.html"><div class="lebar-penuh"><Ketepatan /></div></Aplikasi>
+<style>.lebar-penuh { margin-inline: calc(var(--tepi) * -1); } .lebar-penuh :global(.tepat) { padding-block: 0.75rem 1rem; }</style>

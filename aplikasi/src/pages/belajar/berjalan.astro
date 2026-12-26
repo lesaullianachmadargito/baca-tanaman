@@ -1,0 +1,43 @@
+---
+import Pelajaran from '../../komponen/Pelajaran.astro';
+import Langkah from '../../komponen/Langkah.astro';
+import Kenapa from '../../../../src/components/Kenapa.astro';
+import Arti from '../../../../src/components/Arti.astro';
+import Tanya from '../../../../src/components/Tanya.astro';
+import Ambang from '../../../../src/components/jenis/Ambang.astro';
+import Jalur from '../../../../src/components/jenis/Jalur.astro';
+import Balapan from '../../../../src/components/jenis/Balapan.astro';
+---
+<Pelajaran slug="berjalan" inti={['Di bawah <b>ambang</b>, tidak ada denyut. Di atasnya, denyutnya selalu utuh.', 'Potensial aksi <b>berhenti</b> di jaringan mati. Sinyal luka bisa <b>menembusnya</b>.', 'Kecepatannya sangat beragam. Kebanyakan bisa kamu ikuti dengan mata.']}>
+  <Langkah id="domino" judul="Seperti barisan domino" gambar="domino" alt="Jari mendorong kartu domino pertama. Barisan domino berwarna mulai roboh satu per satu.">
+    <p>Dorongan pelan hanya menggoyang kartunya. Dorongan yang cukup merobohkan semuanya, dan robohnya selalu sama.</p>
+    <p>Denyut listrik tanaman bekerja dengan cara itu. Batas antara goyang dan roboh disebut <b>ambang</b>.</p>
+    <Kenapa slot="tanya" tanya="Apa gunanya ambang?"><p>Gangguan kecil jadi diabaikan. Tanaman tidak perlu menanggapi setiap tetes hujan atau hembusan angin.</p></Kenapa>
+  </Langkah>
+  <Langkah id="ambang" jenis="coba" judul="Cari ambangnya">
+    <p>Naikkan rangsangnya sedikit demi sedikit. Di satu titik semuanya berubah.</p>
+    <p class="ahli">Aturan ini disebut <i lang="en">all-or-none</i>: di atas ambang, tinggi denyut tidak lagi mengikuti kuatnya rangsang.</p>
+    <Ambang slot="alat" />
+  </Langkah>
+  <Langkah id="jalan" judul="Rintangan di tengah jalan" gambar="batang-belah" alt="Potongan batang tanaman. Di permukaannya terlihat lingkaran pembuluh: yang biru mengangkut air, yang kuning mengangkut gula.">
+    <p>Batang tanaman punya dua macam pembuluh. Yang biru mengangkut air, yang kuning mengangkut gula.</p>
+    <p>Apa yang terjadi pada sinyal kalau di tengah jalannya ada jaringan mati?</p>
+    <p class="ahli">Potensial aksi diteruskan oleh membran sel hidup di floem dan parenkim. Potensial variasi mengikuti sesuatu yang dibawa xilem: zat kimia, tekanan, atau gabungannya. Ini masih diperdebatkan.</p>
+    <Kenapa slot="tanya" tanya="Kenapa jaringan mati dijadikan ujian?"><p>Untuk tahu siapa yang sebenarnya berjalan. Kalau sinyal berhenti, ia butuh sel hidup untuk diteruskan. Kalau tetap lewat, ia dibawa sesuatu yang lain, misalnya air di dalam <Arti k="xilem">pembuluh kayu</Arti>.</p></Kenapa>
+  </Langkah>
+  <Langkah id="rintangan" jenis="coba" judul="Kirim dua sinyal">
+    <p>Tebak dulu, lalu kirim keduanya lewat tangkai yang sama.</p>
+    <Jalur slot="alat" />
+  </Langkah>
+  <Langkah id="balapan" jenis="coba" judul="Kecepatan sebenarnya">
+    <p>5,4 cm per menit sulit dibayangkan. Tekan mulai dan lihat di layarmu.</p>
+    <Balapan slot="alat" />
+  </Langkah>
+  <Langkah id="cek" jenis="tebak" judul="Satu soal">
+    <Tanya slot="alat" nama="j2" soal="Rangsang dua kali lebih kuat, tetapi tinggi sinyal di titik jauh tetap sama. Apa artinya?" pilihan={[
+      { teks: 'Alatnya rusak', balasan: 'Belum tentu. Ada jenis sinyal yang memang tingginya tetap setelah ambang terlewati.' },
+      { teks: 'Sinyalnya mengikuti aturan utuh atau tidak sama sekali', benar: true, balasan: 'Itu ciri potensial aksi. Kuatnya rangsang tidak dibawa oleh tinggi satu denyut.' },
+      { teks: 'Sinyalnya potensial variasi', balasan: 'Potensial variasi justru bertingkat, jadi ikut membesar saat lukanya lebih berat.' },
+    ]} />
+  </Langkah>
+</Pelajaran>

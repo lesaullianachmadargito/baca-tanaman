@@ -4,6 +4,8 @@ Media belajar interaktif tentang sinyal listrik tanaman, berbahasa Indonesia, un
 
 Situs: https://lesaullianachmadargito.github.io/baca-tanaman/
 
+Aplikasi Android, bekerja tanpa internet: [unduh APK](https://github.com/lesaullianachmadargito/baca-tanaman/releases/latest). Cara memasang dan kodenya ada di [`aplikasi`](aplikasi/README.md).
+
 ## Isi
 
 | Halaman | Yang bisa dicoba |

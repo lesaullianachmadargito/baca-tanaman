@@ -1,0 +1,44 @@
+---
+import Aplikasi from '../../layouts/Aplikasi.astro';
+import SatuSinyal from '../../komponen/SatuSinyal.astro';
+import Kenapa from '../../../../src/components/Kenapa.astro';
+import Kutip from '../../../../src/components/Kutip.astro';
+import TebakSinyal from '../../../../src/components/latihan/TebakSinyal.astro';
+import Triase from '../../../../src/components/mengukur/Triase.astro';
+import KameraGerak from '../../../../src/components/mengukur/KameraGerak.astro';
+import BacaRekaman from '../../../../src/components/mengukur/BacaRekaman.astro';
+import LabFlytrap from '../../../../src/components/kasus/LabFlytrap.astro';
+import Balapan from '../../../../src/components/jenis/Balapan.astro';
+import { LAB, type SlugLab } from '../../lib/pelajaran';
+export const getStaticPaths = () => LAB.map((l) => ({ params: { alat: l.slug }, props: { l } }));
+interface Props { l: (typeof LAB)[number] }
+const { l } = Astro.props; const s: SlugLab = l.slug; const latar = s === 'tebak' ? 'jingga' : s === 'gangguan' ? 'bunga' : 'putih';
+---
+<Aplikasi judul={l.nama} kembali="/lab.html" latar={latar}>
+  <div class:list={['isi-lab', { 'di-warna': latar !== 'putih', 'di-putih': latar === 'putih' }]} data-lab={s}>
+    {s === 'rasakan' && <Fragment>
+      <p>Pilih satu sinyal, tekan Rasakan, lalu pegang HP-mu. Getarannya mengikuti garis di grafik.</p>
+      <fieldset class="segmen pilih-sinyal"><legend class="sembunyi">Sinyal</legend><div class="isi"><label><input type="radio" name="sinyal" value="aksi" checked />Aksi</label><label><input type="radio" name="sinyal" value="variasi" />Variasi</label><label><input type="radio" name="sinyal" value="sistem" />Sistem</label></div></fieldset>
+      <div data-sinyal="aksi"><SatuSinyal k="aksi">Direkam di floem, pembuluh pengangkut gula <Kutip k="fromm2013" />, CC BY 3.0, dibaca ulang dari gambar.</SatuSinyal><p>Denyut pendek. Satu kali naik turun, lalu tenang lagi.</p></div>
+      <div data-sinyal="variasi" hidden><SatuSinyal k="variasi">Elektroda di permukaan, jadi arahnya terbalik <Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar.</SatuSinyal><p>Sinyal luka. Diam dulu, satu lonjakan, lalu gelombang yang panjang.</p></div>
+      <div data-sinyal="sistem" hidden><SatuSinyal k="sistem">Hiperpolarisasi digambar ke arah atas <Kutip k="yudina2023" />, CC BY 4.0, dibaca ulang dari gambar.</SatuSinyal><p>Menguat perlahan. Aslinya berlangsung setengah jam, di sini dipercepat.</p></div>
+      <Kenapa tanya="Apakah tanamannya juga bergetar?"><p>Tidak. Yang berubah tegangan listriknya. Getaran dipakai supaya bentuk garisnya bisa kamu rasakan: makin jauh garisnya dari keadaan tenang, makin kuat getarannya.</p></Kenapa>
+    </Fragment>}
+    {s === 'tebak' && <Fragment><p>Kamu hanya punya bentuk garis, jam, dan letak elektrodanya, sama seperti peneliti saat pertama membuka data.</p><p class="ahli">Mode Ahli: tanpa petunjuk.</p><TebakSinyal /></Fragment>}
+    {s === 'gangguan' && <Fragment><p>Tidak semua garis berasal dari tanaman. Putuskan satu per satu.</p><Triase /><Kenapa tanya="Kenapa harus dilatih?"><p>Garis dari kabel yang tersenggol bisa mirip sekali dengan sinyal tanaman. Peneliti pun memeriksa ini lebih dulu sebelum percaya pada rekamannya.</p></Kenapa></Fragment>}
+    {s === 'flytrap' && <Fragment><p>Pilih seberapa kuat dorongannya, lalu lihat denyutnya.</p><LabFlytrap /></Fragment>}
+    {s === 'balapan' && <Fragment><p>5,4 cm per menit sulit dibayangkan. Tekan mulai dan lihat di layarmu.</p><Balapan /></Fragment>}
+    {s === 'gerak' && <Fragment><p>Letakkan penggaris di samping daun putri malu, sandarkan HP supaya diam, rekam, lalu sentuh ujung daunnya. Belum punya video? Putar contohnya.</p><KameraGerak /><Kenapa tanya="Kenapa perlu penggaris?"><p>Video hanya tahu jumlah titik di layar. Penggaris memberi tahu berapa milimeter jarak aslinya, sehingga kecepatannya bisa dihitung.</p></Kenapa><Kenapa tanya="Kenapa gerak bisa menggantikan elektroda?"><p>Kamera tidak bisa melihat listrik. Tetapi anak daun putri malu menutup berurutan mengikuti sinyal yang lewat, paling lama sekitar 0,15 detik setelah kalsium di engselnya naik <Kutip k="hagihara2022" />.</p></Kenapa></Fragment>}
+    {s === 'rekaman' && <Fragment><p>Buka berkas dari alat apa pun. Aplikasi mencari perubahan yang menonjol, menaksir jenisnya, lalu memberi tahu cara membuktikannya.</p><BacaRekaman /><Kenapa tanya="Apa itu CSV dan WAV?"><p>CSV adalah tabel angka, keluaran umum alat perekam. WAV adalah berkas suara. Alat kelas seperti Plant SpikerBox menyimpan tegangan tanaman dalam bentuk ini.</p></Kenapa></Fragment>}
+  </div>
+  <script>
+    const d = [...document.querySelectorAll<HTMLElement>('[data-sinyal]')];
+    document.querySelectorAll<HTMLInputElement>('[name=sinyal]').forEach((m) => m.addEventListener('change', () => { d.forEach((x) => (x.hidden = x.dataset.sinyal !== m.value)); dispatchEvent(new Event('langkah')); }));
+  </script>
+</Aplikasi>
+<style>
+  .isi-lab { display: grid; gap: 1.25rem; padding-top: 0.5rem; } .isi-lab > :global(*) { min-width: 0; } [data-sinyal]:not([hidden]) { display: grid; gap: 1rem; }
+  .pilih-sinyal .isi { display: grid; grid-template-columns: repeat(3, 1fr); } .pilih-sinyal label { justify-content: center; min-height: 3rem; }
+  /* Berkas contoh dibuat untuk diunduh di peramban. Di aplikasi contohnya sudah bisa dibuka langsung. */
+  [data-lab='rekaman'] :global([data-unduh]) { display: none; }
+</style>

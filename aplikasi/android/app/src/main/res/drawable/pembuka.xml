@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layar pembuka untuk Android 7 sampai 11, diam. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group>
+        <path android:pathData="M29,82L36,74" android:strokeColor="#0F6B3C" android:strokeWidth="6" android:strokeLineCap="round" />
+        <path android:fillColor="#14804A" android:pathData="M31,75C25,53 38,37 62,37c9,0 15,0.6 18.5,1.2c1.2,0.2 1.8,1 1.8,2.2c0,24 -13,40 -32,40c-8,0 -15,-1.800 -19.300,-5.400z" />
+        <path android:pathData="M29,78L36,70" android:strokeColor="#14804A" android:strokeWidth="6" android:strokeLineCap="round" />
+        <path android:fillColor="#1F9E52" android:pathData="M31,71C25,49 38,33 62,33c9,0 15,0.6 18.5,1.2c1.2,0.2 1.8,1 1.8,2.2c0,24 -13,40 -32,40c-8,0 -15,-1.800 -19.300,-5.400z" />
+        <path android:pathData="M40.500,56H47L51,46.500L57.500,65L61.500,55H69" android:strokeColor="#FFE14A" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

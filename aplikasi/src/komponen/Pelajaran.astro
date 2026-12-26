@@ -1,0 +1,110 @@
+---
+/** Bingkai pelajaran: kepala dengan kemajuan, satu langkah di layar, dan tombol di jangkauan ibu jari. */
+import Aplikasi from '../layouts/Aplikasi.astro';
+import Ikon from './Ikon.astro';
+import Gambar from '../../../src/components/Gambar.astro';
+import { PELAJARAN, type SlugPelajaran } from '../lib/pelajaran';
+interface Props { slug: SlugPelajaran; inti: string[] }
+const { slug, inti } = Astro.props;
+const urut = PELAJARAN.findIndex((p) => p.slug === slug); const ini = PELAJARAN[urut]; const lanjut = PELAJARAN[urut + 1];
+---
+<Aplikasi judul={ini.nama} latar={ini.latar} kembali="/index.html" polos>
+  <div class="pelajaran" data-slug={slug}>
+    <header>
+      <a class="tutup" href="/index.html" data-arah="mundur" aria-label="Tutup pelajaran"><Ikon n="tutup" /></a>
+      <div class="maju" role="progressbar" aria-label={ini.nama} aria-valuemin="1"></div>
+      <button class="tingkat" type="button" aria-label="Kedalaman penjelasan"><span></span></button>
+    </header>
+    <main class="gulung" id="isi">
+      <slot />
+      <section class="langkah rangkum" id="rangkum" data-jenis="rangkum" tabindex="-1" aria-labelledby="rangkum-judul">
+        <div class="hadiah" aria-hidden="true"><Gambar n="daun-tunas" alt="" segera /></div>
+        <h2 id="rangkum-judul">Satu daun terbuka</h2>
+        <p class="kini-tahu">Sekarang kamu tahu:</p>
+        <ul role="list">{inti.map((t) => <li><Ikon n="cek" u={22} /><span set:html={t} /></li>)}</ul>
+        <div class="berikut">
+          {lanjut ? <a class="tombol utama lebar" href={`/belajar/${lanjut.slug}.html`}>Lanjut: {lanjut.nama}<Ikon n="maju" /></a> : <a class="tombol utama lebar" href="/lab.html" data-arah="tab"><Ikon n="labu" />Coba semuanya di Lab</a>}
+          <a class="tombol lebar pulang" href="/index.html" data-arah="mundur">Ke sulur belajar</a>
+        </div>
+      </section>
+    </main>
+    <footer><button class="tombol ke-belakang" type="button" aria-label="Langkah sebelumnya"><Ikon n="mundur" /></button><button class="tombol gelap-t ke-depan" type="button"><span>Lanjut</span><Ikon n="maju" /></button></footer>
+    <p class="roti" role="status" hidden></p>
+  </div>
+  <script is:inline>
+    // Langkah pertama dipilih sebelum layar digambar, supaya tidak berkedip
+    (() => {
+      const p = document.querySelector('.pelajaran'); const l = [...p.querySelectorAll('.langkah')]; const h = location.hash.slice(1); let i = l.findIndex((x) => x.id === h); if (i < 0 && h) i = l.indexOf(document.getElementById(h)?.closest('.langkah'));
+      if (i < 0) { try { const s = JSON.parse(localStorage.getItem('langkah') ?? '{}')[p.dataset.slug]; i = Number.isInteger(s) && s > 0 && s < l.length - 1 ? s : 0; } catch { i = 0; } }
+      l[i].classList.add('kini'); p.dataset.jenis = l[i].dataset.jenis; if (location.hash) history.replaceState(null, '', location.pathname);
+    })();
+  </script>
+  <script>
+    import { pasangTingkat } from '../lib/cangkang';
+    import { ketuk, latarBilah } from '../lib/perangkat';
+    import { tandaiSelesai, tulis, tulisLangkah } from '../lib/simpan';
+    const p = document.querySelector<HTMLElement>('.pelajaran')!; const slug = p.dataset.slug!; const gulung = p.querySelector<HTMLElement>('.gulung')!;
+    const langkah = [...p.querySelectorAll<HTMLElement>('.langkah')]; const bilah = p.querySelector<HTMLElement>('.maju')!; const depan = p.querySelector<HTMLButtonElement>('.ke-depan')!; const belakang = p.querySelector<HTMLButtonElement>('.ke-belakang')!; const roti = p.querySelector<HTMLElement>('.roti')!;
+    let i = langkah.findIndex((l) => l.classList.contains('kini'));
+    bilah.replaceChildren(...langkah.map(() => document.createElement('i'))); bilah.setAttribute('aria-valuemax', String(langkah.length));
+    const tenang = matchMedia('(prefers-reduced-motion: reduce)');
+    const tulisTombol = () => { const l = langkah[i]; const tanya = [...l.querySelectorAll<HTMLElement>('[data-tanya], [data-tebak]')]; const belum = l.dataset.jenis === 'tebak' && tanya.some((t) => !t.dataset.hasil); depan.querySelector('span')!.textContent = belum ? 'Lewati' : 'Lanjut'; depan.classList.toggle('gelap-t', !belum); };
+    const tampil = (ke: number, arah: 1 | -1 | 0) => {
+      langkah[i].classList.remove('kini', 'dari-kanan', 'dari-kiri'); i = ke; const l = langkah[i]; l.classList.add('kini'); if (arah) l.classList.add(arah > 0 ? 'dari-kanan' : 'dari-kiri');
+      p.dataset.jenis = l.dataset.jenis; gulung.scrollTop = 0; [...bilah.children].forEach((s, k) => s.classList.toggle('isi', k <= i)); bilah.setAttribute('aria-valuenow', String(i + 1)); bilah.setAttribute('aria-valuetext', `Langkah ${i + 1} dari ${langkah.length}`);
+      belakang.disabled = i === 0; tulisTombol(); if (arah) l.focus({ preventScroll: true });
+      latarBilah(getComputedStyle(p).backgroundColor.replace(/rgb\((\d+), (\d+), (\d+)\)/, (_, a, b, c) => '#' + [a, b, c].map((x) => (+x).toString(16).padStart(2, '0')).join('')));
+      dispatchEvent(new CustomEvent('langkah', { detail: l.id }));
+      if (l.id === 'rangkum') { tulisLangkah(slug, 0); if (tandaiSelesai(slug)) try { sessionStorage.setItem('baru', slug); } catch {} if (arah > 0) ketuk('tumbuh'); } else tulisLangkah(slug, i);
+    };
+    tampil(i, 0);
+    depan.addEventListener('click', () => { if (i < langkah.length - 1) { if (i < langkah.length - 2) ketuk('halus'); tampil(i + 1, 1); } });
+    belakang.addEventListener('click', () => i > 0 && tampil(i - 1, -1));
+    p.addEventListener('change', () => queueMicrotask(tulisTombol));
+    addEventListener('mundur', (e) => { if (i > 0) { e.preventDefault(); tampil(i - 1, -1); } });
+    // Tautan ke langkah lain di pelajaran yang sama
+    addEventListener('hashchange', () => { const tuju = document.getElementById(location.hash.slice(1)); const ke = langkah.findIndex((l) => tuju && l.contains(tuju)); if (ke >= 0 && ke !== i) tampil(ke, ke > i ? 1 : -1); const lipat = tuju?.closest('details'); if (lipat) { lipat.open = true; lipat.scrollIntoView({ block: 'start' }); } history.replaceState(null, '', location.pathname); });
+
+    // Santai atau Ahli
+    const akar = document.documentElement; const chip = p.querySelector<HTMLButtonElement>('.tingkat')!; let nanti = 0;
+    const tulisChip = () => { const a = akar.dataset.tingkat === 'ahli'; chip.querySelector('span')!.textContent = a ? 'Ahli' : 'Santai'; chip.setAttribute('aria-pressed', String(a)); };
+    tulisChip();
+    chip.addEventListener('click', () => {
+      const t = akar.dataset.tingkat === 'ahli' ? 'santai' : 'ahli'; pasangTingkat(t); tulis('tingkat', t); tulisChip(); ketuk('halus');
+      const baru = t === 'ahli' ? [...langkah[i].querySelectorAll<HTMLElement>('.ahli, details.dalam')].filter((e) => e.getClientRects().length) : [];
+      baru.forEach((e) => { e.classList.remove('baru'); void e.offsetWidth; e.classList.add('baru'); }); baru[0]?.scrollIntoView({ block: 'center', behavior: tenang.matches ? 'auto' : 'smooth' });
+      roti.textContent = t === 'santai' ? 'Mode Santai: bahasa sehari-hari, rincian dilipat.' : baru.length ? 'Mode Ahli: istilah, angka, dan nama peneliti ditampilkan.' : 'Mode Ahli aktif. Langkah ini tidak punya isi tambahan.';
+      roti.hidden = false; clearTimeout(nanti); nanti = window.setTimeout(() => (roti.hidden = true), 3200);
+    });
+  </script>
+</Aplikasi>
+<style is:global>
+  .pelajaran { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: var(--sat) var(--sar) 0 var(--sal); background: var(--putih); transition: background-color 260ms; }
+  .pelajaran[data-jenis='cerita'] > header, .pelajaran[data-jenis='coba'] { background: var(--latar); }
+  .pelajaran[data-jenis='cerita']::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--sat); background: var(--latar); }
+  .pelajaran[data-jenis='rangkum'] { background: var(--malam); color: var(--putih); }
+  .pelajaran .langkah:not(.kini) { display: none; }
+  .pelajaran .dari-kanan { animation: langkah-kanan 260ms cubic-bezier(0.2, 0.8, 0.2, 1); } .pelajaran .dari-kiri { animation: langkah-kiri 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes langkah-kanan { from { transform: translateX(3rem); opacity: 0; } } @keyframes langkah-kiri { from { transform: translateX(-3rem); opacity: 0; } }
+</style>
+<style>
+  header { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.35rem; padding: 0.25rem 0.75rem 0.4rem 0.35rem; transition: background-color 260ms; }
+  .tutup { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem; color: inherit; } .tutup:active { background: rgb(11 59 52 / 0.1); }
+  .maju { display: flex; gap: 4px; } .maju :global(i) { flex: 1; height: 0.5rem; border-radius: 4px; background: rgb(11 59 52 / 0.16); } .maju :global(i.isi) { background: var(--tinta); }
+  [data-jenis='rangkum'] .maju :global(i) { background: var(--kuning); }
+  .tingkat { position: relative; min-width: 4.6rem; min-height: 3rem; margin-left: 0.4rem; padding: 0; border: 0; background: none; cursor: pointer; } .tingkat span { display: grid; place-items: center; height: 2.1rem; padding-inline: 0.8rem; border-radius: 0.8rem; background: var(--putih); box-shadow: 0 3px 0 rgb(11 59 52 / 0.22), 0 0 0 1.5px rgb(11 59 52 / 0.12); font-size: 0.9375rem; font-weight: 700; transition: transform 100ms, box-shadow 100ms; } .tingkat:active span { transform: translateY(2px); box-shadow: 0 1px 0 rgb(11 59 52 / 0.22), 0 0 0 1.5px rgb(11 59 52 / 0.12); } .tingkat[aria-pressed='true'] span { background: var(--tinta); color: var(--kuning); box-shadow: 0 1px 0 #041f1b; }
+  [data-jenis='rangkum'] .tingkat { visibility: hidden; }
+  .gulung { position: relative; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; outline: none; }
+  footer { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; padding: 0.7rem var(--tepi) calc(var(--sab) + 0.6rem); background: inherit; box-shadow: 0 -2px 0 rgb(11 59 52 / 0.08); }
+  footer .tombol { min-height: 3.5rem; } .ke-belakang { width: 3.75rem; padding: 0; --kt: rgb(11 59 52 / 0.22); --k: var(--kabut); } [data-jenis='coba'] .ke-belakang { --k: var(--putih); } .ke-belakang:disabled { opacity: 0.4; }
+  .ke-depan { font-size: 1.1875rem; } .ke-depan:not(.gelap-t) { --k: var(--kabut); --kt: var(--garis); }
+  [data-jenis='rangkum'] footer { display: none; }
+  .roti { position: absolute; z-index: 5; left: 1rem; right: 1rem; bottom: calc(var(--sab) + 5.75rem); width: fit-content; margin-inline: auto; padding: 0.75rem 1.1rem; border-radius: 1rem; background: var(--tinta); color: var(--putih); font-size: 1rem; font-weight: 600; line-height: 1.35; text-align: center; animation: roti 260ms var(--loncat); } @keyframes roti { from { transform: translateY(1rem); opacity: 0; } }
+  .rangkum { display: grid; align-content: center; justify-items: center; gap: 0.6rem; min-height: 100%; padding: 0.5rem var(--tepi) calc(var(--sab) + 1rem); text-align: center; outline: none; }
+  .hadiah { width: min(44vw, 18dvh, 13rem); aspect-ratio: 1; display: grid; place-items: center; } .hadiah :global(img) { width: 100%; height: 100%; object-fit: contain; transform-origin: 18% 82%; }
+  .rangkum.dari-kanan { animation: none; } .rangkum.dari-kanan .hadiah :global(img) { animation: buka-daun 760ms var(--loncat) both; } @keyframes buka-daun { from { transform: rotate(-46deg) scale(0.18, 0.12); opacity: 0; } 40% { opacity: 1; } }
+  .rangkum h2 { font-size: 2.125rem; } .kini-tahu { color: #bfe0d8; font-weight: 600; }
+  ul { display: grid; gap: 0.7rem; width: 100%; max-width: 26rem; margin: 0.25rem 0 0.75rem; padding: 0; list-style: none; text-align: left; } li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; line-height: 1.4; } li :global(.ikon) { margin-top: 0.1rem; color: var(--kuning); }
+  .berikut { display: grid; gap: 0.6rem; width: 100%; max-width: 26rem; } .berikut .tombol { padding-inline: 1rem; } .pulang { --k: var(--malam-tua); --kt: #02211c; color: var(--putih); box-shadow: 0 var(--tebal) 0 var(--kt); }
+  @media (min-width: 40rem) { .gulung > :global(.langkah) { max-width: 40rem; margin-inline: auto; } footer { padding-inline: max(var(--tepi), calc(50vw - 20rem)); } }
+</style>

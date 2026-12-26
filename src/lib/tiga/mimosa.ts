@@ -129,6 +129,13 @@ export class Mimosa {
     this.batang.uWarna.value.copy(warna);
   }
 
+  /** Seluruh pot terguncang: semua daun tersentuh hampir bersamaan. */
+  guncang() {
+    this.asal = 0; this.jenis = 'sentuh'; this.mulai = this.jam; const warna = new T.Color(W.kuning);
+    this.daun.forEach((d, k) => { const awal = 0.05 * k; d.mundur = true; d.tiba = awal + 0.5; d.targetKulai = 1; d.tibaKulai = awal + 0.95; d.sinar.uWarna.value.copy(warna); d.sirip.forEach((s) => { s.sinar.uWarna.value.copy(warna); s.mundur = true; s.tiba = awal; }); });
+    this.batang.uWarna.value.copy(warna);
+  }
+
   get sibuk() { return this.mulai >= 0; }
   /** Detik sejak rangsangan terakhir, atau −1 bila tenang. */
   get umur() { return this.mulai < 0 ? -1 : this.jam - this.mulai; }

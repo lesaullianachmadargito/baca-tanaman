@@ -263,5 +263,51 @@ def buku():
     return dict(lebar=960, tinggi=820, arah=(0.15, -1, 0.72))
 
 
+# --- Untuk aplikasi Android ---
+def denyut(P, r, m, induk=None, z=0.0):
+    """Garis denyut timbul. Ruasnya dilebur menjadi satu benda, supaya tikungannya tidak berbayang dari dalam."""
+    lama = set(bpy.data.objects)
+    for (x, y), (x2, y2) in zip(P, P[1:]): kapsul((x, y, z), (x2, y2, z), r, m, induk=induk)
+    ruas = [o for o in bpy.data.objects if o not in lama and o.type == 'MESH']
+    bpy.context.view_layer.update(); bpy.ops.object.select_all(action='DESELECT')
+    for o in ruas: o.select_set(True)
+    bpy.context.view_layer.objects.active = ruas[0]; bpy.ops.object.join(); o = bpy.context.object
+    lebur = o.modifiers.new('lebur', 'REMESH'); lebur.mode = 'VOXEL'; lebur.voxel_size = r / 7; lebur.use_smooth_shade = True
+    halus = o.modifiers.new('halus', 'SMOOTH'); halus.iterations = 6; halus.factor = 0.5; return o
+
+
+@gambar
+def daun_tunas():
+    """Daun yang membuka di sulur belajar. Pangkalnya di kiri bawah, tempat ia menempel pada sulur."""
+    g = grup((0, 0, 0), (0, 0, 40)); tabung([(-0.5, -0.12, 0), (-0.2, -0.02, 0.05), (0.12, 0, 0.03)], 0.075, bahan('6cc63f', 0.45), 0.06, g)
+    daun(2.5, 1.65, 'daun', 'muda', lengkung=0.1, lipat=0.12, tebal=0.09, urat=5, induk=g); return dict(lebar=700, tinggi=700, arah=(0.05, -0.55, 1), lantai=None)
+
+
+@gambar
+def ikon_daun():
+    """Ikon aplikasi: daun mainan dengan garis denyut timbul."""
+    g = grup((0, 0, 0), (0, 0, 42)); tabung([(-0.42, -0.1, 0), (-0.15, -0.02, 0.06), (0.15, 0, 0.04)], 0.13, bahan('14804a', 0.4), 0.1, g)
+    daun(2.55, 2.2, 'daun', None, lengkung=0.05, lipat=0.05, tebal=0.24, induk=g, kasar=0.34)
+    p = grup((0.88, 0.8, 0.32), (4, -4, 0)); denyut([(-0.6, -0.08), (-0.34, -0.08), (-0.14, 0.44), (0.12, -0.5), (0.3, -0.08), (0.56, -0.08)], 0.1, bahan('kuning', 0.36, 0.12), p); return dict(lebar=1000, tinggi=1000, arah=(0.05, -0.5, 1), lantai=None)
+
+
+@gambar
+def jurnal():
+    g = grup((0, 0, 0), (0, 0, 9)); kotak((2.3, 3.0, 0.16), bahan('bunga', 0.42), (0, 0, 0.08), 0.12, induk=g); kotak((2.1, 2.82, 0.2), bahan('ffffff', 0.6), (0.06, 0, 0.22), 0.05, induk=g); kotak((2.3, 3.0, 0.14), bahan('bunga', 0.42), (0, 0, 0.37), 0.12, induk=g)
+    silinder(0.13, 3.0, bahan('ffb3d1', 0.4), (-1.13, 0, 0.22), 0.05, (90, 0, 0), g)
+    f = grup((0.16, 0.12, 0.47), (0, 0, -7), g); kotak((1.45, 1.75, 0.05), bahan('ffffff', 0.5), (0, 0, 0), 0.05, induk=f); kotak((1.22, 1.22, 0.03), bahan('b3e4ff', 0.5), (0, 0.16, 0.03), 0.03, induk=f)
+    daun(1.15, 0.72, 'daun', 'muda', induk=f, letak=(-0.42, -0.22, 0.08), putar=(0, -4, 42), tebal=0.05, urat=4, lengkung=0.12)
+    kotak((0.34, 0.9, 0.03), bahan('kuning', 0.5), (0.62, -1.24, 0.3), 0.01, (0, 0, 0), g); return dict(lebar=860, tinggi=860, arah=(0.18, -0.85, 1))
+
+
+@gambar
+def hp_getar():
+    g = grup((0, 0, 1.75), (0, 8, 0)); kotak((1.75, 0.24, 3.3), bahan('tinta', 0.3), bulat=0.24, induk=g); kotak((1.55, 0.05, 3.05), bahan('kuning', 0.35, 0.2), (0, -0.11, 0), 0.16, induk=g)
+    p = grup((0, -0.17, 0), (90, 0, 0), g); denyut([(-0.62, -0.06), (-0.34, -0.06), (-0.18, 0.5), (0.06, -0.55), (0.24, 0.1), (0.34, -0.06), (0.62, -0.06)], 0.06, bahan('tinta', 0.35), p)
+    for s_ in (1, -1):
+        for i, (d, h) in enumerate(((1.3, 0.75), (1.68, 0.5))): tabung([(s_ * d, 0, -h), (s_ * (d + 0.16), 0, 0), (s_ * d, 0, h)], 0.085 - 0.012 * i, bahan('bunga', 0.42), induk=g)
+    return dict(lebar=900, tinggi=860, arah=(0.12, -1, 0.14), lantai=0.0)
+
+
 for n in (nama.split(',') if nama != 'semua' else list(G)):
     t0 = time.time(); mulai(); o = G[n](); o.setdefault('contoh', CONTOH); t1 = time.time(); potret(os.path.join(ke, n + '.png'), **o); print('JADI', n, 'contoh', o['contoh'], 'bentuk %.0f d, potret %.0f d' % (t1 - t0, time.time() - t1), flush=True)

@@ -1,0 +1,61 @@
+---
+import Aplikasi from '../layouts/Aplikasi.astro';
+import Ikon from '../komponen/Ikon.astro';
+import { REPO } from '../lib/sumber';
+import versi from '../../package.json';
+---
+<Aplikasi judul="Setelan" kembali="/index.html" bantuan={false}>
+  <section>
+    <h2>Penjelasan</h2>
+    <fieldset class="segmen"><legend class="sembunyi">Kedalaman penjelasan</legend><div class="isi dua"><label><input type="radio" name="tingkat" value="santai" />Santai</label><label><input type="radio" name="tingkat" value="ahli" />Ahli</label></div></fieldset>
+    <p class="santai">Bahasa sehari-hari. Rincian dilipat dan sumber diringkas.</p><p class="ahli-teks">Istilah teknis, angka, dan nama penelitinya ditampilkan.</p>
+  </section>
+  <section>
+    <h2>Getaran</h2>
+    <label class="saklar"><span>Getarkan HP</span><input type="checkbox" role="switch" name="getaran" /></label>
+    <p class="kabar-getar" role="status"></p>
+    <button class="tombol coba" type="button"><Ikon n="getar" />Coba getarannya</button>
+  </section>
+  <section>
+    <h2>Tentang</h2>
+    <ul role="list" class="daftar">
+      <li><a href="/sumber.html"><Ikon n="buku" />Istilah dan sumber<Ikon n="maju" u={20} /></a></li>
+      <li><a href="/ketepatan.html"><Ikon n="kamera" />Seberapa tepat kameranya<Ikon n="maju" u={20} /></a></li>
+      <li><a href="/mulai.html"><Ikon n="ulang" />Lihat lagi layar pembuka<Ikon n="maju" u={20} /></a></li>
+    </ul>
+    <p>Aplikasi ini gratis, tanpa iklan, dan tanpa akun. Ia tidak meminta izin internet, jadi foto dan jurnalmu tidak bisa keluar dari HP. Kodenya terbuka di <a href={REPO}>GitHub</a>.</p>
+  </section>
+  <section>
+    <h2>Data di HP ini</h2>
+    <p class="isi-data">Kemajuan belajar dan jurnal daun hanya ada di sini. Kalau aplikasinya dihapus, datanya ikut hilang.</p>
+    <button class="tombol hapus" type="button" popovertarget="lembar-hapus"><Ikon n="hapus" />Hapus semua data</button>
+  </section>
+  <p class="versi">Baca Tanaman {versi.version}</p>
+  <div class="lembar" id="lembar-hapus" popover role="dialog" aria-labelledby="judul-hapus"><p class="judul" id="judul-hapus">Hapus semua data?</p><p>Kemajuan belajar dan semua foto di jurnal akan hilang. Ini tidak bisa dibatalkan.</p><div class="tombol-tumpuk"><button class="tombol bahaya lebar" type="button">Hapus semuanya</button><button class="tombol lebar" type="button" popovertarget="lembar-hapus" popovertargetaction="hide">Batal</button></div></div>
+  <script>
+    import { pasangTingkat, pindah } from '../lib/cangkang';
+    import { kosongkan, semuaCatatan } from '../lib/jurnal';
+    import { getarNyala, hentikan, kemampuan, ketuk, rasakan } from '../lib/perangkat';
+    import { baca, hapusSemua, tulis } from '../lib/simpan';
+    const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+    q<HTMLInputElement>(`[name=tingkat][value=${baca('tingkat', 'santai')}]`).checked = true;
+    document.querySelectorAll<HTMLInputElement>('[name=tingkat]').forEach((m) => m.addEventListener('change', () => { tulis('tingkat', m.value as 'santai'); pasangTingkat(m.value as 'santai'); ketuk('halus'); }));
+    const saklar = q<HTMLInputElement>('[name=getaran]'); const kabar = q('.kabar-getar'); const coba = q<HTMLButtonElement>('.coba'); saklar.checked = getarNyala();
+    const tulisKabar = async () => { const m = await kemampuan(); saklar.disabled = !m.getar; if (!m.getar) saklar.checked = false; coba.disabled = !m.getar || !getarNyala(); kabar.textContent = !m.getar ? 'HP ini tidak punya motor getar. Sinyalnya tetap bisa diikuti lewat titik kuning.' : m.kuat ? 'HP ini bisa mengatur kuat getarannya, jadi bentuk sinyalnya terasa halus.' : 'Motor getar HP ini hanya bisa nyala dan mati. Sinyal yang kuat terasa lebih rapat.'; };
+    tulisKabar(); saklar.addEventListener('change', () => { tulis('getaran', saklar.checked); if (!saklar.checked) hentikan(); tulisKabar(); ketuk('halus'); });
+    coba.addEventListener('click', () => rasakan(Array.from({ length: 60 }, (_, i) => (i < 6 ? 0 : Math.exp(-(i - 6) / 16) * (1 - Math.exp(-(i - 5) * 0.9))))));
+    semuaCatatan().then((c) => { if (c.length) q('.isi-data').textContent = `Kemajuan belajar dan ${c.length} catatan jurnal hanya ada di sini. Kalau aplikasinya dihapus, datanya ikut hilang.`; }, () => {});
+    q('.bahaya').addEventListener('click', async () => { await kosongkan().catch(() => {}); hapusSemua(); pindah('/mulai.html', 'mundur'); });
+  </script>
+</Aplikasi>
+<style>
+  section { display: grid; gap: 0.8rem; padding-block: 1.5rem; border-bottom: 1.5px solid var(--garis); } section:first-of-type { padding-top: 0.5rem; } h2 { font-size: 1.375rem; }
+  .dua { display: grid; grid-template-columns: 1fr 1fr; } .dua label { justify-content: center; min-height: 3.25rem; font-size: 1.0625rem; }
+  .ahli-teks { display: none; } :global(html[data-tingkat='ahli']) .ahli-teks { display: block; }
+  .saklar { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; font-size: 1.125rem; font-weight: 680; }
+  .saklar input { appearance: none; position: relative; width: 4rem; height: 2.35rem; border-radius: 1rem; background: var(--garis); box-shadow: inset 0 3px 0 rgb(11 59 52 / 0.14); transition: background-color 140ms; } .saklar input::after { content: ''; position: absolute; left: 0.25rem; top: 0.2rem; width: 1.85rem; height: 1.75rem; border-radius: 0.75rem; background: var(--putih); box-shadow: 0 3px 0 rgb(11 59 52 / 0.25); transition: transform 160ms var(--loncat); } .saklar input:checked { background: var(--tinta); } .saklar input:checked::after { transform: translateX(1.65rem); background: var(--kuning); box-shadow: 0 3px 0 var(--kuning-tua); } .saklar input:disabled { opacity: 0.45; }
+  .tombol { justify-self: start; } .coba, .hapus { --k: var(--kabut); }
+  .daftar { margin: 0 -0.5rem; padding: 0; list-style: none; } .daftar a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; min-height: 3.25rem; padding-inline: 0.5rem; border-radius: 1rem; font-weight: 650; text-decoration: none; } .daftar a:active { background: var(--kabut); }
+  .versi { padding-top: 1.25rem; color: var(--redup); font-size: 1rem; }
+  .tombol-tumpuk { display: grid; gap: 0.75rem; margin-top: 1.35rem; } .bahaya { --k: #c22a3f; --kt: #7f1626; color: var(--putih); }
+</style>

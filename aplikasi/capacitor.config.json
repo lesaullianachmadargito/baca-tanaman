@@ -1,0 +1,9 @@
+{
+  "appId": "id.bacatanaman.app",
+  "appName": "Baca Tanaman",
+  "webDir": "dist",
+  "backgroundColor": "#ffffff",
+  "server": { "errorPath": "perbarui.html" },
+  "android": { "minWebViewVersion": 114 },
+  "plugins": { "SystemBars": { "style": "LIGHT", "insetsHandling": "css", "initialViewportFitValueHint": "cover" } }
+}

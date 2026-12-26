@@ -30,7 +30,9 @@ export function jalankan(akar: HTMLElement) {
 
   // `pilihan` naik setiap kali pengguna memilih sumber gambar, `giliran` setiap kali isi bingkainya berganti. Pekerjaan yang nomornya sudah lewat berhenti sendiri.
   let pilihan = 0; let giliran = 0;
-  const GAGAL = 'Kamera pintar gagal dimuat. Periksa internetmu, lalu coba lagi.';
+  // Di aplikasi semua berkasnya sudah ada di HP, jadi pesannya tidak menyebut internet
+  const LURING = 'luring' in akar.dataset; const COBA = LURING ? 'Tutup aplikasinya, lalu buka lagi.' : 'Periksa internetmu, lalu coba lagi.';
+  const GAGAL = `Kamera pintar gagal dimuat. ${COBA}`;
   /** Foto yang sudah diambil dinilai lebih teliti daripada gambar langsung: enam potongan, satu per satu. Hasilnya null kalau fotonya sudah diganti. */
   const telaah = async (ini: number) => {
     const awal = performance.now(); const hasil = []; const s = foto.width;
@@ -51,9 +53,9 @@ export function jalankan(akar: HTMLElement) {
   async function nyala() {
     const pilih = ++pilihan; berhenti(); kabar(''); let ini: MediaStream;
     try { ini = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arah, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false }); }
-    catch (e) { if (pilih === pilihan) kabar((e as Error).name === 'NotAllowedError' ? 'Izin kamera ditolak. Kamu masih bisa memilih foto.' : 'Kamera tidak ditemukan. Pilih foto saja.'); return; }
+    catch (e) { if (pilih === pilihan) kabar((e as Error).name === 'NotAllowedError' ? LURING ? 'Izin kamera ditolak. Nyalakan di pengaturan HP, atau pilih foto.' : 'Izin kamera ditolak. Kamu masih bisa memilih foto.' : 'Kamera tidak ditemukan. Pilih foto saja.'); return; }
     if (pilih !== pilihan) { ini.getTracks().forEach((t) => t.stop()); return; }
-    aliran = ini; giliran++; video.srcObject = ini; video.hidden = false; try { await video.play(); } catch {} if (ini !== aliran) return;
+    akar.dispatchEvent(new CustomEvent('menyala')); aliran = ini; giliran++; video.srcObject = ini; video.hidden = false; try { await video.play(); } catch {} if (ini !== aliran) return;
     bacaan = null; akar.dataset.langsung = ''; akar.toggleAttribute('data-depan', arah === 'user'); delete akar.dataset.ada; bersih(); pilihCara('kondisi'); balik.disabled = false; tulisRana('Ambil foto', 'ambil'); q('.sesudah').hidden = true; q('.awal').hidden = false;
     try { await siapkan(); } catch { if (ini === aliran) kabar(GAGAL); return; }
     rata = null;
@@ -78,7 +80,8 @@ export function jalankan(akar: HTMLElement) {
     const ragu = b.yakin === 'rendah' && b.kelas !== 'bukan'; q('.nama-kondisi').textContent = ragu ? 'Belum bisa dipastikan' : t.nama; q('.yakin').dataset.n = String(n); q('.yakin b').textContent = kata;
     q('.makna').textContent = ragu ? `Tebakan terdekatnya: ${t.nama.toLowerCase()}. Potret lebih dekat, dengan cahaya rata dan satu daun saja.` : t.isi; q('.cek span').textContent = t.cek; q('[data-aksi=ke-sinyal]').hidden = q('[data-aksi=sorot]').hidden = b.kelas === 'bukan';
     q('.batang').replaceChildren(...b.urut.map(({ kelas, peluang }) => { const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = KONDISI[kelas].nama; const i = document.createElement('i'); i.style.setProperty('--p', String(peluang)); const c = document.createElement('span'); c.textContent = `${Math.round(peluang * 100)}%`; li.append(a, i, c); return li; }));
-    if (innerWidth < 992) q('.sesudah').scrollIntoView({ block: 'nearest', behavior: tenang.matches ? 'auto' : 'smooth' });
+    if (innerWidth < 992 && !LURING) q('.sesudah').scrollIntoView({ block: 'nearest', behavior: tenang.matches ? 'auto' : 'smooth' });
+    akar.dispatchEvent(new CustomEvent('dinilai', { detail: { kelas: b.kelas, yakin: b.yakin, ragu, foto } }));
   }
   function sorot(nyala: boolean) {
     akar.toggleAttribute('data-sorot', nyala); q('[data-aksi=sorot]').setAttribute('aria-pressed', String(nyala)); l.clearRect(0, 0, N, N); if (!nyala || !bacaan) return;
@@ -122,7 +125,7 @@ export function jalankan(akar: HTMLElement) {
 
   // --- Kendali ---
   const AKSI: Record<string, () => void> = { mulai: () => nyala(), ambil: () => { pilihan++; pakai(video, video.videoWidth, video.videoHeight); }, balik: () => { arah = arah === 'user' ? 'environment' : 'user'; nyala(); }, 'ke-sinyal': () => { pilihCara('sinyal'); keFoto(); }, sorot: () => { sorot(!akar.hasAttribute('data-sorot')); if (akar.hasAttribute('data-sorot')) keFoto(); }, ulang: () => { putar(); keFoto(); } };
-  akar.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-aksi],[data-foto]'); if (!b) return; if (b.dataset.foto) { q<HTMLInputElement>('[name=panjang]').value = b.dataset.panjang!; tulisPanjang(); const pilih = ++pilihan; fetch(b.dataset.foto).then((x) => { if (!x.ok) throw new Error(String(x.status)); return x.blob(); }).then((x) => berkas(x, pilih), () => { if (pilih === pilihan) kabar('Foto contoh gagal dimuat. Periksa internetmu, lalu coba lagi.'); }); } else AKSI[b.dataset.aksi!]?.(); });
+  akar.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-aksi],[data-foto]'); if (!b) return; if (b.dataset.foto) { q<HTMLInputElement>('[name=panjang]').value = b.dataset.panjang!; tulisPanjang(); const pilih = ++pilihan; fetch(b.dataset.foto).then((x) => { if (!x.ok) throw new Error(String(x.status)); return x.blob(); }).then((x) => berkas(x, pilih), () => { if (pilih === pilihan) kabar(`Foto contoh gagal dimuat. ${COBA}`); }); } else AKSI[b.dataset.aksi!]?.(); });
   q<HTMLInputElement>('input[type=file]').addEventListener('change', (e) => { const m = e.target as HTMLInputElement; if (m.files?.[0]) berkas(m.files[0], ++pilihan); m.value = ''; });
   const tulisPanjang = () => { q<HTMLOutputElement>('.geseran output').textContent = `${q<HTMLInputElement>('[name=panjang]').value} cm`; };
   q('[name=panjang]').addEventListener('input', () => { tulisPanjang(); if (mulai >= 0) putar(); });
@@ -133,4 +136,10 @@ export function jalankan(akar: HTMLElement) {
   elektroda.addEventListener('pointerdown', (e) => { elektroda.setPointerCapture(e.pointerId); cancelAnimationFrame(bingkai); }); elektroda.addEventListener('pointermove', (e) => { if (elektroda.hasPointerCapture(e.pointerId)) pindah(...(posisi(e) as [number, number])); }); elektroda.addEventListener('pointerup', () => putar());
   elektroda.addEventListener('keydown', (e) => { const p = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (!p) return; e.preventDefault(); pindah((ujung % N) + p[0], Math.floor(ujung / N) + p[1]); putar(); });
   addEventListener('pagehide', berhenti);
+  // Kamera tidak dibiarkan menyala di latar belakang. Begitu halaman terlihat lagi, ia dinyalakan ulang, kecuali pengguna sudah memilih foto.
+  let tertunda = -1;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (aliran) { tertunda = pilihan; berhenti(); } }
+    else if (tertunda === pilihan) { tertunda = -1; nyala(); }
+  });
 }

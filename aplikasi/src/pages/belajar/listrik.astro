@@ -1,0 +1,61 @@
+---
+import Pelajaran from '../../komponen/Pelajaran.astro';
+import Langkah from '../../komponen/Langkah.astro';
+import Kenapa from '../../../../src/components/Kenapa.astro';
+import Kutip from '../../../../src/components/Kutip.astro';
+import Arti from '../../../../src/components/Arti.astro';
+import Tanya from '../../../../src/components/Tanya.astro';
+import Banding from '../../../../src/components/Banding.astro';
+import Penggaris from '../../../../src/components/dasar/Penggaris.astro';
+import DuaGaya from '../../../../src/components/dasar/DuaGaya.astro';
+import LangkahAksi from '../../../../src/components/dasar/LangkahAksi.astro';
+---
+<Pelajaran slug="listrik" inti={['Tiap sel seperti <b>baterai kecil</b>: bagian dalamnya lebih negatif daripada luarnya.', 'Yang berpindah <b>ion</b>, butiran garam bermuatan, bukan elektron seperti di kabel.', 'Satu denyut listrik disebut <b>potensial aksi</b>. Tanaman punya, padahal tidak punya saraf.']}>
+  <Langkah id="baterai" judul="Setiap sel seperti baterai kecil" gambar="baterai" alt="Baterai dan satu sel tanaman berdiri berdampingan. Selnya berbentuk kotak dengan dinding hijau tebal, inti ungu, dan kantong air biru besar di tengahnya.">
+    <p>Tidak ada baterai di dalam daun. Yang ada garam, selaput tipis, dan pompa yang bekerja tanpa henti.</p>
+    <p>Hasilnya, bagian dalam sel hampir selalu lebih negatif daripada luarnya. Selisih itulah tegangannya.</p>
+    <Kenapa slot="tanya" tanya="Kenapa memegang tanaman tidak kesetrum?"><p>Tegangannya hanya sekitar 0,1 sampai 0,2 volt, dan arusnya sangat lemah. Tubuhmu tidak bisa merasakannya.</p></Kenapa>
+    <Kenapa slot="tanya" tanya="Kenapa harus mulai dari sel?"><p>Sinyal listrik tanaman adalah perubahan tegangan di sel-selnya. Kalau kamu tahu tegangannya saat tenang, sinyal tinggal dibaca sebagai perubahannya.</p></Kenapa>
+  </Langkah>
+  <Langkah id="penggaris" jenis="coba" judul="Sekecil apa tegangannya?" dalam="Istilah dan cara mengukurnya">
+    <p>Pilih satu, lalu bandingkan dengan benda yang kamu kenal.</p>
+    <p class="ahli">Pada contoh di bawah, potensial istirahatnya −116 sampai −234 mV. Pompa H⁺-ATPase membuatnya sering lebih negatif daripada tegangan imbang K⁺ <Kutip k="klejchova2021" />.</p>
+    <Penggaris slot="alat" />
+    <div slot="dalam" class="alur"><p>Selisih ini disebut <b>potensial membran</b>. Nilainya saat sel tenang disebut <b>potensial istirahat</b>. Peneliti mengukurnya dengan menusukkan elektroda sangat halus ke dalam sel, lalu membandingkannya dengan cairan di luar.</p><p>Tegangannya dijaga oleh pompa H⁺ yang memakai ATP. Kalau tenaganya habis, tegangan selnya ikut menyusut.</p></div>
+  </Langkah>
+  <Langkah id="gaya" jenis="coba" judul="Dua gaya yang saling menahan" dalam="Uji pemahaman: kalium dinaikkan">
+    <p>Di dalam air, garam terpecah menjadi butiran bermuatan listrik yang disebut <Arti k="ion">ion</Arti>. Ion didorong oleh jumlahnya dan ditarik oleh muatannya.</p>
+    <p class="ahli">Titik imbangnya mengikuti persamaan Nernst. Untuk K⁺: E = 58 mV × log₁₀ (jumlah di luar ÷ jumlah di dalam).</p>
+    <DuaGaya slot="alat" />
+    <Kenapa slot="tanya" tanya="Kenapa dua gaya ini penting?"><p>Keduanya menentukan ke mana ion bergerak begitu pintu di selaput sel terbuka. Setelah ini, denyut di langkah berikutnya tidak lagi terlihat seperti sulap.</p></Kenapa>
+    <Tanya slot="dalam" nama="gaya-tanya" soal="Kalium di luar sel naik dari 1 menjadi 10 mM. Apa yang terjadi pada tegangan imbang kalium?" pilihan={[
+      { teks: 'Makin negatif', balasan: 'Coba geser penggeser pada langkah 3. Selisih jumlah mengecil, jadi dorongan keluar melemah dan tarikan yang dibutuhkan untuk menahannya juga lebih kecil.' },
+      { teks: 'Kurang negatif', benar: true, balasan: 'Selisih jumlah mengecil dari 100 kali menjadi 10 kali, sehingga tegangan imbangnya bergeser dari −116 ke −58 mV.' },
+      { teks: 'Tidak berubah', balasan: 'Tegangan imbang bergantung pada perbandingan jumlah di luar dan di dalam. Kalau perbandingannya berubah, tegangannya ikut berubah.' },
+    ]} />
+  </Langkah>
+  <Langkah id="denyut" jenis="coba" judul="Satu denyut, empat tahap">
+    <p>Begitu rangsangnya cukup kuat, ion menyeberang dalam urutan yang tetap. Lonjakan yang muncul disebut <b>potensial aksi</b>.</p>
+    <LangkahAksi slot="alat" />
+    <Kenapa slot="tanya" tanya="Kenapa namanya potensial aksi?"><p>Potensial berarti tegangan. Aksi berarti sel sedang mengirim sinyal. Lawannya potensial istirahat, yaitu tegangan saat sel tenang.</p></Kenapa>
+    <Kenapa slot="tanya" tanya="Apa bedanya dengan listrik di kabel?"><p>Di kabel yang mengalir elektron. Di tanaman yang berpindah ion: menyeberangi selaput sel, lalu bergeser sedikit ke sel tetangga. Yang menjalar jauh adalah perubahannya, dari satu sel ke sel berikutnya.</p></Kenapa>
+  </Langkah>
+  <Langkah id="saraf" judul="Mirip saraf, tetapi bukan saraf" gambar="saraf" alt="Di atas, satu sel saraf merah muda dengan ekor biru panjang. Di bawah, enam sel tanaman berjajar, dan satu di antaranya menyala kuning." dalam="Bandingkan baris demi baris">
+    <p>Tumbuhan tidak punya saraf atau otak. Sinyal listriknya bukan bukti bahwa ia merasa sakit <Kutip k="draguhn2020" />.</p>
+    <Kenapa slot="tanya" tanya="Kenapa butuh sinyal kalau tidak punya otak?"><p>Supaya bagian yang jauh ikut bersiap. Pada Arabidopsis, tumbuhan kecil kerabat sawi, daun yang belum terluka membuat hormon pertahanan setelah menerima sinyal dari daun yang terluka <Kutip k="mousavi2013" />. Itu cukup dikerjakan sel, tanpa otak.</p></Kenapa>
+    <Fragment slot="dalam"><Banding keterangan="Perbandingan potensial aksi tumbuhan dan saraf hewan" kolom={['Tumbuhan', 'Saraf hewan']} baris={[
+      ['Yang menaikkan tegangan', 'Klorida keluar, dipicu kalsium', 'Natrium masuk'],
+      ['Yang menurunkannya lagi', 'Kalium keluar, dibantu pompa H⁺', 'Kalium keluar'],
+      ['Lama satu denyut', 'Lebih dari 10 detik pada Arabidopsis, sekitar 1 detik pada Venus flytrap', 'Sekitar 0,001 detik'],
+      ['Kecepatan rambat', 'Sekitar 1 mm per detik pada Arabidopsis', 'Sekitar 1 m per detik, bisa jauh lebih cepat'],
+      ['Akibat pada sel', 'Garam ikut keluar, tekanan air di sel bisa turun', 'Garam yang hilang sangat sedikit'],
+    ]} /><p class="asal">Sumber: <Kutip penuh k={['klejchova2021', 'cuin2018', 'hedrich2023']} /></p></Fragment>
+  </Langkah>
+  <Langkah id="klorida" jenis="tebak" judul="Satu soal">
+    <Tanya slot="alat" nama="saraf-tanya" soal="Kenapa keluarnya klorida justru menaikkan tegangan di dalam sel?" pilihan={[
+      { teks: 'Klorida bermuatan negatif, jadi bagian dalam kehilangan muatan negatif', benar: true, balasan: 'Kehilangan muatan negatif sama akibatnya dengan mendapat muatan positif: tegangan di dalam sel naik.' },
+      { teks: 'Klorida mendorong natrium masuk ke dalam sel', balasan: 'Natrium berperan pada saraf hewan. Pada potensial aksi tumbuhan, peran itu dipegang klorida yang keluar.' },
+      { teks: 'Klorida bermuatan positif', balasan: 'Perhatikan tandanya: Cl⁻ bermuatan negatif.' },
+    ]} />
+  </Langkah>
+</Pelajaran>

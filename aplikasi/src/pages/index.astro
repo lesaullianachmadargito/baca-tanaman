@@ -1,0 +1,79 @@
+---
+import Aplikasi from '../layouts/Aplikasi.astro';
+import Ikon from '../komponen/Ikon.astro';
+import Tanaman from '../komponen/Tanaman.astro';
+import Gambar from '../../../src/components/Gambar.astro';
+import { PELAJARAN } from '../lib/pelajaran';
+const N = PELAJARAN.length; const X = (i: number) => (i % 2 === 0 ? 21 : 79);
+const ruas = PELAJARAN.map((_, i) => { const [x0, y0] = i ? [X(i - 1), i * 100 - 50] : [50, -72]; const [x1, y1] = [X(i), i * 100 + 50]; const t = (y1 - y0) / 2; return `M${x0} ${y0}C${x0} ${y0 + t} ${x1} ${y1 - t} ${x1} ${y1}`; });
+---
+<Aplikasi judul="Baca Tanaman" latar="bunga" tab="belajar" bantuan={false}>
+  <script is:inline slot="kepala">try { if (localStorage.getItem('mulai') !== 'true') location.replace('/mulai.html'); } catch {}</script>
+  <header class="atas"><div><h1>Baca Tanaman</h1><p class="hitungan">Belum ada daun yang terbuka</p></div><a class="ke-setelan" href="/setelan.html" aria-label="Setelan"><Ikon n="setelan" u={26} /></a></header>
+  <Tanaman ajakan="Ketuk satu daunnya" />
+  <section class="dinding" aria-labelledby="judul-sulur">
+    <a class="tombol utama lebar lanjutkan" href="/belajar/kenalan.html"><span class="teks"><small>Mulai dari sini</small><b>{PELAJARAN[0].nama}</b></span><Ikon n="putar" u={28} /></a>
+    <h2 class="sembunyi" id="judul-sulur">Sulur belajar</h2>
+    <ol class="sulur" style={`--n:${N}`}>
+      <svg viewBox={`0 0 100 ${N * 100}`} preserveAspectRatio="none" aria-hidden="true">
+        {ruas.map((d) => <g class="ruas"><path class="tepi" d={d} /><path class="badan" d={d} /><path class="kilap" d={d} /></g>)}
+      </svg>
+      <span class="denyut" aria-hidden="true"></span>
+      {PELAJARAN.map((p, i) => (
+        <li class:list={[`l-${p.latar}`, i % 2 ? 'kanan' : 'kiri']} data-slug={p.slug} style={`--i:${i}`}>
+          <a href={`/belajar/${p.slug}.html`}>
+            <span class="daun" aria-hidden="true"><Gambar n="daun-tunas" alt="" segera /></span>
+            <span class="ubin"><img src={`/gambar/${p.gambar}.webp`} alt="" loading={i > 2 ? 'lazy' : 'eager'} decoding="async" /><span class="cek"><Ikon n="cek" u={20} /></span></span>
+            <span class="label"><b>{p.nama}</b><small><span class="menit">{p.menit} menit</span><span class="tahap" hidden></span></small></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <script is:inline>
+    // Keadaan sulur dipasang sebelum layar digambar
+    (() => {
+      const ambil = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
+      const selesai = ambil('selesai', []); const langkah = ambil('langkah', {}); const li = [...document.querySelectorAll('.sulur li')]; const ruas = [...document.querySelectorAll('.ruas')];
+      const n = li.filter((x) => selesai.includes(x.dataset.slug)).length; const tengah = li.find((x) => !selesai.includes(x.dataset.slug) && langkah[x.dataset.slug] > 0); const berikut = tengah ?? li.find((x) => !selesai.includes(x.dataset.slug));
+      let hidup = true; li.forEach((x, i) => { const s = selesai.includes(x.dataset.slug); x.classList.toggle('selesai', s); x.classList.toggle('berikut', x === berikut); if (x === berikut) x.querySelector('a').setAttribute('aria-current', 'step'); ruas[i].classList.toggle('hidup', hidup); hidup &&= s; if (s) { x.querySelector('.menit').hidden = true; const t = x.querySelector('.tahap'); t.hidden = false; t.textContent = 'Selesai'; } else if (langkah[x.dataset.slug] > 0) { x.querySelector('.menit').hidden = true; const t = x.querySelector('.tahap'); t.hidden = false; t.textContent = 'Sedang dipelajari'; } });
+      document.querySelector('.hitungan').textContent = n === 0 ? 'Belum ada daun yang terbuka' : n === li.length ? 'Semua daun sudah terbuka' : `${n} dari ${li.length} daun terbuka`;
+      const l = document.querySelector('.lanjutkan'); if (berikut) { l.href = berikut.querySelector('a').getAttribute('href'); l.querySelector('small').textContent = tengah ? 'Lanjutkan' : n ? 'Berikutnya' : 'Mulai dari sini'; l.querySelector('b').textContent = berikut.querySelector('b').textContent; } else { l.href = '/lab.html'; l.dataset.arah = 'tab'; l.querySelector('small').textContent = 'Semua pelajaran selesai'; l.querySelector('b').textContent = 'Main di Lab'; }
+    })();
+  </script>
+  <script>
+    // Denyut kuning berjalan dari daun yang baru terbuka ke pelajaran berikutnya
+    const ol = document.querySelector<HTMLElement>('.sulur')!; const titik = ol.querySelector<HTMLElement>('.denyut')!; const li = [...ol.querySelectorAll<HTMLElement>('li')]; let baru: string | null = null; try { baru = sessionStorage.getItem('baru'); sessionStorage.removeItem('baru'); } catch {}
+    const ke = li.findIndex((x) => x.classList.contains('berikut')); const dari = baru ? li.findIndex((x) => x.dataset.slug === baru) : -1;
+    if (dari >= 0) { li[dari].classList.add('baru-buka'); li[dari].scrollIntoView({ block: 'center' }); }
+    if (ke >= 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const ruas = ol.querySelectorAll<SVGPathElement>('.badan')[ke]; const L = ruas.getTotalLength(); const N = li.length;
+      const jalan = () => { const t0 = performance.now(); titik.hidden = false; titik.classList.add('nyala'); const satu = (t: number) => { const f = Math.min(1, (t - t0) / 1300); const q = ruas.getPointAtLength(L * f); titik.style.left = `${q.x}%`; titik.style.top = `${(q.y / (N * 100)) * 100}%`; if (f < 1) requestAnimationFrame(satu); else { titik.classList.remove('nyala'); li[ke].classList.add('sampai'); } }; requestAnimationFrame(satu); };
+      new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); setTimeout(jalan, dari >= 0 ? 750 : 350); }, { threshold: 0.6 }).observe(li[ke]);
+    }
+  </script>
+</Aplikasi>
+<style>
+  .atas { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; position: relative; z-index: 2; margin-right: -0.6rem; }
+  h1 { font-size: 1.5rem; line-height: 1.1; } .hitungan { font-size: 1rem; line-height: 1.35; }
+  .ke-setelan { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem; } .ke-setelan:active { background: rgb(11 59 52 / 0.1); }
+  .dinding { position: relative; margin: 1.35rem calc(var(--tepi) * -1) calc((var(--sab) + var(--bilah) + 2rem) * -1); padding: 0 var(--tepi) calc(var(--sab) + var(--bilah) + 1.5rem); background: linear-gradient(transparent 2.2rem, var(--putih) 0); }
+  .lanjutkan { position: relative; z-index: 2; justify-content: space-between; min-height: 4.4rem; padding: 0.7rem 1.35rem; text-align: left; --tebal: 7px; } .teks { display: grid; gap: 0.15rem; } .teks small { font-size: 0.9375rem; font-weight: 600; } .teks b { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.025em; }
+  .sulur { position: relative; max-width: 26rem; height: calc(var(--n) * 8.75rem); margin: 0 auto; padding: 0; list-style: none; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .sulur > svg path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .tepi { stroke: #c3d8d1; stroke-width: 13; } .badan { stroke: #dcebe5; stroke-width: 9; } .kilap { stroke: none; }
+  .hidup .tepi { stroke: #14804a; } .hidup .badan { stroke: #2fb163; } .hidup .kilap { stroke: rgb(255 255 255 / 0.4); stroke-width: 2.5; transform: translateX(-0.45px); }
+  .denyut { position: absolute; z-index: 1; width: 1.4rem; height: 1.4rem; margin: -0.7rem; border-radius: 50%; background: var(--kuning); box-shadow: 0 0 0 4px var(--putih), 0 4px 0 4px var(--kuning-tua); opacity: 0; transition: opacity 240ms; } .denyut.nyala { opacity: 1; }
+  li { position: absolute; inset: calc(var(--i) * 8.75rem) 0 auto; height: 8.75rem; }
+  li a { position: relative; isolation: isolate; display: grid; align-items: center; gap: 0.95rem; height: 100%; text-decoration: none; line-height: 1.2; } .kiri a { grid-template-columns: 6rem minmax(0, 1fr); padding-left: calc(21% - 3rem); } .kanan a { grid-template-columns: minmax(0, 1fr) 6rem; padding-right: calc(21% - 3rem); text-align: right; } .kanan .ubin { order: 2; }
+  .ubin { position: relative; display: grid; place-items: center; width: 6rem; height: 6rem; border-radius: 2rem; background: var(--latar); box-shadow: 0 8px 0 var(--latar-tua), 0 0 0 5px var(--putih), 0 8px 0 5px var(--putih), inset 0 3px 0 rgb(255 255 255 / 0.5); transition: transform 120ms var(--gerak), box-shadow 120ms var(--gerak); }
+  li a:active .ubin { transform: translateY(6px); box-shadow: 0 2px 0 var(--latar-tua), 0 0 0 5px var(--putih), 0 2px 0 5px var(--putih), inset 0 3px 0 rgb(255 255 255 / 0.3); }
+  .ubin img { width: 4.9rem; height: 4.7rem; object-fit: contain; }
+  .cek { position: absolute; right: -0.45rem; top: -0.45rem; display: none; place-items: center; width: 2rem; height: 2rem; border-radius: 0.75rem; background: var(--tinta); color: var(--kuning); box-shadow: 0 0 0 3px var(--putih); } .selesai .cek { display: grid; }
+  .label { display: grid; gap: 0.25rem; } .label b { font-size: 1.1875rem; font-weight: 780; letter-spacing: -0.025em; text-wrap: balance; } .label small { font-size: 0.9375rem; font-weight: 600; color: var(--redup); }
+  .berikut .label small { justify-self: start; padding: 0.15rem 0.6rem; border-radius: 0.6rem; background: var(--kuning); color: var(--tinta); } .kanan.berikut .label small { justify-self: end; }
+  /* Daun di sisi sulur: kuncup sampai pelajarannya selesai */
+  .daun { position: absolute; z-index: -1; top: 50%; width: 5.6rem; } .daun :global(img) { width: 100%; height: auto; transform-origin: 14% 84%; transform: rotate(38deg) scale(0.2); opacity: 0; } .kiri .daun { left: calc(21% + 0.9rem); margin-top: -6.1rem; } .kanan .daun { right: calc(21% + 0.9rem); margin-top: -6.1rem; } .kanan .daun { scale: -1 1; }
+  .selesai .daun :global(img) { transform: none; opacity: 1; } .baru-buka .daun :global(img) { animation: buka 800ms var(--loncat) 200ms both; } @keyframes buka { from { transform: rotate(38deg) scale(0.2); opacity: 0; } 30% { opacity: 1; } }
+  .sampai .ubin { animation: sampai 420ms var(--loncat); } @keyframes sampai { 40% { transform: scale(1.09); } }
+</style>

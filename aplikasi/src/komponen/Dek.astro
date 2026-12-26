@@ -1,0 +1,18 @@
+---
+/** Daftar yang digeser ke samping, satu kartu sekali lihat. Daftarnya boleh berasal dari komponen situs. */
+import Ikon from './Ikon.astro';
+interface Props { nama: string; tinggi?: string }
+const { nama, tinggi } = Astro.props;
+---
+<div class="dek" role="group" aria-label={nama} style={tinggi && `--tinggi-kartu:${tinggi}`}><slot /><div class="kendali"><button class="tombol" type="button" aria-label="Kartu sebelumnya" disabled><Ikon n="mundur" /></button><span role="status"></span><button class="tombol" type="button" aria-label="Kartu berikutnya"><Ikon n="maju" /></button></div></div>
+<script>
+  import { ketuk } from '../lib/perangkat';
+  document.querySelectorAll<HTMLElement>('.dek').forEach((d) => {
+    const rel = d.querySelector<HTMLElement>(':scope > ol, :scope > ul')!; const kartu = [...rel.children] as HTMLElement[]; const [kiri, kanan] = d.querySelectorAll<HTMLButtonElement>('.kendali button'); const kabar = d.querySelector('.kendali span')!; let i = -1;
+    const pasang = (n: number) => { if (n === i) return; if (i >= 0) ketuk('halus'); i = n; kabar.textContent = `${i + 1} dari ${kartu.length}`; kiri.disabled = i === 0; kanan.disabled = i === kartu.length - 1; };
+    const cari = () => { const t = rel.scrollLeft + rel.clientWidth / 2; if (!rel.clientWidth) return; let dekat = 0; kartu.forEach((k, n) => { if (Math.abs(k.offsetLeft + k.offsetWidth / 2 - t) < Math.abs(kartu[dekat].offsetLeft + kartu[dekat].offsetWidth / 2 - t)) dekat = n; }); pasang(dekat); };
+    pasang(0); rel.addEventListener('scroll', cari, { passive: true });
+    const ke = (n: number) => kartu[n]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    kiri.addEventListener('click', () => ke(i - 1)); kanan.addEventListener('click', () => ke(i + 1));
+  });
+</script>

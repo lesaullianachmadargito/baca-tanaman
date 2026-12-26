@@ -1,0 +1,59 @@
+/*
+  Tambahan untuk aplikasi, di atas src/styles/global.css milik situs.
+  Aturan yang sama tetap berlaku: yang timbul bisa ditekan, yang datar hanya dibaca.
+*/
+@view-transition { navigation: auto; }
+:root {
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sar: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --sal: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --tepi: 1.125rem;
+  --bilah: 4.25rem;
+  --kepala: 3.5rem;
+}
+html { scroll-behavior: auto; scroll-padding-top: calc(var(--sat) + var(--kepala)); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: var(--dasar, var(--putih)); }
+body { min-height: 100dvh; font-size: 1.0625rem; line-height: 1.5; background: var(--dasar, var(--putih)); padding-inline: var(--sal) var(--sar); overscroll-behavior: none; }
+button, a, label, summary, input, select { touch-action: manipulation; }
+button, summary, label, .bilah, .kepala-layar, .tombol, img { user-select: none; -webkit-user-select: none; }
+img { -webkit-user-drag: none; }
+h1 { font-size: 2.125rem; line-height: 0.98; letter-spacing: -0.045em; font-stretch: 116%; }
+h2 { font-size: 1.75rem; line-height: 1.02; letter-spacing: -0.042em; }
+h3 { font-size: 1.3125rem; line-height: 1.12; letter-spacing: -0.03em; }
+.pengantar { font-size: 1.125rem; }
+.kertas { padding: 1rem; border-radius: 1.35rem; }
+.tombol { transition-duration: 120ms; }
+.tombol.lebar { width: 100%; }
+.sumber-luar { font-size: 0.9375rem; color: var(--redup); }
+
+/* Layar biasa: isi, lalu ruang untuk bilah bawah */
+.layar-isi { display: block; padding: 0 var(--tepi) calc(var(--sab) + 2rem); outline: none; }
+.ada-bilah .layar-isi { padding-bottom: calc(var(--sab) + var(--bilah) + 2rem); }
+.tanpa-kepala .layar-isi { padding-top: var(--sat); }
+/* Isi yang digulir tidak lewat di belakang jam dan ikon baterai */
+body.tanpa-kepala.ada-bilah::before { content: ''; position: fixed; z-index: 14; inset: 0 0 auto; height: var(--sat); background: var(--dasar); }
+
+/* Lembar bawah: arti istilah dan cara baca muncul dari tempat ibu jari */
+.kotak-arti, .cara-baca, .lembar {
+  position: fixed; inset: auto 0 0 !important; width: 100% !important; max-width: 36rem; max-height: calc(100dvh - var(--sat) - 3rem) !important; margin: 0 auto !important; padding: 1.5rem 1.25rem calc(var(--sab) + 1.25rem) !important;
+  border: 0; border-radius: 1.75rem 1.75rem 0 0 !important; background: var(--putih) !important; color: var(--tinta) !important; box-shadow: none !important; overflow-y: auto; overscroll-behavior: contain; font-size: 1.0625rem; line-height: 1.5;
+}
+.cara-baca > .isi { padding: 0 !important; }
+.kotak-arti::before, .cara-baca::before, .lembar::before { content: ''; display: block; width: 2.75rem; height: 5px; margin: -0.65rem auto 1rem; border-radius: 3px; background: var(--garis); }
+.kotak-arti::backdrop, .cara-baca::backdrop, .lembar::backdrop { background: rgb(6 51 44 / 0.5); }
+.kotak-arti:popover-open, .cara-baca:popover-open, .lembar:popover-open { animation: naik 280ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+@keyframes naik { from { transform: translateY(100%); } }
+.lembar .judul { font-size: 1.5rem; }
+
+/* Perpindahan layar: maju bergeser dari kanan, mundur dari kiri, antartab hanya memudar */
+::view-transition-group(*) { animation-duration: 240ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(root) { animation: 110ms linear both pudar-keluar; }
+::view-transition-new(root) { animation: 200ms linear 40ms both pudar-masuk; }
+html:active-view-transition-type(maju)::view-transition-new(root) { animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both dari-kanan, 160ms linear both pudar-masuk; }
+html:active-view-transition-type(mundur)::view-transition-new(root) { animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both dari-kiri, 160ms linear both pudar-masuk; }
+@keyframes pudar-keluar { to { opacity: 0; } } @keyframes pudar-masuk { from { opacity: 0; } }
+@keyframes dari-kanan { from { transform: translateX(3.5rem); } } @keyframes dari-kiri { from { transform: translateX(-3.5rem); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* HP yang direbahkan dan tablet: isi tidak melebar tanpa batas */
+@media (min-width: 40rem) { .layar-isi { max-width: 40rem; margin-inline: auto; } }

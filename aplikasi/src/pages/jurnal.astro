@@ -1,0 +1,79 @@
+---
+import Aplikasi from '../layouts/Aplikasi.astro';
+import Ikon from '../komponen/Ikon.astro';
+import Gambar from '../../../src/components/Gambar.astro';
+---
+<Aplikasi judul="Jurnal daun" tab="jurnal" bantuan={false}>
+  <div class="jurnal" data-layar="muat">
+    <section class="kosong">
+      <Gambar n="jurnal" alt="Buku jurnal merah muda dengan foto daun di sampulnya." segera />
+      <h1>Jurnal daun</h1>
+      <p class="pengantar">Foto daun yang sama beberapa hari sekali, lalu lihat apakah ia membaik.</p>
+      <a class="tombol utama lebar" href="/kamera.html" data-arah="tab"><Ikon n="kamera" />Foto daun pertama</a>
+    </section>
+    <section class="rak">
+      <header><h1>Jurnal daun</h1><p class="jumlah"></p></header>
+      <ul role="list" class="tanaman-tanaman"></ul>
+      <a class="tombol utama lebar" href="/kamera.html" data-arah="tab"><Ikon n="tambah" />Foto daun lagi</a>
+    </section>
+    <section class="rinci">
+      <header><button class="mundur" type="button" aria-label="Kembali ke semua tanaman"><Ikon n="mundur" /></button><h1 tabindex="-1"></h1><button class="mundur ubah" type="button" popovertarget="lembar-nama" aria-label="Ganti nama tanaman"><Ikon n="setelan" /></button></header>
+      <div class="banding"></div>
+      <p class="simpul"></p>
+      <ol class="garis-waktu"></ol>
+      <a class="tombol utama lebar" href="/kamera.html" data-arah="tab"><Ikon n="kamera" />Foto daun ini lagi</a>
+      <p class="kecil">Tebakan kamera bisa keliru. <a href="/ketepatan.html">Seberapa tepat tebakannya</a></p>
+    </section>
+    <p class="gagal" role="alert" hidden>Jurnalnya tidak bisa dibuka. Tutup aplikasinya, lalu buka lagi.</p>
+  </div>
+  <div class="lembar" id="lembar-hapus" popover role="dialog" aria-labelledby="judul-hapus"><p class="judul" id="judul-hapus">Hapus catatan ini?</p><p>Foto dan catatannya hilang dari HP. Ini tidak bisa dibatalkan.</p><div class="tumpuk"><button class="tombol bahaya lebar" type="button">Hapus catatan</button><button class="tombol lebar" type="button" popovertarget="lembar-hapus" popovertargetaction="hide">Batal</button></div></div>
+  <form class="lembar" id="lembar-nama" popover aria-labelledby="judul-nama"><p class="judul" id="judul-nama">Ganti nama tanaman</p><label class="kolom"><span>Nama tanaman</span><input type="text" name="nama" maxlength="40" required autocomplete="off" enterkeyhint="done" /></label><div class="tumpuk"><button class="tombol utama lebar" type="submit">Simpan nama</button></div></form>
+  <template id="t-tanaman"><li><button type="button"><span class="foto"><img alt="" /></span><span class="teks"><b></b><small></small><span class="cap"></span></span><Ikon n="maju" u={22} /></button></li></template>
+  <template id="t-catatan"><li><span class="titik"></span><div class="isi"><p class="hari"></p><div class="baris"><img alt="" /><div><p class="kondisi"></p><p class="yakin"></p></div><button class="buang" type="button"><Ikon n="hapus" u={22} /></button></div><p class="tulisan"></p></div></li></template>
+  <script>
+    import { hapusCatatan, kapan, kunciNama, perTanaman, perubahan, semuaCatatan, simpanCatatan, type Catatan, type Tanaman } from '../lib/jurnal';
+    import { KONDISI } from '../../../src/lib/daun/kondisi';
+    import { ketuk } from '../lib/perangkat';
+    const j = document.querySelector<HTMLElement>('.jurnal')!; const q = <T extends HTMLElement>(s: string, a: ParentNode = document) => a.querySelector<T>(s)!;
+    const YAKIN = { tinggi: 'Cukup yakin', sedang: 'Agak yakin', rendah: 'Kurang yakin' }; const nama = (c: Catatan) => (c.ragu ? 'Belum bisa dipastikan' : KONDISI[c.kelas].nama); const jam = (t: number) => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const alamat = new Map<string, string>(); const url = (c: Catatan) => { let u = alamat.get(c.id); if (!u) alamat.set(c.id, (u = URL.createObjectURL(c.foto))); return u; };
+    const salin = (id: string) => (q<HTMLTemplateElement>(id).content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+    let semua: Tanaman[] = []; let buka: string | null = null; let calon: string | null = null;
+
+    function rak() {
+      buka = null; j.dataset.layar = semua.length ? 'rak' : 'kosong'; const n = semua.reduce((a, t) => a + t.catatan.length, 0); q('.jumlah').textContent = `${semua.length} tanaman, ${n} foto`;
+      q('.tanaman-tanaman').replaceChildren(...semua.map((t) => { const li = salin('#t-tanaman'); const c = t.catatan[0]; q<HTMLImageElement>('img', li).src = url(c); q('b', li).textContent = t.nama; q('small', li).textContent = `${kapan(c.waktu)}, ${t.catatan.length} foto`; const cap = q('.cap', li); cap.textContent = nama(c); cap.dataset.k = c.ragu ? 'ragu' : c.kelas; q('button', li).addEventListener('click', () => rinci(kunciNama(t.nama))); return li; }));
+    }
+    function rinci(k: string) {
+      const t = semua.find((x) => kunciNama(x.nama) === k); if (!t) { rak(); return; } buka = k; j.dataset.layar = 'rinci'; scrollTo(0, 0); const c = t.catatan; const h = q('.rinci h1'); h.textContent = t.nama; h.focus({ preventScroll: true });
+      const dua = c.length > 1 ? [c[c.length - 1], c[0]] : [c[0]]; q('.banding').replaceChildren(...dua.map((x, i) => { const f = document.createElement('figure'); const im = Object.assign(document.createElement('img'), { src: url(x), alt: `Foto daun ${t.nama}, ${kapan(x.waktu).toLowerCase()}: ${nama(x).toLowerCase()}` }); const s = document.createElement('figcaption'); s.textContent = `${dua.length > 1 ? (i ? 'Terbaru' : 'Pertama') : 'Foto pertama'}, ${kapan(x.waktu).toLowerCase()}`; f.append(im, s); return f; }));
+      q('.simpul').textContent = perubahan(c);
+      q('.garis-waktu').replaceChildren(...c.map((x) => { const li = salin('#t-catatan'); q('.titik', li).dataset.k = x.ragu ? 'ragu' : x.kelas; q('.hari', li).textContent = `${kapan(x.waktu)}, ${jam(x.waktu)}`; q<HTMLImageElement>('img', li).src = url(x); q('.kondisi', li).textContent = nama(x); q('.yakin', li).textContent = YAKIN[x.yakin]; const tl = q('.tulisan', li); tl.textContent = x.tulisan; tl.hidden = !x.tulisan; const b = q('.buang', li); b.setAttribute('aria-label', `Hapus catatan ${kapan(x.waktu).toLowerCase()}`); b.addEventListener('click', () => { calon = x.id; q('#lembar-hapus').showPopover(); }); return li; }));
+    }
+    async function muat(k: string | null) { try { semua = perTanaman(await semuaCatatan()); if (k) rinci(k); else rak(); } catch { j.dataset.layar = 'gagal'; q('.gagal').hidden = false; } }
+    q('.rinci .mundur').addEventListener('click', rak); addEventListener('mundur', (e) => { if (!buka) return; e.preventDefault(); rak(); });
+    q('.bahaya').addEventListener('click', async () => { if (!calon) return; await hapusCatatan(calon).catch(() => {}); calon = null; q('#lembar-hapus').hidePopover(); ketuk('halus'); await muat(buka); });
+    const ganti = q<HTMLFormElement>('#lembar-nama'); const masukan = q<HTMLInputElement>('[name=nama]');
+    ganti.addEventListener('beforetoggle', (e) => { if ((e as ToggleEvent).newState === 'open') masukan.value = q('.rinci h1').textContent!; });
+    ganti.addEventListener('submit', async (e) => { e.preventDefault(); const n = masukan.value.trim().replace(/\s+/g, ' '); const t = semua.find((x) => kunciNama(x.nama) === buka); if (!n || !t) return; for (const c of t.catatan) await simpanCatatan({ ...c, tanaman: n }).catch(() => {}); ganti.hidePopover(); await muat(kunciNama(n)); });
+    const awal = decodeURIComponent(location.hash.slice(1)); if (awal) history.replaceState(null, '', location.pathname); muat(awal || null);
+  </script>
+</Aplikasi>
+<style>
+  .jurnal > section { display: none; } [data-layar='kosong'] > .kosong, [data-layar='rak'] > .rak, [data-layar='rinci'] > .rinci { display: grid; }
+  .kosong { align-content: center; gap: 1rem; min-height: calc(100dvh - var(--sat) - var(--sab) - var(--bilah) - 2rem); text-align: center; } .kosong :global(img) { width: min(72%, 17rem); height: auto; margin-inline: auto; } .kosong .tombol { margin-top: 0.5rem; }
+  .rak { gap: 1.25rem; padding-top: 1rem; } .rak header { display: grid; gap: 0.35rem; } .jumlah { color: var(--redup); }
+  .tanaman-tanaman { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .tanaman-tanaman :global(button) { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: 1rem; width: 100%; padding: 0.7rem 0.9rem 0.7rem 0.7rem; margin-bottom: 7px; border: 0; border-radius: 1.6rem; background: var(--tunas); color: var(--tinta); box-shadow: 0 7px 0 var(--tunas-tua); text-align: left; transition: transform 120ms, box-shadow 120ms; } .tanaman-tanaman :global(button:active) { transform: translateY(5px); box-shadow: 0 2px 0 var(--tunas-tua); }
+  .tanaman-tanaman :global(img) { display: block; width: 5.5rem; height: 5.5rem; border-radius: 1.1rem; object-fit: cover; } .tanaman-tanaman :global(.teks) { display: grid; gap: 0.2rem; justify-items: start; line-height: 1.25; } .tanaman-tanaman :global(b) { font-size: 1.25rem; font-weight: 790; letter-spacing: -0.025em; overflow-wrap: anywhere; } .tanaman-tanaman :global(small) { font-size: 0.9375rem; }
+  .tanaman-tanaman :global(.cap) { margin-top: 0.15rem; padding: 0.15rem 0.6rem; border-radius: 0.6rem; background: var(--putih); font-size: 0.9375rem; font-weight: 680; }
+  .rinci { gap: 1rem; } .rinci header { position: sticky; top: var(--sat); z-index: 5; display: flex; align-items: center; gap: 0.35rem; min-height: var(--kepala); margin-inline: calc(0.35rem - var(--tepi)); background: var(--putih); } .rinci h1 { flex: 1; min-width: 0; font-size: 1.375rem; line-height: 1.1; outline: none; overflow-wrap: anywhere; } .mundur { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 1rem; background: none; color: inherit; } .mundur:active { background: var(--kabut); }
+  .banding { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.6rem; } .banding :global(figure) { margin: 0; } .banding :global(img) { display: block; width: 100%; max-height: 46dvh; aspect-ratio: 1; object-fit: cover; border-radius: 1.35rem; } .banding :global(figcaption) { margin-top: 0.4rem; font-size: 0.9375rem; font-weight: 650; line-height: 1.3; }
+  .simpul { font-size: 1.1875rem; font-weight: 700; line-height: 1.3; }
+  .garis-waktu { position: relative; display: grid; gap: 1.5rem; margin: 0.5rem 0; padding: 0; list-style: none; } .garis-waktu :global(li) { position: relative; display: grid; grid-template-columns: 1.35rem minmax(0, 1fr); gap: 0.85rem; } .garis-waktu :global(li:not(:last-child))::before { content: ''; position: absolute; left: calc(0.675rem - 3px); top: 1.4rem; bottom: -1.7rem; width: 6px; border-radius: 3px; background: #2fb163; }
+  .garis-waktu :global(.titik) { position: relative; width: 1.35rem; height: 1.35rem; margin-top: 0.1rem; border-radius: 0.55rem; background: #2fb163; } .garis-waktu :global(.titik[data-k='rusak']) { background: var(--variasi); } .garis-waktu :global(.titik[data-k='pudar']) { background: var(--kuning-tua); } .garis-waktu :global(.titik[data-k='ragu']) { background: var(--putih); box-shadow: inset 0 0 0 4px var(--redup); }
+  .garis-waktu :global(.isi) { display: grid; gap: 0.5rem; } .garis-waktu :global(.hari) { font-size: 1rem; color: var(--redup); } .garis-waktu :global(.baris) { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 3rem; align-items: center; gap: 0.85rem; } .garis-waktu :global(img) { width: 4.5rem; height: 4.5rem; border-radius: 1rem; object-fit: cover; } .garis-waktu :global(.kondisi) { font-size: 1.125rem; font-weight: 740; line-height: 1.2; } .garis-waktu :global(.yakin) { font-size: 1rem; } .garis-waktu :global(.buang) { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 1rem; background: none; color: var(--redup); } .garis-waktu :global(.buang:active) { background: var(--kabut); }
+  .garis-waktu :global(.tulisan) { padding: 0.65rem 0.9rem; border-radius: 1rem; background: var(--kabut); overflow-wrap: anywhere; }
+  .gagal { padding-top: 2rem; font-weight: 650; }
+  .tumpuk { display: grid; gap: 0.75rem; margin-top: 1.35rem; } .bahaya { --k: #c22a3f; --kt: #7f1626; color: var(--putih); } .kolom { display: grid; gap: 0.35rem; margin-top: 1rem; font-weight: 680; } .kolom input { width: 100%; min-height: 3.25rem; padding: 0.7rem 0.95rem; border: 2px solid var(--tinta); border-radius: 1rem; background: var(--putih); color: var(--tinta); font: inherit; font-weight: 500; }
+</style>

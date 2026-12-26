@@ -1,0 +1,55 @@
+---
+import Aplikasi from '../layouts/Aplikasi.astro';
+import Ikon from '../komponen/Ikon.astro';
+import Tanaman from '../komponen/Tanaman.astro';
+import Gambar from '../../../src/components/Gambar.astro';
+---
+<Aplikasi judul="Selamat datang" latar="bunga" polos bantuan={false}>
+  <main class="mulai" data-n="0">
+    <section class="babak" data-babak="0">
+      <h1>Ini putri malu.<br />Coba sentuh daunnya.</h1>
+      <div class="tempat"><Tanaman ajakan="Ketuk satu daun hijau" /></div>
+      <button class="tombol gelap-t lebar" type="button" data-ke="1"><span>Lanjut</span><Ikon n="maju" /></button>
+    </section>
+    <section class="babak" data-babak="1" hidden>
+      <div class="tempat lukisan"><Gambar n="hp-getar" alt="HP yang bergetar. Di layarnya ada satu garis denyut." segera /></div>
+      <h1 tabindex="-1">Yang menggerakkannya listrik</h1>
+      <p class="pengantar">Tanaman mengirim sinyal listrik di dalam tubuhnya. Di sini kamu belajar melihatnya, membacanya, dan merasakannya sebagai getaran HP.</p>
+      <p class="kecil">Aplikasi ini bekerja tanpa internet. Foto daunmu tidak pernah keluar dari HP.</p>
+      <button class="tombol gelap-t lebar" type="button" data-ke="2"><span>Lanjut</span><Ikon n="maju" /></button>
+    </section>
+    <section class="babak" data-babak="2" hidden>
+      <h1 tabindex="-1">Mau penjelasan seperti apa?</h1>
+      <div class="pilihan" role="radiogroup" aria-label="Kedalaman penjelasan">
+        <label><input class="sembunyi" type="radio" name="tingkat" value="santai" checked /><b>Santai</b><span>Bahasa sehari-hari. Cocok kalau ini pertama kali.</span><em>“Di pangkal daun ada engsel berisi air.”</em></label>
+        <label><input class="sembunyi" type="radio" name="tingkat" value="ahli" /><b>Ahli</b><span>Ditambah istilah, angka, dan nama penelitinya.</span><em>“Sel di sisi bawah pulvinus melepas K⁺ dan Cl⁻.”</em></label>
+      </div>
+      <p class="kecil">Bisa diganti kapan saja, dari dalam pelajaran atau Setelan.</p>
+      <button class="tombol gelap-t lebar mulai-belajar" type="button"><span>Mulai belajar</span><Ikon n="maju" /></button>
+    </section>
+    <div class="titik-titik" aria-hidden="true"><i></i><i></i><i></i></div>
+  </main>
+  <script>
+    import { pindah } from '../lib/cangkang';
+    import { ketuk } from '../lib/perangkat';
+    import { tulis } from '../lib/simpan';
+    const m = document.querySelector<HTMLElement>('.mulai')!; const babak = [...m.querySelectorAll<HTMLElement>('.babak')]; let n = 0;
+    const ke = (i: number) => { n = i; m.dataset.n = String(i); babak.forEach((b, k) => (b.hidden = k !== i)); babak[i].querySelector<HTMLElement>('h1[tabindex]')?.focus({ preventScroll: true }); scrollTo(0, 0); };
+    m.querySelectorAll<HTMLButtonElement>('[data-ke]').forEach((b) => b.addEventListener('click', () => { ketuk('halus'); ke(+b.dataset.ke!); }));
+    addEventListener('mundur', (e) => { if (n > 0) { e.preventDefault(); ke(n - 1); } });
+    m.addEventListener('change', () => ketuk('halus'));
+    m.querySelector('.mulai-belajar')!.addEventListener('click', () => { tulis('tingkat', m.querySelector<HTMLInputElement>('[name=tingkat]:checked')!.value as 'santai'); tulis('mulai', true); ketuk('benar'); pindah('/index.html', 'maju', true); });
+  </script>
+</Aplikasi>
+<style>
+  .mulai { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 1.1rem; height: 100dvh; padding: calc(var(--sat) + 1.5rem) var(--tepi) calc(var(--sab) + 1.1rem); max-width: 36rem; margin-inline: auto; }
+  .babak { display: grid; align-content: space-between; gap: 1.1rem; min-height: 0; overflow: hidden auto; scrollbar-width: none; margin-inline: calc(var(--tepi) * -1); padding: 0 var(--tepi) 8px; } .babak[data-babak='1'] { grid-template-rows: minmax(7rem, 1fr); } .babak:not([data-babak='0']) { animation: masuk 280ms var(--gerak); } @keyframes masuk { from { transform: translateX(3rem); opacity: 0; } }
+  h1 { font-size: clamp(2.1rem, 9.6vw, 2.75rem); outline: none; } .pengantar { font-size: 1.1875rem; }
+  .tempat { --tinggi-3d: clamp(17rem, 52dvh, 32rem); min-width: 0; } .lukisan { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; } .lukisan :global(img) { width: 100%; height: 100%; max-height: 20rem; min-height: 0; margin: auto; object-fit: contain; }
+  .pilihan { display: grid; gap: 1.1rem; } .pilihan label { position: relative; display: grid; gap: 0.35rem; padding: 1.25rem 1.35rem; margin-bottom: 7px; border-radius: 1.6rem; background: var(--putih); box-shadow: 0 7px 0 var(--bunga-tua); line-height: 1.35; cursor: pointer; transition: transform 120ms, box-shadow 120ms; } .pilihan b { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.035em; } .pilihan em { margin-top: 0.4rem; font-style: normal; color: var(--redup); }
+  .pilihan label:has(:checked) { transform: translateY(5px); box-shadow: 0 2px 0 #041f1b; background: var(--tinta); color: var(--putih); } .pilihan label:has(:checked) b { color: var(--kuning); } .pilihan label:has(:checked) em { color: #bfe0d8; } .pilihan label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 4px; }
+  /* Tombol utamanya selalu terlihat, juga di HP pendek yang isinya perlu digulir */
+  .babak > .tombol { position: sticky; bottom: 0; z-index: 2; }
+  @media (max-height: 43rem) { .mulai { padding-top: calc(var(--sat) + 0.75rem); } .babak { gap: 0.8rem; } h1 { font-size: 1.95rem; } .pengantar { font-size: 1.0625rem; line-height: 1.45; } .pilihan { gap: 0.8rem; } .pilihan label { gap: 0.2rem; padding: 0.95rem 1.15rem; } .pilihan em { display: none; } }
+  .titik-titik { display: flex; justify-content: center; gap: 0.5rem; } .titik-titik i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: rgb(11 59 52 / 0.24); } [data-n='0'] i:nth-child(1), [data-n='1'] i:nth-child(2), [data-n='2'] i:nth-child(3) { width: 1.6rem; border-radius: 0.3rem; background: var(--tinta); }
+</style>

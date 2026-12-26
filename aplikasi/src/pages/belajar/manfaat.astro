@@ -1,0 +1,80 @@
+---
+import Pelajaran from '../../komponen/Pelajaran.astro';
+import Langkah from '../../komponen/Langkah.astro';
+import Batang from '../../../../src/components/Batang.astro';
+import Kenapa from '../../../../src/components/Kenapa.astro';
+import Kutip from '../../../../src/components/Kutip.astro';
+import Tanya from '../../../../src/components/Tanya.astro';
+import Dek from '../../komponen/Dek.astro';
+import Banding from '../../../../src/components/Banding.astro';
+import Tahap from '../../../../src/components/pemanfaatan/Tahap.astro';
+import Kebocoran from '../../../../src/components/pemanfaatan/Kebocoran.astro';
+import Klaim from '../../../../src/components/pemanfaatan/Klaim.astro';
+import Sejarah from '../../../../src/components/pemanfaatan/Sejarah.astro';
+import type { KunciSumber } from '../../../../src/lib/sumber';
+const TANAMAN: [string, string, 'sinyal' | 'sifat' | 'kosong', string, (KunciSumber | KunciSumber[])?][] = [
+  ['Padi', 'Sinyal dari tanaman', 'sinyal', 'Akar yang dilukai memicu sinyal di daun. Tanaman tanpa gen OsGLR3.4 menanggapinya lebih lemah.', 'yu2021'],
+  ['Tomat', 'Sinyal dari tanaman', 'sinyal', 'Tegangan di tangkai buah berubah saat buahnya dimakan ulat.', 'reissig2021'],
+  ['Alpukat', 'Sinyal dari tanaman', 'sinyal', 'Tegangan antara daun dan batang berubah setelah tanah mengering dan disiram lagi. Akar yang kekurangan oksigen tidak memicu sinyal yang sama.', ['gil2008', 'gil2009']],
+  ['Cabai', 'Hambatan listrik batang', 'sifat', 'Mengikuti pemupukan dan bobot tanaman. Ini bukan potensial aksi.', 'kim2023'],
+  ['Kelapa sawit', 'Impedansi daun', 'sifat', 'Dicoba untuk mengenali busuk pangkal batang. Ini sifat jaringan, bukan sinyal.', 'khaled2018'],
+  ['Kakao, pisang, singkong', 'Belum ketemu', 'kosong', 'Pencarian kami di Europe PMC tidak menemukan kajian sinyal listriknya. Bisa jadi ada yang terlewat, bisa jadi ini ruang riset yang kosong.'],
+];
+---
+<Pelajaran slug="manfaat" inti={['Sinyal tanaman <b>sudah dipakai</b> di rumah kaca tomat. Kebanyakan yang lain masih penelitian.', 'Akurasi tinggi bisa menipu kalau tanaman ujinya <b>sudah pernah dilihat</b> model.', 'Sinyal listrik <b>bukan bukti</b> tanaman merasa sakit.']}>
+  <Langkah id="rumah-kaca" judul="Lalu, buat apa?" gambar="rumah-kaca" alt="Rumah kaca kecil berisi empat tanaman tomat berbuah merah. Kabel kuning menghubungkan satu batangnya ke alat perekam.">
+    <p>Tahu tanaman haus sebelum layu. Tahu ada hama sebelum terlihat. Mana yang sudah ada, dan mana yang masih cerita?</p>
+    <Kenapa slot="tanya" tanya="Kenapa belum dipakai di semua kebun?"><p>Sinyalnya kecil dan mudah tertutup gangguan. Tiap tanaman juga berbeda, jadi model yang pandai di satu tanaman bisa salah di tanaman lain. Bukti di luar laboratorium pun masih sedikit.</p></Kenapa>
+  </Langkah>
+  <Langkah id="dipakai" jenis="coba" judul="Sudah sejauh mana?" dalam="Angka, bukti, dan batasnya satu per satu">
+    <p>Makin tinggi tiangnya, makin dekat ke pemakaian sungguhan.</p>
+    <Tahap slot="alat" />
+    <Fragment slot="dalam"><Banding keterangan="Pemanfaatan sinyal listrik tanaman menurut tahap dan buktinya" kolom={['Tahap', 'Buktinya', 'Yang perlu diingat']} baris={[
+      ['Rumah kaca tomat', 'Sudah dijual', 'Uji di Belanda melaporkan panen naik 2,4 sampai 15,2%', 'Dilaporkan perusahaannya sendiri, dengan satu talang pembanding. Pemakaian airnya justru naik sampai 13% (HortiDaily 2026)'],
+      ['Peringatan kekeringan', 'Penelitian', 'Tomat haus dikenali dengan akurasi 98,5%', 'Hanya lima tanaman, dan potongan rekamannya dibagi acak (Tran dkk. 2019)'],
+      ['Peringatan hama', 'Penelitian', 'Tungau pada tomat dikenali 80% di siang hari dan sekitar 65% di malam hari', 'Tanamannya sudah terserang berat. Tahap awal belum diuji (Najdenovska dkk. 2021)'],
+      ['Kekurangan nitrogen', 'Penelitian', 'Sekitar 88% pada tiga tanaman uji', 'Saat 16 tanaman bergiliran menjadi tanaman uji, rata-ratanya 77%, dan hasilnya sangat berbeda antartanaman (González dkk. 2023)'],
+      ['Pemantau udara kota', 'Purwarupa', 'Tanaman ivy menanggapi ozon, dan proyek Eropa membuat simpul sensornya', 'Kadar ozon di laboratorium jauh lebih tinggi dari udara kota (Aust dkk. 2024)'],
+      ['Robot dan seni', 'Demonstrasi', 'Sinyal tanaman menggerakkan pot beroda ke arah lampu', 'Menunjukkan bahwa sinyalnya bisa dipakai, bukan bahwa tanaman ingin bergerak (Elowan)'],
+    ]} /><p class="asal">Sumber: <Kutip penuh k={['hortidaily2026', 'tran2019', 'najdenovska2021', 'gonzalez2023', 'aust2024', 'watchplant', 'elowan']} /></p></Fragment>
+  </Langkah>
+  <Langkah id="sekitar" jenis="coba" judul="Tanaman di sekitar kita">
+    <p>Banyak alat disebut pembaca sinyal, padahal yang diukur sifat jaringannya. Label di tiap kartu menjelaskan mana yang mana.</p>
+    <Fragment slot="alat"><Dek nama="Tanaman di sekitar kita" tinggi="14.5rem"><ul>{TANAMAN.map(([nama, ukur, jenis, temuan, k]) => <li><h3>{nama}</h3><p class={`ukur ${jenis}`}>{ukur}</p><p>{temuan} {k && <Kutip k={k} />}</p></li>)}</ul></Dek></Fragment>
+  </Langkah>
+  <Langkah id="akurasi" jenis="coba" judul="Akurasi 98% yang menipu" dalam="Contoh nyata, dan empat pertanyaan">
+    <p>Model adalah program komputer yang belajar menebak dari contoh. Kalau tanaman yang sama muncul saat latihan dan ujian, model cukup menghafal.</p>
+    <Kebocoran slot="alat" />
+    <Fragment slot="dalam"><Batang judul="Contoh nyata: ivy dan ozon" satuan="%" desimal={1} maks={128} grup={[{ nama: 'Satu makalah, dua angka', isi: [{ nama: 'Disebut di ringkasan', v: 94.6, warna: 'variasi' }, { nama: 'Pada data yang disisihkan sejak awal', v: 77, warna: 'tinta' }] }]}><b>Hasil pengukuran</b> dari makalah pracetak <Kutip k="aust2024" />. Penulisnya sendiri menjelaskan selisih ini sebagai model yang terlalu menyesuaikan diri.</Batang>
+      <div class="alur"><h3>Empat pertanyaan untuk setiap berita akurasi</h3><ol><li>Berapa tanamannya, bukan berapa potongan rekamannya?</li><li>Apakah tanaman ujinya benar-benar baru?</li><li>Berapa nilai kalau menebak asal-asalan?</li><li>Apakah diulang di tempat atau musim lain?</li></ol></div></Fragment>
+  </Langkah>
+  <Langkah id="klaim-tanaman" jenis="coba" judul="Periksa klaimnya">
+    <p>Sinyal yang terekam belum berarti tanaman merasa sakit. Banyak berita langsung melompat ke kesimpulan itu.</p>
+    <Dek slot="alat" nama="Klaim yang diperiksa" tinggi="19.5rem"><Klaim /></Dek>
+  </Langkah>
+  <Langkah id="sejarah" jenis="coba" judul="Seratus lima puluh tahun mendengarkan">
+    <p>Sering diberitakan sebagai penemuan baru. Rekaman pertamanya sudah ada sejak 1873.</p>
+    <Dek slot="alat" nama="Garis waktu" tinggi="19rem"><Sejarah /></Dek>
+  </Langkah>
+  <Langkah id="riset" judul="Pertanyaan yang bisa kamu teliti" gambar="kaca-pembesar" alt="Kaca pembesar di atas selembar daun. Di dalam kacanya terlihat garis denyut kuning." dalam="Lima ide lengkap dengan pembandingnya">
+    <p>Apakah putri malu tua lebih lambat? Apakah dingin memperlambat sinyal? Dua ide itu cukup dengan HP dan putri malu.</p>
+    <Banding slot="dalam" keterangan="Ide penelitian untuk pelajar dan mahasiswa" kolom={['Berangkat dari', 'Yang dibutuhkan', 'Pembandingnya']} baris={[
+      ['Apakah putri malu tua lebih lambat?', 'Sinyal melambat dari 2 menjadi 1 cm per detik dalam tiga bulan (de Bakker dan Coronel 2023)', 'Kamera HP, penggaris, dan tanaman dengan umur berbeda', 'Suhu dan jam pengukuran disamakan'],
+      ['Apakah dingin memperlambat sinyal?', 'Dugaan: saluran ion di sel bekerja lebih lambat saat dingin', 'Kamera HP dan termometer', 'Tanaman yang sama, diukur di pagi dan siang dengan urutan diacak'],
+      ['Apakah pola gandum berlaku pada padi atau cabai?', 'Sinyalnya cenderung lebih besar setelah kering 7 hari dan jauh lebih kecil setelah 14 hari (Yudina dkk. 2023)', 'Perekam yang bisa membaca sinyal menitan dan alat ukur kelembapan tanah', 'Tanaman yang disiram, direkam di hari yang sama'],
+      ['Seperti apa sinyal kakao, pisang, atau singkong?', 'Pencarian kami tidak menemukan kajiannya', 'Elektroda permukaan, dua kanal, dan rangsang sentuhan atau es', 'Daun mati dan sentuhan pura-pura di kabel'],
+      ['Seberapa turun akurasi pada tanaman baru?', 'Sedikit makalah melaporkan uji pada tanaman yang disisihkan', 'Data terbuka dan laptop', 'Potongan acak melawan tanaman baru, seperti simulasi tadi'],
+    ]} />
+  </Langkah>
+  <Langkah id="berita" jenis="tebak" judul="Soal terakhir">
+    <Tanya slot="alat" nama="l4" soal="Berita menulis: AI mengenali tanaman haus dengan akurasi 99%. Apa yang pertama kamu tanyakan?" pilihan={[
+      { teks: 'Berapa tanamannya, dan apakah tanaman ujinya baru', benar: true, balasan: 'Bila potongan rekaman dari tanaman yang sama ada di data latih dan data uji, model bisa menghafal tanamannya, bukan mengenali hausnya.' },
+      { teks: 'Seberapa mahal komputernya', balasan: 'Harga komputer tidak mengubah cara mengujinya.' },
+      { teks: 'Berapa juta potongan rekamannya', balasan: 'Sejuta potongan dari lima tanaman tetap hanya lima tanaman.' },
+    ]} />
+  </Langkah>
+</Pelajaran>
+<style>
+  .ukur { justify-self: start; padding: 0.2rem 0.7rem; border-radius: 0.65rem; font-size: 1rem; font-weight: 700; } .sinyal { background: var(--tunas); } .sifat { background: var(--jingga); } .kosong { box-shadow: inset 0 0 0 1.5px var(--tinta); }
+  li h3 { font-size: 1.75rem; }
+</style>

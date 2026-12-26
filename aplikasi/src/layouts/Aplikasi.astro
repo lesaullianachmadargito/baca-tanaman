@@ -1,0 +1,50 @@
+---
+import '@fontsource-variable/mona-sans/standard.css';
+import '../../../src/styles/global.css';
+import '../gaya/aplikasi.css';
+import '../gaya/alat-hp.css';
+import CaraBaca from '../../../src/components/CaraBaca.astro';
+import Bilah from '../komponen/Bilah.astro';
+import Ikon from '../komponen/Ikon.astro';
+interface Props {
+  judul: string;
+  /** Warna di balik bilah status dan seluruh layar. */
+  latar?: 'putih' | 'bunga' | 'kuning' | 'langit' | 'jingga' | 'tunas' | 'tinta';
+  tab?: 'belajar' | 'kamera' | 'lab' | 'jurnal';
+  /** Layar induk. Kalau diisi, kepala dengan tombol kembali ditampilkan. */
+  kembali?: string;
+  /** Layar yang mengatur kepalanya sendiri, misalnya pelajaran. */
+  polos?: boolean;
+  /** Komponen di dalamnya memakai kotak cara baca atau arti istilah. */
+  bantuan?: boolean;
+}
+const { judul, latar = 'putih', tab, kembali, polos = false, bantuan = true } = Astro.props;
+const WARNA = { putih: '#ffffff', bunga: '#ffb3d1', kuning: '#ffe14a', langit: '#b3e4ff', jingga: '#ffb27a', tunas: '#b9ecb4', tinta: '#0b3b34' };
+---
+<!doctype html>
+<html lang="id" data-tingkat="santai" data-latar={latar} data-kembali={kembali} data-tab={tab} style={`--dasar:${WARNA[latar]}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>{judul}</title>
+    <link rel="icon" href="/ikon.svg" />
+    <script is:inline>try { if (localStorage.getItem('tingkat') === 'ahli') document.documentElement.dataset.tingkat = 'ahli'; } catch {}</script>
+    <slot name="kepala" />
+  </head>
+  <body class:list={[latar !== 'tinta' && `l-${latar}`, { 'ada-bilah': tab && !polos, 'tanpa-kepala': !kembali }]}>
+    {kembali && !polos && <header class="kepala-layar"><a class="mundur" href={kembali} data-arah="mundur" aria-label="Kembali"><Ikon n="mundur" /></a><h1>{judul}</h1><slot name="kanan" /></header>}
+    {polos ? <slot /> : <main class="layar-isi" id="isi" tabindex="-1"><slot /></main>}
+    {tab && !polos && <Bilah aktif={tab} />}
+    {bantuan && <CaraBaca />}
+    {bantuan && <div class="kotak-arti" id="kotak-arti" popover tabindex="-1" role="dialog" aria-labelledby="arti-nama" aria-describedby="arti-isi"><p class="judul" id="arti-nama"></p><p id="arti-isi"></p><a class="tombol" href="/">Pelajari di babnya</a></div>}
+    <script>
+      import '../lib/cangkang';
+    </script>
+  </body>
+</html>
+<style>
+  .kepala-layar { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; gap: 0.35rem; min-height: calc(var(--sat) + var(--kepala)); padding: calc(var(--sat) + 0.25rem) 0.75rem 0.25rem 0.35rem; background: var(--dasar); }
+  .kepala-layar h1 { flex: 1; min-width: 0; font-size: 1.25rem; line-height: 1.1; letter-spacing: -0.03em; font-stretch: 108%; }
+  .mundur { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem; } .mundur:active { background: rgb(11 59 52 / 0.1); }
+  .kotak-arti .judul { font-size: 1.5rem; margin-bottom: 0.5rem; } .kotak-arti .tombol { margin-top: 1.25rem; --k: var(--kabut); }
+</style>

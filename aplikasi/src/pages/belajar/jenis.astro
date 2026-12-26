@@ -1,0 +1,64 @@
+---
+import Pelajaran from '../../komponen/Pelajaran.astro';
+import Langkah from '../../komponen/Langkah.astro';
+import SatuSinyal from '../../komponen/SatuSinyal.astro';
+import TebakGetar from '../../komponen/TebakGetar.astro';
+import Grafik from '../../../../src/components/Grafik.astro';
+import Kenapa from '../../../../src/components/Kenapa.astro';
+import Kutip from '../../../../src/components/Kutip.astro';
+import Tanya from '../../../../src/components/Tanya.astro';
+import Banding from '../../../../src/components/Banding.astro';
+import PetaWaktu from '../../../../src/components/jenis/PetaWaktu.astro';
+import { ambil } from '../../../../src/lib/rekaman';
+---
+<Pelajaran slug="jenis" inti={['<b>Potensial aksi</b>: denyut pendek, tingginya tetap. Datang dari sentuhan atau es.', '<b>Potensial variasi</b>: sinyal luka yang panjang. <b>Potensial sistem</b>: perlahan, arahnya kebalikan.', 'Bentuk dan <b>lamanya</b> memberi tahu apa yang terjadi pada tanaman.']}>
+  <Langkah id="keluarga" judul="Bentuknya bercerita" tiga={['gelombang', 594, 491]} alt="Tiga gelombang warna: biru runcing, jingga melebar, dan ungu landai.">
+    <p>Sentuhan, luka, hangat, dan cahaya meninggalkan garis yang berbeda. Kamu akan bertemu satu per satu.</p>
+    <p>Semua garisnya rekaman dari tanaman sungguhan. Tiga di antaranya bisa kamu <b>rasakan</b> lewat getaran HP.</p>
+    <Kenapa slot="tanya" tanya="Kenapa sinyalnya tidak satu macam saja?"><p>Karena kejadiannya berbeda. Sentuhan cukup dikabarkan sekali, lalu selesai. Luka mengubah tekanan air dan menyebarkan zat, jadi jejak listriknya jauh lebih lama.</p></Kenapa>
+  </Langkah>
+  <Langkah id="aksi" jenis="coba" judul="Potensial aksi" dalam="Ciri-ciri lengkapnya">
+    <p>Denyut pendek yang menyalakan dirinya sendiri dari sel ke sel, seperti barisan domino. Tingginya tetap sama walau rangsangnya diperkuat.</p>
+    <SatuSinyal slot="alat" k="aksi">Direkam di floem, pembuluh pengangkut gula, 10 cm dari ujung daun <Kutip k="fromm2013" />, CC BY 3.0, dibaca ulang dari gambar.</SatuSinyal>
+    <Fragment slot="dalam"><Banding keterangan="Ciri potensial aksi" kolom={['Potensial aksi']} baris={[['Arah', 'Depolarisasi: bagian dalam sel jadi kurang negatif'], ['Pemicu', 'Sentuhan, dingin, arus listrik, cahaya yang menyala atau padam'], ['Tinggi', 'Puluhan sampai lebih dari 100 mV'], ['Kecepatan', 'Umumnya 1 mm sampai 10 cm per detik. Venus flytrap bisa lebih cepat'], ['Aturan', 'Utuh atau tidak sama sekali']]} /><p class="asal">Sumber: <Kutip penuh k={['sukhov2021', 'mudrilov2021', 'klejchova2021']} /></p></Fragment>
+  </Langkah>
+  <Langkah id="variasi" jenis="coba" judul="Potensial variasi" dalam="Ciri-ciri lengkapnya">
+    <p>Sinyal luka. Ia jejak listrik dari perubahan tekanan air dan zat kimia yang menyebar dari luka. Pembawa pastinya masih diperdebatkan.</p>
+    <SatuSinyal slot="alat" k="variasi">Elektroda di permukaan, jadi arahnya terbalik <Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar.</SatuSinyal>
+    <Fragment slot="dalam"><Banding keterangan="Ciri potensial variasi" kolom={['Potensial variasi']} baris={[['Arah', 'Depolarisasi, bentuknya tidak teratur'], ['Pemicu', 'Luka: terbakar, terpotong, tergencet'], ['Tinggi', 'Laporan berbeda-beda, dari 3 sampai lebih dari 50 mV'], ['Kecepatan', 'Sekitar 0,2 mm sampai 2 cm per detik, melambat makin jauh'], ['Aturan', 'Bertingkat, mengikuti berat lukanya']]} /><p class="asal">Sumber: <Kutip penuh k={['sukhov2021', 'klejchova2021', 'nguyen2018', 'sukhova2021']} /></p></Fragment>
+  </Langkah>
+  <Langkah id="sistem" jenis="coba" judul="Potensial sistem" dalam="Ciri-ciri lengkapnya">
+    <p>Anggota keluarga yang paling baru dikenal, dilaporkan tahun 2009 <Kutip k="zimmermann2009" />. Arahnya berlawanan: bagian dalam sel jadi <b>lebih</b> negatif, dan perlahan sekali.</p>
+    <SatuSinyal slot="alat" k="sistem">Penulisnya menggambar hiperpolarisasi ke arah atas dan menggolongkan sinyal ini sebagai potensial sistem <Kutip k="yudina2023" />, CC BY 4.0, dibaca ulang dari gambar.</SatuSinyal>
+    <Fragment slot="dalam"><Banding keterangan="Ciri potensial sistem" kolom={['Potensial sistem']} baris={[['Arah', '<b>Hiper</b>polarisasi: bagian dalam sel jadi lebih negatif'], ['Pemicu', 'Luka yang disertai garam tertentu, gigitan ulat, pemanasan ringan'], ['Tinggi', 'Sekitar 8 sampai 50 mV'], ['Kecepatan', '5 sampai 10 cm per menit'], ['Aturan', 'Bertingkat']]} /><p class="asal">Sumber: <Kutip penuh k={['zimmermann2009', 'zimmermann2016', 'klejchova2021', 'kozlova2025']} /></p></Fragment>
+  </Langkah>
+  <Langkah id="cahaya" jenis="coba" judul="Respons cahaya" dalam="Ciri-ciri lengkapnya">
+    <p>Setiap kali cahaya berubah, fotosintesis dan pompa di selaput sel ikut menyesuaikan diri. Jejaknya bisa dibaca dari permukaan daun.</p>
+    <Grafik slot="alat" judul="Daun kacang babi, lampu nyala dan padam" uraian="Pada cahaya terang tegangan permukaan daun melonjak sekitar 40 milivolt saat lampu menyala, lalu turun saat lampu padam. Pada cahaya redup hampir tidak berubah." jenis="rekaman" seri={[{ id: 'terang', nama: 'Terang', warna: 'cahaya', titik: ambil('buncis-cahaya', '134') }, { id: 'redup', nama: 'Redup', warna: 'tinta', titik: ambil('buncis-cahaya', '3') }]} x={[0, 40]} y={[-75, -10]} langkahX={10} langkahY={20} waktu="menit" pita={[{ dari: 0, ke: 10, teks: 'nyala' }, { dari: 10, ke: 20, teks: 'padam', gelap: true }, { dari: 20, ke: 30, teks: 'nyala' }, { dari: 30, ke: 40, teks: 'padam', gelap: true }]}><Fragment slot="asal">Terang 134 µmol, redup 3 µmol per meter persegi per detik <Kutip k="li2019" />, CC BY, dibaca ulang dari gambar.</Fragment></Grafik>
+    <Fragment slot="dalam"><Banding keterangan="Ciri respons cahaya" kolom={['Respons cahaya']} baris={[['Arah', 'Berubah cepat saat terang, lalu pindah ke arah sebaliknya'], ['Pemicu', 'Lampu menyala atau padam'], ['Tinggi', 'Bertambah dengan terang cahaya, lalu jenuh'], ['Jangkauan', 'Daun yang kena cahaya saja'], ['Aturan', 'Bertingkat. Bila cukup kuat, bisa memicu potensial aksi']]} /><p class="asal">Sumber: <Kutip penuh k={['li2019', 'mudrilov2021']} /></p></Fragment>
+  </Langkah>
+  <Langkah id="tebak-getar" jenis="tebak" judul="Tebak dari getarannya">
+    <p>Satu dari tiga sinyal tadi akan digetarkan. Garisnya disembunyikan.</p>
+    <TebakGetar slot="alat" />
+  </Langkah>
+  <Langkah id="lama" jenis="coba" judul="Lihat jamnya dulu" dalam="Sinyal yang lebih kecil">
+    <p>Lama tiap sinyal berbeda sampai ribuan kali lipat. Itulah petunjuk pertama yang bisa kamu periksa sendiri.</p>
+    <PetaWaktu slot="alat" />
+    <div slot="dalam" id="lokal" class="lokal">
+      <h3>Potensial reseptor</h3><p>Perubahan kecil tepat di sel yang dirangsang, sebanding dengan kuatnya rangsang. Pada sel peraba Venus flytrap, perubahan 15 sampai 19 mV sudah cukup untuk menyalakan potensial aksi <Kutip k="suda2025" />.</p>
+      <h3>Sinyal gravitasi di akar</h3><p>Dua detik setelah akar <i>Lepidium</i>, kerabat sawi, direbahkan, sel di sisi bawahnya berubah dari sekitar −118 menjadi −93 mV <Kutip k="sievers1984" />.</p>
+      <h3>Ritme harian</h3><p>Tegangan sel penggerak daun kacang berayun mengikuti siang dan malam <Kutip k="freudling1980" />. Batang pohon juga menunjukkan ayunan harian, tetapi sebabnya masih diperdebatkan <Kutip k="hao2020" />.</p>
+      <h3>Elektrom</h3><p>Istilah untuk semua kegiatan listrik tanaman yang terekam sekaligus, termasuk derau kecil yang selalu ada <Kutip k="kozlova2025" />.</p>
+    </div>
+  </Langkah>
+  <Langkah id="cek" jenis="tebak" judul="Satu soal">
+    <Tanya slot="alat" nama="j1" soal="Tegangan di dalam sel turun dari −120 ke −135 mV dan bertahan 20 menit. Sinyal apa yang paling mungkin?" pilihan={[
+      { teks: 'Potensial aksi', balasan: 'Potensial aksi membuat bagian dalam kurang negatif dan selesai dalam hitungan detik.' },
+      { teks: 'Potensial variasi', balasan: 'Lamanya cocok, tetapi arahnya tidak. Potensial variasi membuat bagian dalam kurang negatif.' },
+      { teks: 'Potensial sistem', benar: true, balasan: 'Dari −120 ke −135 berarti lebih negatif, yaitu hiperpolarisasi, dan berlangsung dalam hitungan menit.' },
+    ]} />
+  </Langkah>
+</Pelajaran>
+<style>
+  .lokal { display: grid; gap: 0.35rem; } .lokal h3:not(:first-child) { margin-top: 0.9rem; }
+</style>

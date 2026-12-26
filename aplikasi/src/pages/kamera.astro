@@ -1,0 +1,156 @@
+---
+/** Kamera daun. Alurnya memakai src/lib/daun/alat.ts milik situs, jadi nama kelas di sini mengikuti yang dicari berkas itu. */
+import Aplikasi from '../layouts/Aplikasi.astro';
+import Ikon from '../komponen/Ikon.astro';
+import Kutip from '../../../src/components/Kutip.astro';
+import contoh from '../../../src/data/contoh-daun.json';
+---
+<Aplikasi judul="Kamera daun" latar="kuning" tab="kamera">
+  <h1 class="sembunyi">Kamera daun</h1>
+  <div class="alat" data-cara="kondisi" data-dasar="/model/" data-luring>
+    <div class="badan">
+      <div class="layar">
+        <video playsinline muted hidden></video>
+        <canvas class="foto" width="720" height="720"></canvas>
+        <div class="malam" aria-hidden="true"></div>
+        <canvas class="lapis" width="240" height="240" aria-hidden="true"></canvas>
+        <div class="kosong"><img src="/gambar/3d/telepon.webp" width="301" height="513" alt="" /></div>
+        <div class="sudut" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <span class="titik rangsang" hidden></span>
+        <button class="titik elektroda" type="button" hidden aria-label="Elektroda. Geser, atau pakai tombol panah."><Ikon n="sinyal" u={20} /></button>
+        <p class="chip" role="status" hidden></p>
+        <div class="muat" hidden><span></span><p>Menyiapkan kamera pintar</p></div>
+      </div>
+      <div class="tuts">
+        <label class="samping"><input class="sembunyi" type="file" accept="image/*" /><Ikon n="unggah" u={26} /><span>Pilih foto</span></label>
+        <button class="rana" type="button" data-aksi="mulai"><span class="bulat"><Ikon n="kamera" u={34} /></span><span class="tulisan">Nyalakan kamera</span></button>
+        <button class="samping" type="button" data-aksi="balik" disabled><Ikon n="ulang" u={26} /><span>Balik</span></button>
+      </div>
+    </div>
+    <div class="hasil">
+      <div class="awal">
+        <h2>Potret satu daun dari dekat</h2>
+        <p>Kamera menebak kondisinya. Setelah itu, sentuh daun di foto untuk melihat perkiraan jalan sinyal listriknya.</p>
+      </div>
+      <div class="sesudah" hidden>
+        <fieldset class="segmen cara"><legend class="sembunyi">Yang ditampilkan</legend><div class="isi"><label><input type="radio" name="cara" value="kondisi" checked />Kondisi</label><label><input type="radio" name="cara" value="sinyal" />Sinyal listrik</label></div></fieldset>
+        <section class="kartu kondisi" aria-live="polite">
+          <h2 class="nama-kondisi"></h2>
+          <p class="yakin"><span class="tangga" aria-hidden="true"><i></i><i></i><i></i></span><b></b></p>
+          <p class="makna"></p>
+          <p class="cek"><b>Cek langsung:</b> <span></span></p>
+          <div class="tombol-tombol"><button class="tombol" type="button" data-aksi="ke-sinyal"><Ikon n="sinyal" />Lihat sinyalnya</button><button class="tombol" type="button" data-aksi="sorot" aria-pressed="false"><Ikon n="mata" />Sorot buktinya</button></div>
+          <details class="dalam"><summary>Semua kemungkinan</summary><div class="isi"><ul class="batang" role="list"></ul><p class="kecil">Peluang dari model, bukan diagnosis. <a href="/ketepatan.html">Seberapa tepat tebakannya</a></p><p class="kecil rinci"></p></div></details>
+        </section>
+        <section class="kartu sinyal" hidden>
+          <h2 class="ajakan">Ketuk daun di foto</h2>
+          <p class="makna">Titik kuning tempat rangsangnya, kotak putih elektrodanya. Keduanya bisa kamu pindah.</p>
+          <fieldset class="segmen"><legend>Rangsangnya</legend><div class="isi"><label><input type="radio" name="rangsang-foto" value="es" checked />Air es</label><label><input type="radio" name="rangsang-foto" value="luka" />Luka bakar</label></div></fieldset>
+          <div class="ramalan" hidden>
+            <p class="tiba" role="status"></p>
+            <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path class="nol" d="M0 60H1000" /><path class="jejak" /></svg>
+            <button class="tombol" type="button" data-aksi="ulang"><Ikon n="ulang" />Putar lagi</button>
+            <p class="catatan"></p>
+          </div>
+          <label class="geseran"><span>Panjang daun aslinya <output>10 cm</output></span><input type="range" name="panjang" min="2" max="30" step="1" value="10" /></label>
+          <p class="asal"><b>Simulasi</b> Kamera tidak bisa melihat listrik. Waktu tiba dihitung dari bentuk daun di fotomu dan kecepatan sinyal di penelitian <span class="s-es"><Kutip k="fromm2013" /></span><span class="s-luka" hidden><Kutip k="sukhova2021" /></span>.</p>
+        </section>
+      </div>
+      <div class="contoh"><p>Tidak ada daun di dekatmu? Pakai foto contoh.</p><div class="deret">{contoh.map((c) => <button type="button" data-foto={`/gambar/contoh/${c.berkas}`} data-panjang={c.panjang}><img src={`/gambar/contoh/${c.berkas}`} width="160" height="160" alt={c.alt} /></button>)}</div></div>
+      <p class="aman"><Ikon n="gembok" u={22} />Foto diolah di HP ini dan tidak dikirim ke mana pun.</p>
+    </div>
+    <div class="bawah"><button class="tombol foto-lagi" type="button"><Ikon n="kamera" />Foto lagi</button><button class="tombol utama simpan" type="button" popovertarget="lembar-simpan"><Ikon n="simpan" /><span>Simpan</span></button></div>
+  </div>
+  <form class="lembar" id="lembar-simpan" popover aria-labelledby="judul-simpan">
+    <p class="judul" id="judul-simpan">Simpan ke jurnal</p>
+    <label class="kolom"><span>Nama tanaman</span><input type="text" name="tanaman" maxlength="40" required autocomplete="off" autocapitalize="sentences" enterkeyhint="done" /></label>
+    <div class="saran" role="group" aria-label="Tanaman yang sudah ada di jurnal"></div>
+    <label class="kolom"><span>Catatan, boleh kosong</span><textarea name="tulisan" rows="2" maxlength="300" placeholder="Misalnya: baru dipupuk kemarin"></textarea></label>
+    <p class="galat" role="alert"></p>
+    <button class="tombol utama lebar" type="submit">Simpan</button>
+  </form>
+  <script>
+    import { jalankan } from '../../../src/lib/daun/alat';
+    import { kunciNama, perTanaman, semuaCatatan, simpanCatatan, type Catatan } from '../lib/jurnal';
+    import { pindah } from '../lib/cangkang';
+    import { ketuk } from '../lib/perangkat';
+    import { baca, tulis } from '../lib/simpan';
+    const akar = document.querySelector<HTMLElement>('.alat')!; const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+    const rana = q('.rana'); const lembar = q<HTMLFormElement>('#lembar-simpan'); const nama = q<HTMLInputElement>('[name=tanaman]'); const tulisan = q<HTMLTextAreaElement>('[name=tulisan]'); const simpan = q<HTMLButtonElement>('.simpan'); const galat = q('.galat');
+    let hasil: (Pick<Catatan, 'kelas' | 'yakin' | 'ragu'> & { foto: HTMLCanvasElement }) | null = null; let tersimpan = '';
+    akar.addEventListener('menyala', () => tulis('kamera', true));
+    akar.addEventListener('dinilai', (e) => { hasil = (e as CustomEvent).detail; tersimpan = ''; simpan.hidden = hasil!.kelas === 'bukan'; simpan.querySelector('span')!.textContent = 'Simpan'; scrollTo(0, 0); ketuk('halus'); });
+    rana.addEventListener('click', () => rana.dataset.aksi === 'ambil' && ketuk('rana'), { capture: true });
+    akar.addEventListener('click', (e) => (e.target as HTMLElement).closest('[data-aksi=sorot],[data-aksi=ke-sinyal]') && scrollTo({ top: 0, behavior: 'smooth' }));
+    akar.addEventListener('change', (e) => (e.target as HTMLInputElement).name === 'cara' && scrollTo(0, 0));
+    // Kembali ke jendela bidik. Tuts Pilih foto muncul lagi, jadi tetap ada jalan kalau izin kameranya ditolak.
+    const fotoLagi = () => { q('.sesudah').hidden = true; q('.awal').hidden = false; scrollTo(0, 0); rana.click(); };
+    q('.foto-lagi').addEventListener('click', fotoLagi);
+    addEventListener('mundur', (e) => { if (q('.sesudah').hidden) return; e.preventDefault(); if (akar.dataset.cara === 'sinyal') q('[name=cara][value=kondisi]').click(); else fotoLagi(); });
+
+    lembar.addEventListener('beforetoggle', async (e) => {
+      if ((e as ToggleEvent).newState !== 'open') return;
+      if (tersimpan) { e.preventDefault(); pindah(`/jurnal.html#${encodeURIComponent(tersimpan)}`, 'tab'); return; }
+      nama.value = tulisan.value = galat.textContent = ''; const saran = q('.saran'); saran.replaceChildren();
+      const ada = perTanaman(await semuaCatatan().catch(() => [])).slice(0, 8);
+      saran.replaceChildren(...ada.map((t) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tombol'; b.textContent = t.nama; b.addEventListener('click', () => { nama.value = t.nama; }); return b; }));
+    });
+    lembar.addEventListener('submit', async (e) => {
+      e.preventDefault(); const n = nama.value.trim().replace(/\s+/g, ' '); if (!hasil) return; if (!n) { galat.textContent = 'Tulis nama tanamannya dulu, misalnya Cabai depan rumah.'; nama.focus(); return; }
+      try {
+        const kecil = Object.assign(document.createElement('canvas'), { width: 640, height: 640 }); const g = kecil.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(hasil.foto, 0, 0, 640, 640);
+        const foto = await new Promise<Blob>((beres, gagal) => kecil.toBlob((b) => (b ? beres(b) : gagal(new Error('foto'))), 'image/jpeg', 0.86));
+        await simpanCatatan({ id: crypto.randomUUID(), tanaman: n, waktu: Date.now(), kelas: hasil.kelas, yakin: hasil.yakin, ragu: hasil.ragu, foto, tulisan: tulisan.value.trim() });
+        tersimpan = kunciNama(n); lembar.hidePopover(); simpan.querySelector('span')!.textContent = 'Lihat di jurnal'; ketuk('benar');
+      } catch { galat.textContent = 'Belum tersimpan. Ruang penyimpanan HP mungkin penuh. Kosongkan sedikit, lalu coba lagi.'; }
+    });
+    jalankan(akar);
+    // Izin yang pernah diberikan tidak ditanyakan lagi, jadi kameranya langsung menyala
+    if (baca('kamera', false)) rana.click();
+  </script>
+</Aplikasi>
+<style>
+  .alat { --sisi: min(100vw - 1.75rem, 55dvh); overflow-anchor: none; }
+  .badan { position: sticky; top: calc(var(--sat) + 0.25rem); z-index: 1; margin-inline: calc(0.375rem - var(--tepi)); padding: 0.5rem 0.5rem 0.7rem; border-radius: 2.1rem; background: var(--tinta); box-shadow: 0 8px 0 #041f1b, inset 0 3px 0 rgb(255 255 255 / 0.16); }
+  .layar { position: relative; width: var(--sisi); aspect-ratio: 1; margin-inline: auto; border-radius: 1.65rem; overflow: hidden; background: var(--bunga); container-type: inline-size; isolation: isolate; touch-action: pan-y; }
+  .layar canvas, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .alat[data-depan] video { transform: scaleX(-1); }
+  .malam { position: absolute; inset: 0; background: #0a4a41; mix-blend-mode: multiply; opacity: 0; transition: opacity 600ms var(--gerak); pointer-events: none; } .alat[data-cara='sinyal'] .malam { opacity: 0.86; } .alat[data-sorot] .malam { opacity: 0.7; }
+  .lapis { mix-blend-mode: screen; pointer-events: none; }
+  .kosong { position: absolute; inset: 0; display: grid; place-items: center; } .kosong img { height: 74cqw; width: auto; } .alat[data-ada] .kosong, .alat[data-langsung] .kosong { display: none; }
+  .sudut i { position: absolute; width: 2.4rem; height: 2.4rem; border: 5px solid var(--putih); border-right: 0; border-bottom: 0; border-radius: 0.9rem 0 0 0; } .sudut i:nth-child(1) { left: 1rem; top: 1rem; } .sudut i:nth-child(2) { right: 1rem; top: 1rem; rotate: 90deg; } .sudut i:nth-child(3) { right: 1rem; bottom: 1rem; rotate: 180deg; } .sudut i:nth-child(4) { left: 1rem; bottom: 1rem; rotate: 270deg; } .alat[data-ada]:not([data-langsung]) .sudut { display: none; }
+  .titik { position: absolute; translate: -50% -50%; z-index: 2; border-radius: 50%; } .rangsang { width: 1.5rem; height: 1.5rem; border: 4px solid var(--putih); background: var(--kuning); pointer-events: none; } .alat[data-rangsang='luka'] .rangsang { background: #ff8a3d; }
+  .elektroda { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 1rem; background: var(--putih); color: var(--tinta); box-shadow: 0 5px 0 #b9cdc7; touch-action: none; } .elektroda.kena { background: var(--kuning); box-shadow: 0 5px 0 var(--kuning-tua), 0 0 0 10px rgb(255 225 74 / 0.35); } .alat[data-cara='kondisi'] .titik { display: none; }
+  .chip { position: absolute; left: 50%; bottom: 1.1rem; translate: -50% 0; width: max-content; max-width: 84%; padding: 0.5rem 1.1rem; border-radius: 1rem; background: var(--putih); font-weight: 750; text-align: center; line-height: 1.25; z-index: 2; pointer-events: none; } .alat[data-cara='sinyal'][data-chip-atas] .chip { bottom: auto; top: 1.1rem; }
+  .muat { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 1rem; background: rgb(10 74 65 / 0.82); color: var(--putih); font-weight: 700; z-index: 3; } .muat span { width: 62%; height: 14px; border-radius: 7px; background: linear-gradient(var(--kuning) 0 0) 0 / calc(var(--n, 0) * 100%) no-repeat rgb(255 255 255 / 0.22); }
+
+  /* Tuts: rana besar di tengah, tempat ibu jari */
+  .tuts { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0.75rem 0.25rem 0.1rem; }
+  .samping { display: grid; justify-items: center; gap: 0.2rem; justify-self: center; min-width: 4.75rem; padding: 0.5rem; border: 0; border-radius: 1rem; background: none; color: var(--putih); font-size: 0.875rem; font-weight: 650; line-height: 1.2; } .samping:active { background: rgb(255 255 255 / 0.14); } .samping:disabled { opacity: 0.4; } .samping:has(:focus-visible) { outline: 3px solid var(--kuning); }
+  .rana { display: grid; justify-items: center; gap: 0.55rem; padding: 0; border: 0; background: none; color: var(--putih); font-size: 0.9375rem; font-weight: 750; line-height: 1.1; } .bulat { display: grid; place-items: center; width: 4.6rem; height: 4rem; border-radius: 1.6rem; background: var(--kuning); color: var(--tinta); box-shadow: 0 6px 0 var(--kuning-tua), inset 0 2px 0 rgb(255 255 255 / 0.6); transition: transform 110ms var(--gerak), box-shadow 110ms var(--gerak); } .rana:active .bulat { transform: translateY(5px); box-shadow: 0 1px 0 var(--kuning-tua); }
+  .badan :focus-visible { outline-color: var(--putih); }
+
+  .hasil { position: relative; z-index: 2; margin: 0.9rem calc(var(--tepi) * -1) 0; padding: 1.2rem var(--tepi) 0; border-radius: 1.75rem 1.75rem 0 0; background: var(--kuning); }
+  .awal h2 { font-size: 1.5rem; margin-bottom: 0.4rem; } .contoh { margin-top: 1.25rem; } .contoh > p { font-weight: 700; margin-bottom: 0.7rem; }
+  .deret { display: grid; grid-template-columns: repeat(4, minmax(0, 5.25rem)); gap: 0.75rem; } .deret button { width: 100%; aspect-ratio: 1; padding: 0; margin-bottom: 5px; border: 4px solid var(--putih); border-radius: 1.35rem; overflow: hidden; background: var(--putih); box-shadow: 0 5px 0 var(--kuning-tua); transition: transform 110ms, box-shadow 110ms; } .deret button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--kuning-tua); } .deret img { width: 100%; height: 100%; object-fit: cover; border-radius: 1rem; }
+  .aman { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; align-items: center; margin-top: 1.35rem; font-size: 1rem; line-height: 1.35; }
+
+  .segmen.cara .isi { display: grid; grid-template-columns: 1fr 1fr; } .segmen.cara label { justify-content: center; min-height: 3rem; }
+  .kartu { display: grid; gap: 0.95rem; margin-top: 0.9rem; padding: 1.25rem; border-radius: 1.6rem; background: var(--putih); } .kartu > * { min-width: 0; } .kartu .tombol:not(.utama, [aria-pressed='true']) { --k: var(--kabut); } .kartu h2 { font-size: 1.875rem; }
+  .yakin { display: flex; align-items: center; gap: 0.7rem; } .tangga { display: flex; gap: 4px; align-items: flex-end; } .tangga i { width: 0.7rem; height: 0.7rem; border-radius: 3px; background: var(--garis); } .tangga i:nth-child(2) { height: 1.05rem; } .tangga i:nth-child(3) { height: 1.4rem; } .yakin[data-n='1'] i:nth-child(-n+1), .yakin[data-n='2'] i:nth-child(-n+2), .yakin[data-n='3'] i { background: var(--tinta); }
+  .kondisi .tombol-tombol { display: grid; gap: 0.65rem; }
+  .batang { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; } .batang :global(li) { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) 2.6rem; gap: 0.7rem; align-items: center; font-size: 1rem; font-weight: 600; line-height: 1.2; } .batang :global(i) { height: 0.8rem; border-radius: 0.3rem; background: linear-gradient(var(--tinta) 0 0) 0 / calc(var(--p) * 100%) no-repeat var(--garis); } .batang :global(span:last-child) { text-align: right; }
+  .ramalan { display: grid; gap: 0.7rem; justify-items: start; } .tiba { font-weight: 650; line-height: 1.35; } .tiba :global(b) { display: block; font-size: 2.35rem; font-weight: 820; font-stretch: 116%; letter-spacing: -0.05em; line-height: 1.05; }
+  .ramalan svg { width: 100%; height: 4.5rem; overflow: visible; } .ramalan path { fill: none; vector-effect: non-scaling-stroke; stroke-width: 3.5; stroke-linejoin: round; } .ramalan .nol { stroke: var(--garis); stroke-width: 1.5; } .jejak { stroke: var(--aksi); clip-path: inset(-20% calc(100% - var(--t, 1) * 100%) -20% 0); } .alat[data-rangsang='luka'] .jejak { stroke: var(--variasi); }
+  .asal > b:first-child { background: transparent; color: var(--tinta); outline: 1.5px dashed var(--tinta); outline-offset: -1.5px; }
+
+  /* Begitu ada hasil, tuts dan bilah tab memberi tempat untuk dua tindakan berikutnya */
+  .bawah { position: fixed; z-index: 21; inset: auto 0 0; display: none; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 0.7rem calc(var(--sar) + var(--tepi)) calc(var(--sab) + 0.9rem) calc(var(--sal) + var(--tepi)); background: var(--putih); box-shadow: 0 -3px 0 rgb(11 59 52 / 0.1); } .bawah .tombol { --k: var(--kabut); justify-content: center; } .bawah .utama { --k: var(--kuning); } .bawah .foto-lagi:has(+ [hidden]) { grid-column: 1 / -1; }
+  .alat:has(.sesudah:not([hidden])) .bawah { display: grid; } .alat:has(.sesudah:not([hidden])) :is(.tuts, .contoh) { display: none; } :global(body:has(.sesudah:not([hidden])) .bilah) { display: none; } .alat:has(.sesudah:not([hidden])) .badan { padding-bottom: 0.5rem; }
+  /* Kondisi: lembarnya naik menutupi foto. Sinyal: fotonya tetap terlihat, karena animasinya berjalan di sana. */
+  .alat[data-cara='sinyal'] .badan { z-index: 3; } .alat[data-cara='sinyal'] { --sisi: min(100vw - 1.75rem, 44dvh); }
+
+  .kolom { display: grid; gap: 0.35rem; margin-top: 1rem; font-weight: 680; } .kolom input, .kolom textarea { width: 100%; min-height: 3.25rem; padding: 0.7rem 0.95rem; border: 2px solid var(--tinta); border-radius: 1rem; background: var(--putih); color: var(--tinta); font: inherit; font-weight: 500; resize: none; } .kolom :focus-visible { outline: 3px solid var(--kuning-tua); outline-offset: 1px; } .kolom ::placeholder { color: var(--redup); }
+  .saran { display: flex; gap: 0.6rem; margin: 0.7rem -1.25rem 0; padding: 0 1.25rem 6px; overflow-x: auto; scrollbar-width: none; } .saran:empty { display: none; } .saran :global(.tombol) { flex: none; --k: var(--tunas); --kt: var(--tunas-tua); --tebal: 4px; min-height: 2.6rem; padding: 0.35rem 0.95rem; }
+  .galat { min-height: 1.5rem; margin-block: 0.4rem; color: #b3172e; font-weight: 650; }
+</style>

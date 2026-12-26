@@ -1,0 +1,68 @@
+---
+import Pelajaran from '../../komponen/Pelajaran.astro';
+import Langkah from '../../komponen/Langkah.astro';
+import Ikon from '../../komponen/Ikon.astro';
+import Kenapa from '../../../../src/components/Kenapa.astro';
+import Kutip from '../../../../src/components/Kutip.astro';
+import Tanya from '../../../../src/components/Tanya.astro';
+import Banding from '../../../../src/components/Banding.astro';
+import Elektroda from '../../../../src/components/mengukur/Elektroda.astro';
+import AlatUkur from '../../../../src/components/mengukur/AlatUkur.astro';
+import LabKecepatan from '../../../../src/components/mengukur/LabKecepatan.astro';
+---
+<Pelajaran slug="mengukur" inti={['Tegangan selalu dibaca dari <b>dua titik</b>.', 'Alat yang salah bisa <b>menghilangkan sinyal</b> tanpa memberi tahu.', 'Sebelum percaya, curigai kabel, lampu, dan <b>listrik rumah</b>.']}>
+  <Langkah id="perekam" judul="Mendengarkan tanaman" tiga={['perekam', 602, 478]} alt="Alat perekam kecil dengan dua kabel yang ujungnya menempel di tanaman.">
+    <p>Sinyal tanaman kecil, lambat, dan mudah tertukar dengan gangguan. Merekamnya separuh soal alat, separuh soal curiga.</p>
+    <Kenapa slot="tanya" tanya="Apa itu elektroda?"><p>Ujung logam atau gel yang menyentuh tanaman, lalu kabelnya menuju alat ukur. Mirip tempelan di dada saat rekam jantung. Ia tidak mengirim listrik, hanya mendengarkan.</p></Kenapa>
+  </Langkah>
+  <Langkah id="cara" jenis="coba" judul="Empat cara menyentuh tanaman" dalam="Kenapa selalu perlu dua titik">
+    <p>Makin dalam elektrodanya, makin jelas yang dibaca, dan makin besar lukanya.</p>
+    <Elektroda slot="alat" />
+    <p slot="dalam">Tegangan selalu berarti beda antara dua titik. Satu elektroda dipasang di tempat yang ingin dibaca, satu lagi di tempat pembanding, misalnya tanah atau daun lain. Pembandingnya ikut menentukan bentuk garisnya, jadi catat letaknya.</p>
+  </Langkah>
+  <Langkah id="alat" jenis="coba" judul="Alat bisa menyembunyikan sinyal" dalam="Kenapa butuh satu miliar ohm">
+    <p>Ubah satu per satu, lalu bandingkan garis birunya dengan garis asli.</p>
+    <p><b>Hambatan masuk</b>: makin besar, makin sedikit arus yang disedot alat. <b>Saringan</b>: membuang perubahan yang lambat.</p>
+    <AlatUkur slot="alat" />
+    <Kenapa slot="tanya" tanya="Apa itu MΩ dan GΩ?"><p>Ohm (Ω) adalah satuan hambatan listrik. 1 MΩ sama dengan sejuta ohm, dan 1 GΩ sama dengan 1.000 MΩ.</p></Kenapa>
+    <Kenapa slot="tanya" tanya="Kenapa saringan bisa menghilangkan sinyal?"><p>Saringan tidak bisa membedakan garis yang bergeser karena gangguan dari sinyal yang memang lambat. Sinyal gandum berjalan bermenit-menit, jadi ikut terbuang.</p></Kenapa>
+    <Kenapa slot="tanya" tanya="Kenapa multimeter biasa tidak cukup?"><p>Multimeter ikut menyedot sedikit arus dari benda yang diukurnya. Daun hampir tidak punya arus untuk diberikan, jadi tegangannya jatuh sebelum terbaca.</p></Kenapa>
+    <div slot="dalam" class="alur"><p>Daun menghambat arus sampai jutaan ohm. Alat ukur biasa menyedot terlalu banyak arus, sehingga tegangannya runtuh sebelum terbaca. Peneliti memakai alat dengan hambatan masuk di atas satu miliar ohm <Kutip k="zoletto2026" />.</p><p>Saringan 0,07 Hz ada di alat kelas yang populer <Kutip k="spikerbox" />. Alat itu bagus untuk putri malu dan Venus flytrap. Untuk potensial sistem yang berjalan puluhan menit, alat yang sama buta.</p></div>
+  </Langkah>
+  <Langkah id="kecepatan" jenis="coba" judul="Dua elektroda, satu kecepatan" dalam="Kecepatannya berubah dengan umur">
+    <p>Geser kedua patok ke titik terendah garis E1 dan E3. Jarak dibagi selisih waktu menghasilkan kecepatan.</p>
+    <LabKecepatan slot="alat" />
+    <div slot="dalam" class="alur"><p>Selisih waktu itu juga bukti bahwa ada yang berjalan, bukan kabel yang tersenggol.</p><p>Kecepatan bukan tetapan alam. Pada penelitian yang sama, putri malu muda mengirim sinyal sekitar 2 cm per detik, lalu melambat menjadi sekitar 1 cm per detik di bulan ketiga perekaman <Kutip k="debakker2023" />.</p></div>
+  </Langkah>
+  <Langkah id="gangguan" judul="Curigai rekamanmu sendiri" gambar="gangguan" alt="Stopkontak, kabel merah dengan steker, dan lampu meja: tiga sumber gangguan saat merekam." dalam="Empat pembanding yang membuat rekaman bisa dipercaya">
+    <p>Banyak kabar tentang tanaman yang “berbicara” gugur di tahap ini. Lonjakan bisa datang dari kabel yang tersenggol, listrik rumah, atau lampu.</p>
+    <Kenapa slot="tanya" tanya="Kenapa listrik rumah ikut terekam?"><p>Arus di kabel dinding berganti arah 50 kali setiap detik dan menimbulkan medan di sekitarnya. Tanaman dan kabel elektrodanya menangkap medan itu seperti antena.</p></Kenapa>
+    <Fragment slot="dalam"><Banding keterangan="Empat pembanding yang membuat rekaman bisa dipercaya" kolom={['Yang dilakukan', 'Yang terungkap']} baris={[
+      ['Daun mati atau kering', 'Rekam bersamaan dengan daun hidup', 'Hanyutan elektroda dan pengaruh lampu muncul di keduanya'],
+      ['Tanpa tanaman', 'Sambungkan kedua elektroda lewat kapas basah', 'Derau dan dengung dari alat itu sendiri'],
+      ['Sentuhan pura-pura', 'Sentuh kabel atau potnya, bukan daunnya', 'Lonjakan karena gerakan'],
+      ['Tanaman kedua', 'Letakkan di sebelahnya, tanpa dirangsang', 'Perubahan suhu, cahaya, dan kelembapan ruangan'],
+    ]} /><p class="asal">Daun mati dan alat tanpa daun dipakai oleh <Kutip penuh k="li2019" />, potongan batang kering oleh <Kutip penuh k="toledo2024" />. Dua yang lain saran umum untuk percobaan kelas.</p></Fragment>
+  </Langkah>
+  <Langkah id="dengung" jenis="tebak" judul="Satu soal">
+    <Tanya slot="alat" nama="l3" soal="Garis rekamanmu bergetar rapi 50 kali per detik. Apa dugaan pertamamu?" pilihan={[
+      { teks: 'Tanamannya sedang stres', balasan: 'Sinyal tanaman berlangsung sekitar satu detik sampai berjam-jam. Getaran 50 kali per detik jauh terlalu cepat.' },
+      { teks: 'Dengung dari listrik rumah', benar: true, balasan: 'Listrik PLN bergetar 50 kali per detik. Cabut pengisi daya, pendekkan kabel, lalu rekam lagi.' },
+      { teks: 'Potensial aksi beruntun', balasan: 'Potensial aksi tanaman butuh jeda untuk pulih, jadi tidak mungkin menyala 50 kali per detik.' },
+    ]} />
+    <a slot="tanya" class="tombol main-lagi" href="/lab/gangguan.html"><Ikon n="sinyal" />Main: sinyal atau gangguan?</a>
+  </Langkah>
+  <Langkah id="rakit" judul="Mau merekam sendiri?" gambar="rekam-video" alt="HP di atas penyangga merekam putri malu di dalam pot. Penggaris kuning tergeletak di depannya." dalam="Pilihan alat untuk kelas dan proyek">
+    <p>Mulai dari putri malu. Gerakannya terlihat, jadi kamu tahu kapan seharusnya ada sinyal. Pada satu proyek sekolah, 9 dari 16 jenis tanaman yang dicoba menunjukkan respons listrik <Kutip k="madariaga2024" />.</p>
+    <div slot="alat" class="aman"><h3>Aturan keselamatan</h3><ul><li>Pakai baterai. Jangan pernah menyambungkan rangkaianmu ke listrik rumah.</li><li>Cabut pengisi daya laptop selama elektroda terpasang <Kutip k="openephys" />.</li><li>Jangan memakai api di kelas. Sentuhan dan es sudah cukup.</li><li>Jangan mengalirkan listrik ke tanaman. Aplikasi ini hanya tentang mendengarkan.</li></ul></div>
+    <Fragment slot="dalam"><Banding keterangan="Alat untuk kelas dan proyek" kolom={['Cocok untuk', 'Batasnya']} baris={[
+      ['Plant SpikerBox', 'Putri malu dan Venus flytrap. Baterai 9 volt, tersambung ke HP atau laptop', 'Tidak membaca milivolt yang sebenarnya dan membuang sinyal menitan'],
+      ['Dua penguat dan Arduino', 'Mengukur kecepatan dengan dua elektroda, seperti yang dikerjakan pelajar', 'Perlu merakit dan memprogram'],
+      ['Perekam 32 bit dari Raspberry Pi', 'Merekam perubahan lambat berjam-jam. Bahannya sekitar 100 dolar AS', 'Alat perekam umum. Makalahnya belum mengujinya pada tegangan tanaman'],
+    ]} /><p class="asal">Sumber: <Kutip penuh k={['spikerbox', 'madariaga2024', 'knapp2022']} /></p></Fragment>
+  </Langkah>
+</Pelajaran>
+<style>
+  .aman { padding: 1.35rem 1.35rem 1.5rem; border-radius: 1.5rem; background: var(--tinta); color: var(--putih); --redup: #bfe0d8; } .aman h3 { color: var(--kuning); } .aman ul { display: grid; gap: 0.55rem; margin: 0.8rem 0 0; padding-left: 1.2rem; }
+  .main-lagi { --k: var(--kabut); }
+</style>

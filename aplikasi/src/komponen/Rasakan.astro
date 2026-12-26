@@ -1,0 +1,47 @@
+---
+/** Rekaman asli yang diputar sebagai getaran. Garisnya, titik kuning, dan getarannya berjalan bersama. */
+import Ikon from './Ikon.astro';
+import { angka, type Rentang, type Titik } from '../../../src/lib/grafik';
+import { simpangan } from '../lib/getar';
+interface Props { nama: string; titik: Titik[]; x: Rentang; waktu?: 'detik' | 'menit'; warna: string; /** Lama pemutaran dalam detik. */ putar?: number }
+const { nama, titik, x, waktu = 'detik', warna, putar = 4 } = Astro.props;
+const awal = titik.filter(([t]) => t >= x[0] && t < Math.min(0, x[1])); const acuan = awal.length > 1 ? awal : titik.slice(0, 2);
+const dasar = acuan.reduce((a, [, v]) => a + v, 0) / acuan.length;
+const s = simpangan(titik, x, Math.round((putar * 1000) / 40), dasar).map((v) => +v.toFixed(3));
+const asli = (x[1] - x[0]) * (waktu === 'menit' ? 60 : 1); const kali = asli / putar;
+const lama = asli >= 120 ? `${angka(asli / 60, 0)} menit` : `${angka(asli, 0)} detik`;
+---
+<div class:list={['rasakan', `w-${warna}`]} data-s={JSON.stringify(s)} data-x={JSON.stringify(x)} data-putar={putar}>
+  <slot />
+  <div class="main">
+    <span class="titik" aria-hidden="true"><i></i></span>
+    <button class="tombol utama" type="button" aria-label={`Rasakan ${nama}`}><Ikon n="getar" /><span>Rasakan</span></button>
+  </div>
+  <p class="keterangan"><span class="biasa">Pegang HP-mu. {putar} detik getaran ini aslinya {lama}{kali >= 1.5 ? `, jadi dipercepat ${angka(Math.round(kali), 0)} kali` : ''}. Makin jauh garisnya dari keadaan tenang, makin kuat getarannya.</span><span class="tanpa" hidden></span></p>
+</div>
+<script>
+  import { rasakan, hentikan, kemampuan, getarNyala } from '../lib/perangkat';
+  type Grafik = HTMLElement & { telusur(t: number): void; lepas(): void };
+  let berhenti: (() => void) | null = null;
+  document.querySelectorAll<HTMLElement>('.rasakan').forEach((el) => {
+    const s: number[] = JSON.parse(el.dataset.s!); const [a, b]: [number, number] = JSON.parse(el.dataset.x!); const lama = +el.dataset.putar! * 1000; const tombol = el.querySelector<HTMLButtonElement>('.main button')!; const titik = el.querySelector<HTMLElement>('.titik')!; const g = el.querySelector<Grafik>('grafik-listrik');
+    const tanpa = el.querySelector<HTMLElement>('.tanpa')!;
+    const cek = () => kemampuan().then((m) => { const p = !m.getar ? 'HP ini tidak punya motor getar. Ikuti titik kuningnya.' : !getarNyala() ? 'Getaran sedang dimatikan di Setelan. Ikuti titik kuningnya.' : ''; tanpa.textContent = p; tanpa.hidden = !p; });
+    cek();
+    const tamat = () => { cancelAnimationFrame(bingkai); hentikan(); el.classList.remove('jalan'); titik.style.setProperty('--s', '0'); g?.lepas(); tombol.querySelector('span')!.textContent = 'Rasakan lagi'; berhenti = null; }; let bingkai = 0;
+    tombol.addEventListener('click', () => {
+      if (el.classList.contains('jalan')) { tamat(); return; }
+      berhenti?.(); berhenti = tamat; el.classList.add('jalan'); tombol.querySelector('span')!.textContent = 'Berhenti'; cek(); rasakan(s); const t0 = performance.now();
+      const satu = (kini: number) => { const f = Math.max(0, (kini - t0) / lama); if (f >= 1) { tamat(); return; } titik.style.setProperty('--s', String(s[Math.floor(f * s.length)])); g?.telusur(a + (b - a) * f); bingkai = requestAnimationFrame(satu); }; bingkai = requestAnimationFrame(satu);
+    });
+    addEventListener('langkah', () => el.classList.contains('jalan') && tamat());
+  });
+</script>
+<style>
+  .rasakan { display: grid; gap: 0.9rem; } .rasakan > * { min-width: 0; }
+  .main { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; gap: 0.75rem; }
+  .titik { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.35rem; background: var(--tinta); } .titik i { width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--kuning); transform: scale(calc(0.26 + var(--s, 0) * 0.94)); }
+  .main .tombol { min-height: 4.1rem; font-size: 1.1875rem; } .jalan .main .tombol { --k: var(--tinta); --kt: #041f1b; color: var(--putih); }
+  .keterangan { font-size: 1rem; line-height: 1.45; } .tanpa { display: block; margin-top: 0.4rem; font-weight: 700; }
+  .rasakan :global(.kertas .angka-angka) { display: none; }
+</style>

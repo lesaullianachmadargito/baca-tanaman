@@ -1,0 +1,19 @@
+---
+/** Sendi di pangkal daun: penuh air atau kempis. */
+import Gambar from '../../../src/components/Gambar.astro';
+import Ikon from './Ikon.astro';
+---
+<div class="engsel" data-engsel="penuh">
+  <div class="gambar"><Gambar n="engsel-penuh" kelas="penuh" alt="Penampang engsel di pangkal daun. Semua selnya bulat penuh air, dan tangkainya terangkat." segera /><Gambar n="engsel-kempis" kelas="kempis" alt="Penampang engsel yang sama. Sel di sisi bawah mengempis karena airnya keluar, dan tangkainya turun." segera /></div>
+  <p role="status">Selnya penuh air, jadi tangkainya terangkat.</p>
+  <button class="tombol utama lebar" type="button"><Ikon n="sinyal" /><span>Kirim denyut</span></button>
+</div>
+<script>
+  import { ketuk } from '../lib/perangkat';
+  document.querySelectorAll<HTMLElement>('.engsel').forEach((e) => { const b = e.querySelector('button')!; b.addEventListener('click', () => { const k = e.dataset.engsel === 'penuh'; e.dataset.engsel = k ? 'kempis' : 'penuh'; b.querySelector('span')!.textContent = k ? 'Isi airnya lagi' : 'Kirim denyut'; e.querySelector('p')!.textContent = k ? 'Sel di sisi bawah kehilangan air dan mengempis. Tangkainya turun.' : 'Selnya penuh air, jadi tangkainya terangkat.'; ketuk(k ? 'benar' : 'halus'); }); });
+</script>
+<style>
+  .engsel { display: grid; gap: 0.9rem; padding: 1rem; border-radius: 1.5rem; background: var(--putih); } p { font-weight: 600; min-height: 3em; }
+  .gambar { display: grid; aspect-ratio: 1.22; } .gambar > :global(img) { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; transition: opacity 420ms var(--gerak), transform 520ms var(--loncat), visibility 420ms; }
+  [data-engsel='penuh'] :global(.kempis) { opacity: 0; visibility: hidden; transform: rotate(-9deg); } [data-engsel='kempis'] :global(.penuh) { opacity: 0; visibility: hidden; transform: rotate(9deg); }
+</style>

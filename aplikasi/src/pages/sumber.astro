@@ -1,0 +1,29 @@
+---
+import Aplikasi from '../layouts/Aplikasi.astro';
+import Banding from '../../../src/components/Banding.astro';
+import Istilah from '../../../src/components/latihan/Istilah.astro';
+import foto from '../../../src/data/foto-latih.json';
+import { SUMBER, REPO } from '../lib/sumber';
+const pustaka = Object.values(SUMBER).sort((a, b) => a.penulis.localeCompare(b.penulis, 'id'));
+---
+<Aplikasi judul="Istilah dan sumber" kembali="/setelan.html">
+  <section class="istilah"><Istilah /></section>
+  <section class="alur asal-usul">
+    <h2>Dari mana semua ini</h2>
+    <p>Label <b>Rekaman asli</b> berarti hasil pengukuran sungguhan. <b>Simulasi</b> berarti dihitung atau digambar. Rekamannya berasal dari lima makalah berlisensi terbuka.</p>
+    <Banding keterangan="Rekaman yang dipakai dan lisensinya" kolom={['Dari makalah', 'Lisensi', 'Yang diubah']} baris={[
+      ['Venus flytrap', 'Burri dkk. 2020, data terbuka', 'CC&nbsp;BY&nbsp;4.0', 'Titik dikurangi, garis awal digeser ke nol'],
+      ['Putri malu', 'de Bakker dan Coronel 2023', 'CC&nbsp;BY&nbsp;4.0', 'Dibaca ulang dari gambar, waktu rangsang digeser ke nol'],
+      ['Jagung', 'Fromm dkk. 2013', 'CC&nbsp;BY&nbsp;3.0', 'Dibaca ulang dari gambar'],
+      ['Gandum', 'Yudina dkk. 2023', 'CC&nbsp;BY&nbsp;4.0', 'Dibaca ulang dari gambar, waktu rangsang digeser ke nol'],
+      ['Kacang babi', 'Li dkk. 2019', 'CC&nbsp;BY', 'Dibaca ulang dari gambar'],
+    ]} />
+    <p>Titik yang dibaca ulang dari gambar tidak seteliti data mentahnya. Bentuk dan waktunya bisa dipercaya, angka di belakang koma tidak.</p>
+    <details class="lipat"><summary>Semua sumber ({pustaka.length})</summary><ul class="pustaka">{pustaka.map((p) => <li>{p.penulis} ({p.tahun}). <a href={p.url}>{p.judul}</a>. {p.wadah}.</li>)}</ul></details>
+    <details class="lipat"><summary>Perangkat lunak dan foto latih</summary><div class="alur"><p>Kamera daun memakai MobileNetV4 dari pustaka timm, lisensi Apache 2.0, dijalankan dengan ONNX Runtime Web, lisensi MIT. Aplikasinya memakai Capacitor, lisensi MIT, three.js, lisensi MIT, dan huruf Mona Sans, lisensi SIL OFL 1.1.</p><p>Foto berlabelnya berlisensi CC BY 4.0 atau CC0: {foto.map((f, i) => <Fragment>{i > 0 && ', '}<a href={f.url}>{f.nama}</a></Fragment>)}. Foto daun lain dari iNaturalist, CC BY atau CC0, dengan <a href={`${REPO}/blob/main/public/model/atribusi-foto.csv`}>daftar pemotretnya</a>. Foto benda sehari-hari dari Open Images, CC BY 2.0. Semua benda 3D dan gambarnya dibuat dengan kode dan Blender untuk proyek ini.</p></div></details>
+    <p>Menemukan angka yang keliru? Tulis di <a href={`${REPO}/issues`}>halaman isu GitHub</a>, lengkap dengan sumber yang benar. Tautan keluar dibuka di peramban HP.</p>
+  </section>
+</Aplikasi>
+<style>
+  .asal-usul { margin-top: 2.5rem; } .pustaka { margin: 0; padding: 0; list-style: none; } .pustaka li { padding-block: 0.5rem; font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+</style>

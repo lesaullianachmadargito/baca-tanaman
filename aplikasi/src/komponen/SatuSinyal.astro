@@ -1,0 +1,11 @@
+---
+/** Satu rekaman dengan grafiknya dan tombol Rasakan. */
+import Grafik from '../../../src/components/Grafik.astro';
+import Rasakan from './Rasakan.astro';
+import { CONTOH } from '../lib/contoh';
+interface Props { k: keyof typeof CONTOH }
+const c = CONTOH[Astro.props.k];
+---
+<Rasakan nama={c.nama} titik={c.titik} x={c.x} waktu={c.waktu} warna={c.warna}>
+  <Grafik judul={c.judul} uraian={c.uraian} jenis="rekaman" seri={[{ id: 'v', nama: c.nama, warna: c.warna, titik: c.titik }]} x={c.x} y={c.y} langkahX={c.langkahX} langkahY={c.langkahY} waktu={c.waktu} desimalY={c.waktu === 'menit' ? 1 : 0} penanda={[{ t: 0, teks: c.penanda }]} tabel={false} tinggi="11.5rem"><Fragment slot="asal"><slot /></Fragment></Grafik>
+</Rasakan>

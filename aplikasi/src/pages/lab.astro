@@ -1,0 +1,19 @@
+---
+import Aplikasi from '../layouts/Aplikasi.astro';
+import { LAB } from '../lib/pelajaran';
+const [utama, ...main] = LAB.filter((l) => l.kelompok === 'Main'); const alat = LAB.filter((l) => l.kelompok === 'Alat');
+---
+<Aplikasi judul="Lab" tab="lab" bantuan={false}>
+  <h1>Lab</h1>
+  <a class={`ubin utama-ubin l-${utama.latar}`} href={`/lab/${utama.slug}.html`}><span class="teks"><b>{utama.nama}</b><span>{utama.isi}</span></span><img src={`/gambar/${utama.gambar}.webp`} alt="" /></a>
+  <ul role="list" class="kisi">{main.map((l) => <li><a class={`ubin l-${l.latar}`} href={`/lab/${l.slug}.html`}><img src={`/gambar/${l.gambar}.webp`} alt="" /><span class="teks"><b>{l.nama}</b><span>{l.isi}</span></span></a></li>)}</ul>
+  <h2>Punya data sendiri?</h2>
+  <ul role="list" class="alat-alat">{alat.map((l) => <li><a class={`ubin panjang l-${l.latar}`} href={`/lab/${l.slug}.html`}><img src={`/gambar/${l.gambar}.webp`} alt="" /><span class="teks"><b>{l.nama}</b><span>{l.isi}</span></span></a></li>)}</ul>
+</Aplikasi>
+<style>
+  h1 { padding: 1rem 0 1.1rem; } h2 { margin: 2rem 0 1rem; font-size: 1.5rem; } ul { display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; } .kisi { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.25rem; } .kisi li, .kisi a { display: grid; height: 100%; }
+  .ubin { display: grid; align-content: space-between; gap: 0.7rem; margin-bottom: 8px; padding: 1rem; border-radius: 1.75rem; background: var(--latar); box-shadow: 0 8px 0 var(--latar-tua), inset 0 2px 0 rgb(255 255 255 / 0.45); text-decoration: none; line-height: 1.3; transition: transform 120ms var(--gerak), box-shadow 120ms var(--gerak); } .ubin:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--latar-tua), inset 0 2px 0 rgb(255 255 255 / 0.3); }
+  .ubin img { width: 100%; height: 6.25rem; object-fit: contain; } .teks { display: grid; gap: 0.3rem; font-size: 1rem; } .teks b { font-size: 1.1875rem; font-weight: 790; line-height: 1.12; letter-spacing: -0.028em; }
+  .utama-ubin { grid-template-columns: minmax(0, 1fr) 44%; align-items: center; padding: 1.1rem 0.75rem 1.1rem 1.35rem; } .utama-ubin img { height: 9.5rem; } .utama-ubin b { font-size: 1.875rem; font-stretch: 112%; letter-spacing: -0.045em; line-height: 1; }
+  .panjang { grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; gap: 1rem; } .panjang img { height: 5rem; }
+</style>

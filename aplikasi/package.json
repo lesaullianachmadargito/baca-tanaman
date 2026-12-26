@@ -1,0 +1,21 @@
+{
+  "name": "baca-tanaman-aplikasi",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi Android Baca Tanaman. Memakai ulang kode situs di folder induk.",
+  "scripts": {
+    "dev": "astro dev --root . --port 4330",
+    "build": "astro build --root . && node skrip/periksa.mjs",
+    "salin": "cap sync android",
+    "apk": "npm run build && npm run salin && node skrip/apk.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.5.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.3"
+  }
+}
