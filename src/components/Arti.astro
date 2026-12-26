@@ -1,0 +1,8 @@
+---
+/** Kata bergaris titik. Ditekan, artinya muncul di dekatnya. */
+import { ISTILAH, type KunciIstilah } from '../lib/istilah';
+import { tautan } from '../lib/sumber';
+interface Props { k: KunciIstilah }
+const i = ISTILAH[Astro.props.k];
+---
+<button type="button" class="arti" data-nama={i.nama} data-arti={i.arti} data-ke={tautan(i.ke)} aria-haspopup="dialog"><slot>{i.nama.toLowerCase()}</slot></button>

@@ -2,6 +2,8 @@
 import Dasar from '../layouts/Dasar.astro';
 import Kepala from '../components/Kepala.astro';
 import Adegan from '../components/Adegan.astro';
+import Kenapa from '../components/Kenapa.astro';
+import Arti from '../components/Arti.astro';
 import Kutip from '../components/Kutip.astro';
 import Banding from '../components/Banding.astro';
 import Lanjut from '../components/Lanjut.astro';
@@ -16,12 +18,16 @@ import { tautan } from '../lib/sumber';
 
   <Adegan id="cara" judul="Empat cara menyentuh tanaman" dalam="Kenapa selalu perlu dua titik">
     <p>Makin dalam elektrodanya, makin jelas yang dibaca, dan makin besar lukanya.</p>
+    <Kenapa slot="tanya" tanya="Apa itu elektroda?"><p>Ujung logam atau gel yang menyentuh tanaman, lalu kabelnya menuju alat ukur. Mirip tempelan di dada saat rekam jantung. Ia tidak mengirim listrik, hanya mendengarkan.</p></Kenapa>
     <Elektroda slot="alat" />
     <p slot="dalam">Tegangan selalu berarti beda antara dua titik. Satu elektroda dipasang di tempat yang ingin dibaca, satu lagi di tempat pembanding, misalnya tanah atau daun lain. Pembandingnya ikut menentukan bentuk garisnya, jadi catat letaknya.</p>
   </Adegan>
 
   <Adegan id="alat" latar="jingga" judul="Alat bisa menyembunyikan sinyal" dalam="Kenapa butuh satu miliar ohm">
-    <p>Turunkan hambatan masuk alatnya ke 1 MΩ. Lalu ganti ke gandum dan nyalakan saringannya. Sinyalnya masih ada, tetapi alatmu buta.</p>
+    <p>Alat ukur punya dua sifat yang menentukan apa yang terlihat. Ubah satu per satu, lalu bandingkan garis birunya dengan garis asli.</p><p><b>Hambatan masuk</b> menunjukkan seberapa sedikit arus yang disedot alat. Makin besar, makin benar bacaannya. <b>Saringan</b> membuang perubahan yang lambat supaya garisnya tetap rata.</p>
+    <Kenapa slot="tanya" tanya="Apa itu MΩ dan GΩ?"><p>Ohm (Ω) adalah satuan hambatan listrik. 1 MΩ sama dengan sejuta ohm, dan 1 GΩ sama dengan 1.000 MΩ.</p></Kenapa>
+    <Kenapa slot="tanya" tanya="Kenapa saringan bisa menghilangkan sinyal?"><p>Saringan tidak bisa membedakan garis yang bergeser karena gangguan dari sinyal yang memang lambat. Sinyal gandum berjalan bermenit-menit, jadi ikut terbuang.</p></Kenapa>
+    <Kenapa slot="tanya" tanya="Kenapa multimeter biasa tidak cukup?"><p>Multimeter ikut menyedot sedikit arus dari benda yang diukurnya. Daun hampir tidak punya arus untuk diberikan, jadi tegangannya jatuh sebelum terbaca.</p></Kenapa>
     <AlatUkur slot="alat" />
     <div slot="dalam" class="alur"><p>Daun menghambat arus sampai jutaan ohm. Alat ukur biasa menyedot terlalu banyak arus, sehingga tegangannya runtuh sebelum terbaca. Peneliti memakai alat dengan hambatan masuk di atas satu miliar ohm <Kutip k="zoletto2026" />.</p><p>Saringan 0,07 Hz ada di alat kelas yang populer <Kutip k="spikerbox" />. Alat itu bagus untuk putri malu dan Venus flytrap. Untuk potensial sistem yang berjalan puluhan menit, alat yang sama buta.</p></div>
   </Adegan>
@@ -32,8 +38,9 @@ import { tautan } from '../lib/sumber';
     <div slot="dalam" class="alur"><p>Selisih waktu itu juga bukti bahwa ada yang berjalan, bukan kabel yang tersenggol.</p><p>Kecepatan bukan tetapan alam. Pada penelitian yang sama, putri malu muda mengirim sinyal sekitar 2 cm per detik, lalu melambat menjadi sekitar 1 cm per detik di bulan ketiga perekaman <Kutip k="debakker2023" />.</p></div>
   </Adegan>
 
-  <Adegan id="gangguan" latar="jingga" judul="Curigai rekamanmu sendiri" dalam="Empat pembanding yang membuat rekaman bisa dipercaya">
+  <Adegan id="gangguan" latar="jingga" judul="Curigai rekamanmu sendiri" gambar="gangguan" alt="Stopkontak, kabel merah dengan steker, dan lampu meja: tiga sumber gangguan saat merekam." dalam="Empat pembanding yang membuat rekaman bisa dipercaya">
     <p>Banyak kabar tentang tanaman yang “berbicara” gugur di tahap ini. Lonjakan bisa datang dari kabel yang tersenggol, listrik rumah, atau lampu.</p>
+    <Kenapa slot="tanya" tanya="Kenapa listrik rumah ikut terekam?"><p>Arus di kabel dinding berganti arah 50 kali setiap detik dan menimbulkan medan di sekitarnya. Tanaman dan kabel elektrodanya menangkap medan itu seperti antena.</p></Kenapa>
     <a slot="alat" class="tombol gelap-t ajak" href={tautan('lab/#triase')}><Ikon n="sinyal" />Main: sinyal atau gangguan?</a>
     <Fragment slot="dalam"><Banding keterangan="Empat pembanding yang membuat rekaman bisa dipercaya" kolom={['Yang dilakukan', 'Yang terungkap']} baris={[
       ['Daun mati atau kering', 'Rekam bersamaan dengan daun hidup', 'Hanyutan elektroda dan pengaruh lampu muncul di keduanya'],
@@ -41,7 +48,7 @@ import { tautan } from '../lib/sumber';
       ['Sentuhan pura-pura', 'Sentuh kabel atau potnya, bukan daunnya', 'Lonjakan karena gerakan'],
       ['Tanaman kedua', 'Letakkan di sebelahnya, tanpa dirangsang', 'Perubahan suhu, cahaya, dan kelembapan ruangan'],
     ]} />
-    <p class="asal">Daun mati dan alat tanpa daun dipakai oleh <Kutip k="li2019" />, potongan batang kering oleh <Kutip k="toledo2024" />. Dua yang lain saran umum untuk percobaan kelas.</p></Fragment>
+    <p class="asal">Daun mati dan alat tanpa daun dipakai oleh <Kutip penuh k="li2019" />, potongan batang kering oleh <Kutip penuh k="toledo2024" />. Dua yang lain saran umum untuk percobaan kelas.</p></Fragment>
   </Adegan>
 
   <Adegan id="rakit" judul="Mulai merekam sendiri" dalam="Pilihan alat untuk kelas dan proyek">
@@ -52,7 +59,7 @@ import { tautan } from '../lib/sumber';
       ['Dua penguat dan Arduino', 'Mengukur kecepatan dengan dua elektroda, seperti yang dikerjakan pelajar', 'Perlu merakit dan memprogram'],
       ['Perekam 32 bit dari Raspberry Pi', 'Merekam perubahan lambat berjam-jam. Bahannya sekitar 100 dolar AS', 'Alat perekam umum. Makalahnya belum mengujinya pada tegangan tanaman'],
     ]} />
-    <p class="asal">Sumber: <Kutip k={['spikerbox', 'madariaga2024', 'knapp2022']} /></p></Fragment>
+    <p class="asal">Sumber: <Kutip penuh k={['spikerbox', 'madariaga2024', 'knapp2022']} /></p></Fragment>
   </Adegan>
   <Lanjut dari="mengukur" />
 </Dasar>

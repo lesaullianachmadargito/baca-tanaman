@@ -41,7 +41,7 @@ const data = Object.fromEntries(pilihan.map((p) => [p.id, flytrap[p.id]]));
   const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cerita: Record<string, string> = {
     lemah: 'Rambut didorong dua kali, tetapi garis tegangannya datar. Tidak ada potensial aksi, jadi jebakan tetap terbuka.',
-    sedang: 'Dorongan pertama tidak memicu apa-apa. Dorongan kedua memicu satu potensial aksi. Satu denyut belum cukup, jebakan tetap terbuka.',
+    sedang: 'Dorongan pertama belum mencapai ambang, tetapi pengaruhnya tersisa. Ditambah dorongan kedua, muncul satu potensial aksi. Satu denyut belum cukup, jebakan tetap terbuka.',
     kuat: 'Dua dorongan, dua potensial aksi. Jebakan menutup pada detik ke-2,7.',
     lambat: 'Rambut hanya didorong satu kali, tetapi muncul dua potensial aksi dan jebakan menutup. Yang dihitung jebakan adalah denyut listriknya, bukan jumlah sentuhannya.',
     ditahan: 'Rambut ditahan setengah menit, tetapi hanya ada satu potensial aksi di awal. Dari 11 jebakan yang diuji begini, tidak satu pun menutup.',

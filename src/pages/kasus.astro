@@ -2,6 +2,7 @@
 import Dasar from '../layouts/Dasar.astro';
 import Kepala from '../components/Kepala.astro';
 import Adegan from '../components/Adegan.astro';
+import Kenapa from '../components/Kenapa.astro';
 import Kutip from '../components/Kutip.astro';
 import Banding from '../components/Banding.astro';
 import Lanjut from '../components/Lanjut.astro';
@@ -20,17 +21,18 @@ const co2Potong: Titik[] = [[-5, 14.7], [0, 14.7], [6, 14.9], [12, 14.6], [18, 1
 const kering = (n: 'gandum-panas-cahaya' | 'gandum-kering7' | 'gandum-kering14') => ambil(n, 'dU', MULAI[n]);
 ---
 <Dasar judul="Kisah nyata: tanaman yang menghitung" deskripsi="Rekaman asli dari Venus flytrap, putri malu, jagung, dan gandum, serta apa yang sudah diketahui pada padi, tomat, cabai, dan sawit." halaman="kasus" latar="kuning">
-  <Kepala bab="kasus" adegan={[['flytrap', 'Venus flytrap'], ['putri-malu', 'Putri malu'], ['jagung', 'Jagung'], ['gandum', 'Gandum'], ['luka', 'Daun yang digigit'], ['indonesia', 'Di sekitar kita']]}><p>Enam tanaman, enam percobaan. Tebak dulu sebelum melihat hasilnya, karena tebakan yang salah pun membantu ingatan.</p></Kepala>
+  <Kepala bab="kasus" adegan={[['flytrap', 'Venus flytrap'], ['putri-malu', 'Putri malu'], ['jagung', 'Jagung'], ['gandum', 'Gandum'], ['luka', 'Daun yang digigit'], ['indonesia', 'Di sekitar kita']]}><p>Lima percobaan pada lima tanaman, lalu daftar tanaman di sekitar kita. Tebak dulu sebelum melihat hasilnya, karena tebakan yang salah pun membantu ingatan.</p></Kepala>
 
   <Adegan id="flytrap" latar="kuning" judul="Venus flytrap menghitung sampai dua" dalam="Ingatan yang terbuat dari kalsium, dan foto percobaannya">
-    <p>Mencerna mangsa itu mahal. Jadi jebakannya menunggu bukti kedua sebelum menutup. Dorong rambutnya, lihat denyutnya.</p>
+    <p>Venus flytrap adalah tanaman pemakan serangga. Daunnya berbentuk jebakan, dan di dalamnya ada rambut halus yang merasakan sentuhan.</p><p>Mencerna mangsa itu mahal, jadi jebakannya menunggu sentuhan kedua sebelum menutup. Dorong rambutnya, lihat denyutnya.</p>
     <LabFlytrap slot="alat" />
     <Fragment slot="dalam"><div class="alur"><p>Kenapa dua denyut, dan kenapa harus berdekatan? Setiap potensial aksi menaikkan kalsium di dalam sel, lalu kadarnya turun lagi. Denyut kedua yang datang cukup cepat menumpuk di atas sisa yang pertama. Ini hitungan kimia, bukan pikiran.</p></div><Hitungan />
-    <figure class="foto"><img src={tautan('gambar/flytrap-alat.webp')} width="1500" height="930" loading="lazy" alt="Foto dekat jebakan Venus flytrap yang terbuka, diapit dua batang logam, dengan ujung alat pengukur gaya menyentuh salah satu rambut peraba di permukaan merahnya" /><figcaption class="asal">Percobaan aslinya. Dua batang logam (<i lang="en">metal levers</i>) mengukur gaya katupan, ujung alat biru mendorong rambut peraba (<i lang="en">sensory hairs</i>). Foto: <Kutip k="burri2020" />, CC BY 4.0, dipotong dari Gambar 1.</figcaption></figure></Fragment>
+    <figure class="foto"><img src={tautan('gambar/flytrap-alat.webp')} width="1500" height="930" loading="lazy" alt="Foto dekat jebakan Venus flytrap yang terbuka, diapit dua batang logam, dengan ujung alat pengukur gaya menyentuh salah satu rambut peraba di permukaan merahnya" /><figcaption class="asal">Percobaan aslinya. Dua batang logam (<i lang="en">metal levers</i>) mengukur gaya katupan, ujung alat biru mendorong rambut peraba (<i lang="en">sensory hairs</i>). Foto: <Kutip penuh k="burri2020" />, CC BY 4.0, dipotong dari Gambar 1.</figcaption></figure></Fragment>
   </Adegan>
 
-  <Adegan id="putri-malu" judul="Putri malu terkulai supaya tidak dimakan" dalam="Rekaman lengkapnya di tiga elektroda">
+  <Adegan id="putri-malu" judul="Putri malu terkulai supaya tidak dimakan" gambar="belalang" alt="Belalang hijau hinggap di atas daun yang ujungnya sudah habis dimakan." dalam="Rekaman lengkapnya di tiga elektroda">
     <p>Terkulai butuh tenaga dan membuat daun berhenti menangkap cahaya sebentar. Pasti ada gunanya.</p>
+    <Kenapa slot="tanya" tanya="Kenapa daun kuncup lebih sulit dimakan?"><p>Dari percobaan ini hanya terlihat bahwa belalang makan lebih sedikit dan lebih cepat pergi. Sebab persisnya belum dibuktikan. Dugaannya, daun yang bergerak dan mengecil sulit dijadikan pijakan.</p></Kenapa>
     <Fragment slot="alat"><Tanya nama="k-malu" soal="Apa keuntungan terkulai bagi putri malu?" pilihan={[
       { teks: 'Menghemat air saat siang', balasan: 'Itu gagasan yang masuk akal, tetapi bukan yang diuji di percobaan berikut. Lihat datanya di bawah.' },
       { teks: 'Belalang makan lebih sedikit', benar: true, balasan: 'Daun yang tidak bisa bergerak kehilangan bobot sekitar dua kali lebih banyak, dan belalang bertahan lebih lama di sana.' },
@@ -40,15 +42,17 @@ const kering = (n: 'gandum-panas-cahaya' | 'gandum-kering7' | 'gandum-kering14')
       { nama: 'Gerak daun dihentikan dengan zat kimia', isi: [{ nama: 'Tidak bisa bergerak', v: 38.0, warna: 'variasi' }, { nama: 'Bisa bergerak', v: 18.9, warna: 'tinta' }] },
       { nama: 'Gerak daun dihentikan dengan penyuntingan gen', isi: [{ nama: 'Tidak bisa bergerak', v: 30.7, warna: 'variasi' }, { nama: 'Bisa bergerak', v: 15.3, warna: 'tinta' }] },
     ]}><b>Hasil pengukuran.</b> <Kutip k="hagihara2022" /></Batang></div></Fragment>
-    <Fragment slot="dalam"><p>Percobaan di beranda memakai rekaman ini. Dengan air es, sinyal melewati E1 dan E2 di tangkai lalu berhenti sebelum batang. Dengan api, sinyal menembus sampai E3 di batang.</p>
+    <Fragment slot="dalam"><p>Percobaan di beranda memakai rekaman ini. Dengan air es, sinyal melewati E1 dan E2 di tangkai lalu berhenti sebelum batang. Dengan api, denyutnya langsung disusul sinyal luka, dan gabungannya menembus sampai E3 di batang.</p>
     <div class="dua"><Grafik judul="Setetes air es" uraian="E1 turun sampai minus 137 milivolt dan E2 sampai minus 82 milivolt dalam dua detik, E3 di batang tetap mendatar." jenis="rekaman" seri={[{ id: 'e1', nama: 'E1', warna: 'aksi', titik: ambil('mimosa-es', 'E1', MULAI['mimosa-es']) }, { id: 'e2', nama: 'E2', warna: 'cahaya', titik: ambil('mimosa-es', 'E2', MULAI['mimosa-es']) }, { id: 'e3', nama: 'E3, batang', warna: 'tinta', titik: ambil('mimosa-es', 'E3', MULAI['mimosa-es']) }]} x={[-1, 16]} y={[-150, 10]} langkahX={5} langkahY={50}><Fragment slot="asal"><Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar.</Fragment></Grafik>
     <Grafik judul="Nyala api" uraian="E1 dan E2 turun dalam empat detik dan tetap rendah. E3 di batang menyusul turun sampai minus 96 milivolt." jenis="rekaman" seri={[{ id: 'e1', nama: 'E1', warna: 'aksi', titik: ambil('mimosa-api', 'E1', MULAI['mimosa-api']) }, { id: 'e2', nama: 'E2', warna: 'cahaya', titik: ambil('mimosa-api', 'E2', MULAI['mimosa-api']) }, { id: 'e3', nama: 'E3, batang', warna: 'tinta', titik: ambil('mimosa-api', 'E3', MULAI['mimosa-api']) }]} x={[-1, 16]} y={[-150, 10]} langkahX={5} langkahY={50}><Fragment slot="asal"><Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar.</Fragment></Grafik></div></Fragment>
   </Adegan>
 
-  <Adegan id="jagung" latar="kuning" judul="Dua sinyal di jagung, dua akibat" dalam="Cara merekamnya, dan satu hal yang mengganjal">
-    <p>Ujung daunnya diberi es atau dipotong. Satu di antaranya membuat seluruh daun berhenti bekerja sebentar.</p>
+  <Adegan id="jagung" latar="kuning" judul="Dua sinyal di jagung, dua akibat" gambar="jagung-es" alt="Tanaman jagung muda di dalam pot. Es batu menempel di ujung salah satu daunnya." dalam="Cara merekamnya, dan satu hal yang mengganjal">
+    <p>Ujung daunnya diberi es atau dipotong. Salah satunya memangkas serapan CO₂ di tengah daun sampai kira-kira separuhnya.</p>
+    <Kenapa slot="tanya" tanya="Kenapa es dibandingkan dengan potongan?"><p>Es mengejutkan tanpa melukai. Potongan melukai. Kalau akibatnya berbeda, penyebabnya jenis sinyalnya, bukan sekadar karena daun diganggu.</p></Kenapa>
+    <Kenapa slot="tanya" tanya="Kenapa CO₂ ikut diukur?"><p>Daun menyerap CO₂ untuk membuat makanannya. Kalau serapannya turun, sinyal itu benar-benar mengubah kerja daun, bukan hanya garis di layar.</p></Kenapa>
     <Fragment slot="alat"><div class="kertas"><Tanya nama="k-jagung" soal="Mana yang membuat daun menyerap lebih sedikit CO₂?" pilihan={[
-      { teks: 'Es, karena lonjakannya paling tinggi', balasan: 'Lonjakannya memang tinggi dan cepat, tetapi penyerapan CO₂ tidak berubah. Besar lonjakan tidak sama dengan besar akibat.' },
+      { teks: 'Es, karena lonjakannya paling tinggi', balasan: 'Penyerapan CO₂ tidak berubah. Akibat es ada di tempat lain: pengangkutan gula di floem justru sangat berkurang.' },
       { teks: 'Potongan', benar: true, balasan: 'Sesudah dipotong, penyerapan CO₂ turun menjadi kira-kira separuhnya dalam 30 menit.' },
       { teks: 'Keduanya sama', balasan: 'Datanya berbeda jelas. Bandingkan dua garis di grafik CO₂.' },
     ]} /></div>
@@ -57,21 +61,24 @@ const kering = (n: 'gandum-panas-cahaya' | 'gandum-kering7' | 'gandum-kering14')
     <div slot="dalam" class="alur"><p>Tegangannya direkam di dalam floem, pembuluh pengangkut gula, sepuluh sentimeter dari ujung daun. Alatnya tidak biasa: jarum mulut kutu daun yang sudah menancap di floem dipotong, lalu dipakai sebagai kawat penghubung.</p><p>Penulisnya menyebut sinyal potongan ini potensial variasi, padahal bagian panjangnya bergerak ke bawah, menjadi lebih negatif. Mereka sendiri menulis bahwa penyebabnya belum jelas. Penamaan sinyal tanaman belum serapi buku pelajaran, jadi periksa bentuk dan arahnya, bukan hanya namanya.</p></div>
   </Adegan>
 
-  <Adegan id="gandum" judul="Gandum yang kehausan" tata="samping" dalam="Seberapa kuat buktinya">
-    <p>Rangsangnya sama: hangat dan cahaya biru. Yang berbeda hanya kapan tanahnya terakhir disiram.</p><p>Sinyalnya membesar setelah kering 7 hari, lalu hampir hilang setelah 14 hari.</p>
+  <Adegan id="gandum" judul="Gandum yang kehausan" gambar="gandum" alt="Tiga pot gandum. Yang pertama tegak dan hijau, yang kedua mulai menguning, yang ketiga terkulai kering." tata="samping" dalam="Seberapa kuat buktinya">
+    <p>Rangsangnya sama: hangat dan cahaya biru. Yang berbeda hanya kapan tanahnya terakhir disiram.</p><p>Pada contoh ini, sinyalnya cenderung membesar setelah kering 7 hari, lalu hampir hilang setelah 14 hari. Makin tinggi garisnya, makin negatif bagian dalam selnya.</p>
+    <Kenapa slot="tanya" tanya="Apa gunanya tahu soal ini?"><p>Kalau sinyal berubah sebelum tanaman layu, alat bisa memberi tahu kapan harus menyiram. Buktinya masih sedikit, jadi ini belum menjadi alat siap pakai.</p></Kenapa>
     <Fragment slot="alat"><Grafik judul="Rangsang sama, tanah berbeda" uraian="Pada tanaman disiram sinyal mencapai sekitar 8 milivolt. Pada kekeringan 7 hari sekitar 20 milivolt. Pada kekeringan 14 hari hampir tidak ada sinyal." jenis="rekaman" seri={[{ id: 'k7', nama: 'Kering 7 hari', warna: 'sistem', titik: kering('gandum-kering7') }, { id: 'siram', nama: 'Disiram', warna: 'aksi', titik: kering('gandum-panas-cahaya') }, { id: 'k14', nama: 'Kering 14 hari', warna: 'variasi', titik: kering('gandum-kering14') }]} x={[-6, 30]} y={[0, 22]} langkahX={10} langkahY={5} waktu="menit" desimalY={1} labelY="Hiperpolarisasi (mV)" penanda={[{ t: 0, teks: 'rangsang' }]}><Fragment slot="asal"><Kutip k="yudina2023" />, CC BY 4.0, satu contoh rekaman tiap perlakuan, dibaca ulang dari gambar.</Fragment></Grafik></Fragment>
     <p slot="dalam">Sinyalnya direkam 5 cm dari titik rangsang. Rata-rata semua tanamannya searah dengan contoh ini, tetapi kenaikan di hari ke-7 belum cukup kuat secara statistik. Kalau polanya benar, sinyal yang kecil bisa berarti tanaman sehat, bisa juga berarti tanaman sudah terlalu kering. Membaca sinyal butuh konteks.</p>
   </Adegan>
 
-  <Adegan id="luka" latar="kuning" judul="Satu daun digigit, daun lain bersiap" dalam="Apa yang sebenarnya membawa kabarnya?">
-    <p>Pada Arabidopsis, luka di satu daun mengubah tegangan di daun lain. Daun penerimanya lalu membuat hormon pertahanan <Kutip k="mousavi2013" />.</p>
+  <Adegan id="luka" latar="kuning" judul="Satu daun digigit, daun lain bersiap" gambar="ulat" alt="Ulat kuning jingga berjalan di atas daun hijau yang tepinya sudah dimakan." dalam="Apa yang sebenarnya membawa kabarnya?">
+    <p>Arabidopsis, kerabat kecil sawi, sering dipakai dalam penelitian. Luka di satu daunnya mengubah tegangan di daun lain, dan daun penerimanya membuat hormon pertahanan <Kutip k="mousavi2013" />.</p>
+    <Kenapa slot="tanya" tanya="Hormon itu untuk apa?"><p>Hormon ini, jasmonat, menyalakan pertahanan daun. Pada tomat, misalnya, daun lalu membuat zat yang mengganggu pencernaan ulat <Kutip k="li2016" />.</p></Kenapa>
+    <Kenapa slot="tanya" tanya="Kenapa daunnya diberi nomor?"><p>Nomornya mengikuti urutan tumbuh. Daun 8 dan daun 13 tersambung langsung lewat pembuluh, jadi kabar dari daun 8 cepat sampai ke sana <Kutip k="heyer2018" />.</p></Kenapa>
     <DaunLuka slot="alat" />
     <Fragment slot="dalam"><p>Pertanyaan ini belum selesai. Ada tiga jawaban yang sedang diuji, dan ketiganya punya data.</p><Banding keterangan="Tiga usulan pembawa sinyal luka" kolom={['Gagasannya', 'Yang perlu diingat']} baris={[
       ['Glutamat', 'Asam amino yang bocor dari luka membuka saluran ion di sel penerima (Toyota dkk. 2018)', 'Kadar yang dipakai di percobaan jauh di atas perkiraan kadar alaminya'],
       ['Asam amino yang hanyut', 'Gelombang kalsium hanya jejak dari zat yang menyebar dan terbawa aliran air (Bellandi dkk. 2022)', 'Menjelaskan perambatan tanpa perlu estafet dari sel ke sel'],
       ['Enzim TGG1 dan TGG2', 'Protein dari luka terbawa pembuluh kayu dan memicu sinyal di daun lain (Gao dkk. 2023)', 'Enzim ini khas kerabat kubis, jadi belum tentu berlaku pada semua tanaman'],
     ]} />
-    <p class="asal">Sumber: <Kutip k={['toyota2018', 'klejchova2021', 'bellandi2022', 'gao2023']} /></p></Fragment>
+    <p class="asal">Sumber: <Kutip penuh k={['toyota2018', 'klejchova2021', 'bellandi2022', 'gao2023']} /></p></Fragment>
   </Adegan>
 
   <Adegan id="indonesia" judul="Tanaman di sekitar kita">
@@ -85,7 +92,7 @@ const kering = (n: 'gandum-panas-cahaya' | 'gandum-kering7' | 'gandum-kering14')
       ['Kelapa sawit', 'Impedansi daun', 'Dicoba untuk mengenali busuk pangkal batang. Ini sifat jaringan, bukan sinyal (Khaled dkk. 2018)'],
       ['Kakao, pisang, singkong', 'Belum ketemu', 'Pencarianku di Europe PMC tidak menemukan kajian sinyal listriknya. Bisa jadi ada yang terlewat, bisa jadi ini ruang riset yang kosong'],
     ]} />
-    <p class="asal">Sumber: <Kutip k={['yu2021', 'fromm2013', 'reissig2021', 'gil2008', 'gil2009', 'kim2023', 'khaled2018']} /></p></Fragment>
+    <p class="asal">Sumber: <Kutip penuh k={['yu2021', 'fromm2013', 'reissig2021', 'gil2008', 'gil2009', 'kim2023', 'khaled2018']} /></p></Fragment>
   </Adegan>
   <Lanjut dari="kasus" />
 </Dasar>

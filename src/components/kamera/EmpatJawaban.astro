@@ -1,0 +1,28 @@
+---
+/** Apa yang bisa dijawab kamera, dan kenapa hanya itu. */
+import Gambar, { type NamaGambar } from '../Gambar.astro';
+import Kenapa from '../Kenapa.astro';
+const JAWABAN: { n: NamaGambar; latar: string; nama: string; isi: string; alt: string }[] = [
+  { n: 'daun-sehat', latar: 'tunas', nama: 'Tampak sehat', isi: 'Hijaunya merata dan tepinya utuh.', alt: 'Daun hijau utuh dengan tulang daun yang rapi.' },
+  { n: 'daun-rusak', latar: 'bunga', nama: 'Ada yang rusak', isi: 'Bercak, bintil karat, atau bekas gigitan.', alt: 'Daun hijau dengan bercak cokelat bertepi kuning, satu lubang, dan ujung yang tergigit.' },
+  { n: 'daun-pudar', latar: 'kuning', nama: 'Warnanya memudar', isi: 'Menguning, atau tertutup lapisan putih.', alt: 'Daun yang sudah menguning, tinggal tulang daunnya yang masih hijau.' },
+  { n: 'bukan-daun', latar: 'langit', nama: 'Bukan daun', isi: 'Kamera menolak menebak, supaya tidak mengarang.', alt: 'Cangkir biru berisi kopi, contoh benda yang bukan daun.' },
+];
+---
+<section class="empat wadah" id="empat-jawaban" aria-labelledby="empat-judul">
+  <div class="kata"><h2 id="empat-judul">Kamera ini punya empat jawaban</h2><p class="pengantar">Ia hanya menilai yang tampak di foto. Apa pun tanamannya, jawabannya salah satu dari empat ini.</p></div>
+  <ul role="list">{JAWABAN.map((j) => <li><div class={`lukisan l-${j.latar}`}><Gambar n={j.n} alt={j.alt} /></div><h3>{j.nama}</h3><p>{j.isi}</p></li>)}</ul>
+  <div class="tanya-tanya">
+    <Kenapa tanya="Kenapa tidak menyebut nama penyakitnya?"><p>Banyak penyakit terlihat mirip di foto. Saat versi awal disuruh menebak nama masalahnya pada tanaman yang belum dikenal, sebagian besar jawabannya salah. Jadi kamera ini hanya menjawab yang memang bisa dilihat.</p></Kenapa>
+    <Kenapa tanya="Kenapa harus satu daun, dan dari dekat?"><p>Kamera menilai seluruh isi kotak foto. Kalau isinya kebun, tanah dan langit ikut dinilai. Satu daun yang memenuhi kotak memberi petunjuk paling banyak.</p></Kenapa>
+    <Kenapa tanya="Kenapa sinyal di fotonya hanya simulasi?"><p>Kamera tidak bisa melihat listrik. Untuk mengukurnya, <a href="#dulu-judul">elektroda</a> harus menyentuh daun. Yang kamu lihat di foto adalah hitungan jalannya sinyal, memakai kecepatan dari percobaan sungguhan.</p></Kenapa>
+  </div>
+</section>
+<style>
+  .empat { padding-block: clamp(4.5rem, 9vw, 8rem) 0; display: grid; gap: clamp(2rem, 4vw, 3rem); } .kata { display: grid; gap: 1.1rem 4rem; } h2 { max-width: 14ch; }
+  ul { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.25rem; } li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.35rem; line-height: 1.4; }
+  .lukisan { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 1; padding: 1rem; border-radius: 1.75rem; background: var(--latar); margin-bottom: 0.6rem; } .lukisan :global(img) { width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; } h3 { font-size: 1.375rem; }
+  .tanya-tanya { display: flex; flex-wrap: wrap; gap: 0.9rem 1.1rem; align-items: start; }
+  @media (min-width: 62rem) { .kata { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } }
+  @media (max-width: 62rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 24rem) { ul { grid-template-columns: minmax(0, 1fr); } }
+</style>

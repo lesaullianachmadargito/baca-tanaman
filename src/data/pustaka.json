@@ -670,5 +670,29 @@
     "judul": "MobileNetV4: Universal Models for the Mobile Ecosystem",
     "wadah": "arXiv 2404.10518",
     "url": "https://arxiv.org/abs/2404.10518"
+  },
+  "kellogg2025": {
+    "singkat": "Kellogg 2025",
+    "penulis": "Kellogg",
+    "tahun": 2025,
+    "judul": "Mechanisms and Plasticity in Leaves and Leaflets in a Creeping Legume, Mimosa pudica",
+    "wadah": "bioRxiv, pracetak",
+    "url": "https://doi.org/10.1101/2025.05.03.652067"
+  },
+  "heyer2018": {
+    "singkat": "Heyer dkk. 2018",
+    "penulis": "Heyer M, Reichelt M, Mithöfer A",
+    "tahun": 2018,
+    "judul": "A Holistic Approach to Analyze Systemic Jasmonate Accumulation in Individual Leaves of Arabidopsis Rosettes Upon Wounding",
+    "wadah": "Frontiers in Plant Science",
+    "url": "https://doi.org/10.3389/fpls.2018.01569"
+  },
+  "li2016": {
+    "singkat": "Li dkk. 2016",
+    "penulis": "Li D, Baldwin IT, Gaquerel E",
+    "tahun": 2016,
+    "judul": "Beyond the Canon: Within-Plant and Population-Level Heterogeneity in Jasmonate Signaling Engaged by Plant-Insect Interactions",
+    "wadah": "Plants",
+    "url": "https://doi.org/10.3390/plants5010014"
   }
 }

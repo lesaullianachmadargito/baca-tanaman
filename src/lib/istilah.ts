@@ -1,0 +1,32 @@
+/** Istilah yang dijelaskan di halaman pustaka, dan muncul saat kata bergaris titik ditekan. */
+export interface Istilah { nama: string; en: string; arti: string; ke: string }
+export const ISTILAH = {
+  ambang: { nama: 'Ambang', en: 'threshold', arti: 'Batas tegangan yang harus dilewati supaya potensial aksi menyala.', ke: 'jenis/#aksi' },
+  depolarisasi: { nama: 'Depolarisasi', en: 'depolarisation', arti: 'Bagian dalam sel menjadi kurang negatif dari biasanya.', ke: 'jenis/#aksi' },
+  elektroda: { nama: 'Elektroda', en: 'electrode', arti: 'Ujung logam atau gel yang menyentuh tanaman dan menyambungkannya ke alat ukur, mirip tempelan di dada saat rekam jantung.', ke: 'mengukur/#cara' },
+  elektrodaacuan: { nama: 'Elektroda acuan', en: 'reference electrode', arti: 'Titik pembanding, biasanya di tanah atau di bagian tanaman yang tenang. Tegangan selalu selisih dua titik.', ke: 'mengukur/#cara' },
+  elektrodapermukaan: { nama: 'Elektroda permukaan', en: 'surface electrode', arti: 'Elektroda yang menempel di kulit tanaman tanpa menusuk. Menangkap jumlah dari banyak sel.', ke: 'mengukur/#cara' },
+  elektrom: { nama: 'Elektrom', en: 'electrome', arti: 'Seluruh kegiatan listrik satu tanaman yang terekam sekaligus.', ke: 'jenis/#lokal' },
+  floem: { nama: 'Floem', en: 'phloem', arti: 'Pembuluh yang membawa gula. Di sinilah potensial aksi berjalan jauh.', ke: 'dasar/' },
+  hambatanmasukan: { nama: 'Hambatan masukan', en: 'input impedance', arti: 'Seberapa sedikit arus yang diambil alat ukur. Makin tinggi, makin tidak mengganggu tanamannya.', ke: 'mengukur/#alat' },
+  hanyutan: { nama: 'Hanyutan', en: 'drift', arti: 'Garis dasar yang bergeser pelan karena elektroda, suhu, atau kelembapan, bukan karena sinyal.', ke: 'mengukur/#gangguan' },
+  hiperpolarisasi: { nama: 'Hiperpolarisasi', en: 'hyperpolarisation', arti: 'Bagian dalam sel menjadi lebih negatif dari biasanya.', ke: 'jenis/#sistem' },
+  ion: { nama: 'Ion', en: 'ion', arti: 'Atom atau molekul bermuatan listrik, misalnya K⁺, Ca²⁺, dan Cl⁻. Inilah pembawa listrik di tanaman.', ke: 'dasar/' },
+  kalsium: { nama: 'Kalsium', en: 'calcium, Ca²⁺', arti: 'Ion yang naik di dalam sel saat ada rangsang. Dipakai sel sebagai tanda bahwa sesuatu baru terjadi.', ke: 'kasus/#flytrap' },
+  kebocorandata: { nama: 'Kebocoran data', en: 'data leakage', arti: 'Data uji yang diam-diam sudah dikenal model, sehingga akurasinya tampak lebih tinggi dari kenyataan.', ke: 'pemanfaatan/#akurasi' },
+  membransel: { nama: 'Membran sel', en: 'plasma membrane', arti: 'Selaput tipis pembungkus sel. Ion hanya bisa lewat melalui saluran dan pompa di dalamnya.', ke: 'dasar/' },
+  milivolt: { nama: 'Milivolt', en: 'millivolt, mV', arti: 'Seperseribu volt. Tegangan sel tanaman biasanya diukur dengan satuan ini.', ke: 'dasar/' },
+  pompah: { nama: 'Pompa H⁺', en: 'H⁺-ATPase', arti: 'Protein yang mendorong H⁺ keluar sel dengan tenaga ATP dan membuat bagian dalam sel negatif.', ke: 'dasar/' },
+  potensialaksi: { nama: 'Potensial aksi', en: 'action potential, AP', arti: 'Denyut pendek yang menyala penuh atau tidak sama sekali, lalu merambat sendiri.', ke: 'jenis/#aksi' },
+  potensialistirahat: { nama: 'Potensial istirahat', en: 'resting potential', arti: 'Tegangan sel saat tidak ada rangsang.', ke: 'dasar/' },
+  potensialreseptor: { nama: 'Potensial reseptor', en: 'receptor potential', arti: 'Perubahan kecil di sel yang dirangsang, sebanding dengan kuat rangsangnya.', ke: 'jenis/#lokal' },
+  potensialsistem: { nama: 'Potensial sistem', en: 'system potential, SP', arti: 'Gelombang hiperpolarisasi yang berjalan jauh dan bertahan beberapa menit atau lebih.', ke: 'jenis/#sistem' },
+  potensialvariasi: { nama: 'Potensial variasi', en: 'variation potential, VP', arti: 'Gelombang depolarisasi setelah luka. Lama, tidak teratur, dan melemah makin jauh.', ke: 'jenis/#variasi' },
+  pulvinus: { nama: 'Pulvinus', en: 'pulvinus', arti: 'Sendi berisi air di pangkal daun. Sel di satu sisinya kehilangan air, lalu daunnya terkulai.', ke: 'kasus/#putri-malu' },
+  saluranion: { nama: 'Saluran ion', en: 'ion channel', arti: 'Pintu di membran yang membuka untuk ion tertentu.', ke: 'dasar/' },
+  seismonasti: { nama: 'Seismonasti', en: 'seismonasty', arti: 'Gerak cepat karena sentuhan atau guncangan, seperti pada putri malu.', ke: 'kasus/#putri-malu' },
+  simpangan: { nama: 'Simpangan', en: 'amplitude', arti: 'Tinggi lonjakan, dihitung dari garis awalnya.', ke: 'jenis/#ambang' },
+  turgor: { nama: 'Turgor', en: 'turgor pressure', arti: 'Tekanan air di dalam sel yang membuat daun dan batang tegak.', ke: 'kasus/#putri-malu' },
+  xilem: { nama: 'Xilem', en: 'xylem', arti: 'Pembuluh yang mengangkut air dari akar. Jalur perubahan tekanan setelah luka.', ke: 'jenis/#variasi' },
+} as const satisfies Record<string, Istilah>;
+export type KunciIstilah = keyof typeof ISTILAH;

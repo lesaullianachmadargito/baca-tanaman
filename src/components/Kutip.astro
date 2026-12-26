@@ -1,9 +1,17 @@
 ---
+/** Rujukan. Santai: kata "sumber" yang ringkas. Ahli: nama penulis dan tahun. `penuh` selalu memakai nama. */
 import { SUMBER, type KunciSumber } from '../lib/sumber';
-interface Props { k: KunciSumber | KunciSumber[] }
-const daftar = [Astro.props.k].flat();
+interface Props { k: KunciSumber | KunciSumber[]; penuh?: boolean }
+const { k: kunci, penuh = false } = Astro.props;
+const daftar = [kunci].flat();
 ---
-<span class="kutip">({daftar.map((k, i) => <Fragment>{i > 0 && '; '}<a href={SUMBER[k].url} title={SUMBER[k].judul}>{SUMBER[k].singkat}</a></Fragment>)})</span>
+<span class:list={['kutip', { penuh }]}><span class="t">(</span>{daftar.map((k, i) => <Fragment>{i > 0 && <span class="t">; </span>}<a href={SUMBER[k].url} title={`${SUMBER[k].singkat}. ${SUMBER[k].judul}`}><span class="n">{SUMBER[k].singkat}</span></a></Fragment>)}<span class="t">)</span></span>
 <style>
   .kutip { font-size: 0.875em; color: var(--redup); }
+  :global(html[data-tingkat='santai']) .kutip:not(.penuh) { white-space: nowrap; }
+  :global(html[data-tingkat='santai']) .kutip:not(.penuh) .t { display: none; }
+  :global(html[data-tingkat='santai']) .kutip:not(.penuh) .n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :global(html[data-tingkat='santai']) .kutip:not(.penuh) a::before { content: 'sumber'; }
+  :global(html[data-tingkat='santai']) .kutip:not(.penuh) a { position: relative; margin-left: 0.3em; }
+  :global(html[data-tingkat='santai']) .kutip:not(.penuh) a ~ a::before { content: '+1'; }
 </style>

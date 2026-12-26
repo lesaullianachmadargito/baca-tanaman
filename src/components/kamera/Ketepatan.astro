@@ -2,6 +2,7 @@
 import m from '../../data/model-daun.json';
 import foto from '../../data/foto-latih.json';
 import Kutip from '../Kutip.astro';
+import { tautan } from '../../lib/sumber';
 import { KELAS, KONDISI } from '../../lib/daun/kondisi';
 const p = (v: number) => `${Math.round(v * 100)}%`;
 const sepuluh = Math.round(m.uji.baru.sehat_atau_tidak * 10);
@@ -15,23 +16,24 @@ const total = m.matriks.map((b: number[]) => b.reduce((a, c) => a + c, 0));
 <section class="tepat l-langit panggung" id="model" aria-labelledby="tepat-judul">
   <div class="wadah">
     <div class="atas">
-      <div class="alur"><h2 id="tepat-judul">{sepuluh} dari 10 tebakannya benar</h2><p class="pengantar">Itu untuk pertanyaan paling sederhana, sehat atau tidak, pada jenis tanaman yang belum pernah dilihat modelnya. Nama penyakitnya sengaja tidak ditebak, karena foto saja tidak cukup.</p></div>
+      <div class="alur"><h2 id="tepat-judul">{sepuluh} dari 10 tebakannya benar</h2><p class="pengantar">Itu untuk pertanyaan paling sederhana, sehat atau tidak, pada jenis tanaman yang belum pernah dilihat modelnya.</p><p>Untuk memilih antara sehat, rusak, dan memudar, {Math.round(m.uji.baru.kondisi * 10)} dari 10 tebakannya benar. Jadi pakai hasilnya sebagai dugaan awal. Nama penyakitnya sengaja tidak ditebak, karena foto saja tidak cukup.</p></div>
       <div class="daun10" role="img" aria-label={`${sepuluh} dari 10 daun ditebak benar`}>{Array.from({ length: 10 }, (_, i) => <svg viewBox="0 0 40 40" class:list={{ salah: i >= sepuluh }} aria-hidden="true"><path class="d" d="M6 33C2 14 13 4 35 4c1 20-7 31-25 30" />{i >= sepuluh ? <path class="t" d="m14 14 12 12m0-12L14 26" /> : <path class="t" d="m12 21 6 6 11-13" />}</svg>)}</div>
     </div>
     <div class="kertas">
       <h3>Tanaman yang dikenal dan yang baru</h3>
+      <p>Kamera ini belajar dari {m.latih.toLocaleString('id-ID')} foto. Daun berlabel sehat dan sakitnya berasal dari {m.jenis} kelompok tanaman, di antaranya padi, jagung, tomat, cabai, pisang, pepaya, kopi, teh, durian, dan sirih. Ditambah daun dari {m.takson.toLocaleString('id-ID')} jenis tumbuhan lain, supaya tanaman yang jarang pun tidak terlalu asing baginya, dan benda sehari-hari, supaya ia tahu mana yang bukan daun.</p>
       <p class="legenda"><span><i class="k1"></i>Jenis yang ada di foto latihnya</span><span><i class="k2"></i>Jenis yang belum pernah dilihat</span></p>
       <dl>{BANDING.map(([nama, k, isi]) => <div><dt>{nama}<small>{isi}</small></dt><dd><span class="b k1" style={`--p:${m.uji.acak[k]}`}><b>{p(m.uji.acak[k])}</b></span><span class="b k2" style={`--p:${m.uji.baru[k]}`}><b>{p(m.uji.baru[k])}</b></span></dd></div>)}</dl>
-      <p class="kecil">Angka kedua yang perlu dipegang, karena daunmu kemungkinan besar jenis yang belum pernah dilihatnya.</p>
+      <p class="kecil">Pegang angka kedua. Angka pertama terlalu bagus, karena foto ujinya diambil dengan cara yang sama seperti foto latihnya.</p>
     </div>
     <details class="dalam"><summary>Cara model ini dibuat dan diuji</summary><div class="isi">
-      <div class="alur"><p>Tulang punggungnya MobileNetV4 yang sudah dilatih pada foto umum <Kutip k="qin2024" />. Bagian akhirnya, satu lapis linear dengan {m.kelas} keluaran, kami latih dengan {m.jumlah.toLocaleString('id-ID')} foto dari {m.jenis} jenis tanaman dan foto benda sehari-hari. Karena bagian akhirnya linear, sorotan kuning di foto menunjukkan persis bagian yang menaikkan skornya.</p>
-      <p>Ada dua ujian. Yang mudah membagi foto secara acak, jadi jenis tanaman yang sama muncul saat latihan dan ujian. Yang ketat menahan satu jenis tanaman sepenuhnya, melatih model tanpa jenis itu, lalu mengujinya di sana. Ini diulang untuk semua jenis.</p>
+      <div class="alur"><p>Tulang punggungnya MobileNetV4 yang sudah dilatih pada foto umum <Kutip k="qin2024" />. Bagian akhirnya, satu lapis linear dengan {m.kelas} keluaran, kami latih dengan {m.latih.toLocaleString('id-ID')} foto: daun berlabel dari {m.jenis} kelompok tanaman, daun dari {m.takson.toLocaleString('id-ID')} jenis tumbuhan di iNaturalist, dan benda sehari-hari. Karena bagian akhirnya linear, sorotan kuning di foto menunjukkan persis bagian yang menaikkan skornya.</p>
+      <p>Ada dua ujian. Yang mudah membagi foto secara acak, jadi jenis tanaman yang sama muncul saat latihan dan ujian. Yang ketat menahan seperlima kelompok tanaman, melatih model tanpa mereka, lalu mengujinya di sana. Foto iNaturalist dari marga yang sama ikut ditahan. Ini diulang lima kali sampai semua kelompok teruji. Kedua ujian memakai {total.reduce((a, c) => a + c, 0).toLocaleString('id-ID')} foto, masing-masing dinilai sekali. Foto yang kamu potret dinilai dari enam potongan lalu digabung, dan pada uji terpisah cara itu sedikit lebih tepat.</p>
       <p>Versi pertamanya menebak nama masalah: bercak, karat, embun tepung, menguning, atau hama. Pada foto yang dibagi acak, kondisinya benar {p(m.rinci.acak)}. Pada jenis tanaman baru, tinggal {p(m.rinci.baru)}. Karena itu masalahnya digabung menjadi dua kelompok yang memang bisa dilihat dari foto.</p>
       <p>Tingkat keyakinan juga diambil dari ujian ketat. Saat model menulis “Cukup yakin”, kelasnya benar {p(m.uji.yakin.tinggi)}. Saat “Agak yakin”, {p(m.uji.yakin.sedang)}. Saat “Kurang yakin”, {p(m.uji.yakin.rendah)}, maka hasilnya tidak ditampilkan sebagai jawaban.</p></div>
       <div class="gulir" tabindex="0" role="region" aria-label="Tabel tebakan model"><table><caption>Tebakan pada jenis tanaman baru, persen per baris</caption><thead><tr><th scope="col">Sebenarnya</th>{KELAS.map((k) => <th scope="col">{KONDISI[k].nama.replace(/^(Ada|Tampak|Sepertinya) /, '')}</th>)}<th scope="col">Foto</th></tr></thead><tbody>{KELAS.map((k, i) => <tr><th scope="row">{KONDISI[k].nama}</th>{m.matriks[i].map((v: number, j: number) => <td class:list={{ pas: i === j }} style={`--v:${v / total[i]}`}>{Math.round((v / total[i]) * 100)}</td>)}<td>{total[i]}</td></tr>)}</tbody></table></div>
-      <div class="alur"><p>Batasnya: label foto berasal dari pembuat tiap kumpulan data, sebagian besar diambil di Asia Selatan dan Afrika, dan sebagian difoto di atas kertas putih. Model tidak membedakan jamur dari bakteri, dan tidak melihat penyakit yang belum bergejala.</p>
-      <p>Foto latihnya berlisensi CC BY 4.0: {foto.map((f, i) => <Fragment>{i > 0 && ', '}<a href={f.url}>{f.nama}</a></Fragment>)}. Foto benda sehari-hari dari Open Images, CC BY 2.0. Empat foto contoh di halaman ini berasal dari kumpulan sirih, teh, lemon, dan buncis, dan tidak ikut dilatihkan.</p></div>
+      <div class="alur"><p>Batasnya: label foto berasal dari pembuat tiap kumpulan data, banyak di antaranya diambil di Asia Selatan dan Afrika, dan sebagian difoto di atas kertas putih. Model tidak membedakan jamur dari bakteri, dan tidak melihat penyakit yang belum bergejala.</p>
+      <p>Foto berlabelnya berlisensi CC BY 4.0 atau CC0: {foto.map((f, i) => <Fragment>{i > 0 && ', '}<a href={f.url}>{f.nama}</a></Fragment>)}. Foto iNaturalist berlisensi CC BY atau CC0, dan <a href={tautan('model/atribusi-foto.csv')}>daftar pemotretnya</a> bisa diunduh. Foto benda sehari-hari dari Open Images, CC BY 2.0. Empat foto contoh di halaman ini berasal dari kumpulan sirih, teh, lemon, dan buncis, dan tidak ikut dilatihkan.</p></div>
     </div></details>
   </div>
 </section>

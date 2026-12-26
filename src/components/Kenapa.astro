@@ -1,0 +1,19 @@
+---
+/** Pertanyaan yang wajar muncul di kepala pembaca awam, dijawab di tempat. Timbul, jadi bisa ditekan. */
+interface Props { tanya: string }
+---
+<details class="kenapa">
+  <summary><span class="tanda" aria-hidden="true">?</span>{Astro.props.tanya}</summary>
+  <div class="jawab"><slot /></div>
+</details>
+<style>
+  .kenapa { width: fit-content; max-width: min(100%, 38rem); font-size: 1.0625rem; line-height: 1.5; }
+  summary { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 3rem; padding: 0.5rem 1.15rem 0.5rem 0.5rem; margin-bottom: 5px; border-radius: 1.1rem; background: var(--putih); color: var(--tinta); box-shadow: 0 5px 0 var(--kt-kenapa, var(--garis)), 0 0 0 1.5px var(--kt-kenapa, var(--garis)); font-weight: 700; line-height: 1.25; list-style: none; cursor: pointer; transition: transform 160ms var(--loncat), box-shadow 160ms var(--loncat); }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--kt-kenapa, var(--garis)), 0 0 0 1.5px var(--kt-kenapa, var(--garis)); }
+  [open] > summary { transform: translateY(4px); box-shadow: 0 1px 0 var(--kt-kenapa, var(--garis)), 0 0 0 1.5px var(--kt-kenapa, var(--garis)); }
+  .tanda { flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 0.75rem; background: var(--kuning); font-weight: 800; font-size: 1.25rem; line-height: 1; transition: transform 240ms var(--loncat); } [open] .tanda { transform: rotate(-14deg); }
+  .jawab { padding: 1rem 0.25rem 0.25rem; } .jawab > :global(* + *) { margin-top: 0.7rem; }
+  [open] .jawab { animation: jawab 260ms var(--gerak); } @keyframes jawab { from { transform: translateY(-0.5rem); opacity: 0; } }
+  :global(.di-warna) .kenapa { --kt-kenapa: var(--latar-tua); } :global(.di-warna) .tanda { background: var(--latar); }
+</style>

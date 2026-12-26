@@ -1,4 +1,4 @@
-"""Langkah 3. Latih tujuh kelas rinci dan uji pada jenis tanaman yang ditahan.
+"""Percobaan awal. Latih tujuh kelas rinci dan uji pada jenis tanaman yang ditahan.
 
 Hasilnya dipakai untuk memutuskan bahwa nama penyakit tidak ditebak.
 Pakai: python 3_latih_rinci.py MAP"""
@@ -7,8 +7,9 @@ from scipy.optimize import minimize
 D = sys.argv[1]
 L2 = float(sys.argv[2]) if len(sys.argv) > 2 else 0.003
 SIMPAN = len(sys.argv) > 3
-z = np.load(f'{D}/ciri2.npz')
-f, X = (z['f'], z['x'].astype(np.float32))
+z = np.load(f'{D}/ciri_semua.npz')
+milik = np.char.startswith(z['f'], 'foto/')
+f, X = np.char.replace(z['f'][milik], 'foto/', ''), z['x'][milik].astype(np.float32)
 K = ['sehat', 'bercak', 'karat', 'tepung', 'kuning', 'hama', 'bukan']
 SAMA = {'pd-grape': 'anggur', 'pd-potato': 'kentang', 'pd-bellpepper': 'cabai', 'pd-soyabean': 'kedelai'}
 j = np.array([SAMA.get(p.split('__')[0], p.split('__')[0]) for p in f])

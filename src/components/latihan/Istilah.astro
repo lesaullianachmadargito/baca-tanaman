@@ -1,35 +1,11 @@
 ---
 import { tautan } from '../../lib/sumber';
-const istilah: [string, string, string, string][] = [
-  ['Ambang', 'threshold', 'Batas tegangan yang harus dilewati supaya potensial aksi menyala.', 'jenis/#aksi'],
-  ['Depolarisasi', 'depolarisation', 'Bagian dalam sel menjadi kurang negatif dari biasanya.', 'jenis/#aksi'],
-  ['Elektroda acuan', 'reference electrode', 'Titik pembanding, biasanya di tanah atau di bagian tanaman yang tenang. Tegangan selalu selisih dua titik.', 'mengukur/#cara'],
-  ['Elektroda permukaan', 'surface electrode', 'Elektroda yang menempel di kulit tanaman tanpa menusuk. Menangkap jumlah dari banyak sel.', 'mengukur/#cara'],
-  ['Elektrom', 'electrome', 'Seluruh kegiatan listrik satu tanaman yang terekam sekaligus.', 'jenis/#lokal'],
-  ['Floem', 'phloem', 'Pembuluh yang membawa gula. Di sinilah potensial aksi berjalan jauh.', 'dasar/'],
-  ['Hambatan masukan', 'input impedance', 'Seberapa sedikit arus yang diambil alat ukur. Makin tinggi, makin tidak mengganggu tanamannya.', 'mengukur/#alat'],
-  ['Hanyutan', 'drift', 'Garis dasar yang bergeser pelan karena elektroda, suhu, atau kelembapan, bukan karena sinyal.', 'mengukur/#gangguan'],
-  ['Hiperpolarisasi', 'hyperpolarisation', 'Bagian dalam sel menjadi lebih negatif dari biasanya.', 'jenis/#sistem'],
-  ['Ion', 'ion', 'Atom atau molekul bermuatan listrik, misalnya K⁺, Ca²⁺, dan Cl⁻. Inilah pembawa listrik di tanaman.', 'dasar/'],
-  ['Kebocoran data', 'data leakage', 'Data uji yang diam-diam sudah dikenal model, sehingga akurasinya tampak lebih tinggi dari kenyataan.', 'pemanfaatan/#akurasi'],
-  ['Membran sel', 'plasma membrane', 'Selaput tipis pembungkus sel. Ion hanya bisa lewat melalui saluran dan pompa di dalamnya.', 'dasar/'],
-  ['Milivolt', 'millivolt, mV', 'Seperseribu volt. Tegangan sel tanaman biasanya diukur dengan satuan ini.', 'dasar/'],
-  ['Pompa H⁺', 'H⁺-ATPase', 'Protein yang mendorong H⁺ keluar sel dengan tenaga ATP dan membuat bagian dalam sel negatif.', 'dasar/'],
-  ['Potensial aksi', 'action potential, AP', 'Denyut pendek yang menyala penuh atau tidak sama sekali, lalu merambat sendiri.', 'jenis/#aksi'],
-  ['Potensial istirahat', 'resting potential', 'Tegangan sel saat tidak ada rangsang.', 'dasar/'],
-  ['Potensial reseptor', 'receptor potential', 'Perubahan kecil di sel yang dirangsang, sebanding dengan kuat rangsangnya.', 'jenis/#lokal'],
-  ['Potensial sistem', 'system potential, SP', 'Gelombang hiperpolarisasi yang berjalan jauh dan bertahan beberapa menit atau lebih.', 'jenis/#sistem'],
-  ['Potensial variasi', 'variation potential, VP', 'Gelombang depolarisasi setelah luka. Lama, tidak teratur, dan melemah makin jauh.', 'jenis/#variasi'],
-  ['Pulvinus', 'pulvinus', 'Sendi berisi air di pangkal daun. Sel di satu sisinya kehilangan air, lalu daunnya terkulai.', 'kasus/#putri-malu'],
-  ['Saluran ion', 'ion channel', 'Pintu di membran yang membuka untuk ion tertentu.', 'dasar/'],
-  ['Seismonasti', 'seismonasty', 'Gerak cepat karena sentuhan atau guncangan, seperti pada putri malu.', 'kasus/#putri-malu'],
-  ['Turgor', 'turgor pressure', 'Tekanan air di dalam sel yang membuat daun dan batang tegak.', 'kasus/#putri-malu'],
-  ['Xilem', 'xylem', 'Pembuluh yang mengangkut air dari akar. Jalur perubahan tekanan setelah luka.', 'jenis/#variasi'],
-];
+import { ISTILAH } from '../../lib/istilah';
+const istilah = Object.values(ISTILAH);
 ---
 <div class="istilah" id="daftar-istilah">
   <label class="cari"><span>Cari istilah</span><input type="search" autocomplete="off" spellcheck="false" /></label>
-  <dl>{istilah.map(([n, en, arti, ke]) => <div data-cari={`${n} ${en} ${arti}`.toLowerCase()}><dt>{n} <i lang="en">{en}</i></dt><dd>{arti} <a href={tautan(ke)} aria-label={`Lihat ${n} di babnya`}>Lihat di babnya</a></dd></div>)}</dl>
+  <dl>{istilah.map(({ nama: n, en, arti, ke }) => <div data-cari={`${n} ${en} ${arti}`.toLowerCase()}><dt>{n} <i lang="en" class="ahli">{en}</i></dt><dd>{arti} <a href={tautan(ke)} aria-label={`Lihat ${n} di babnya`}>Lihat di babnya</a></dd></div>)}</dl>
   <p class="nihil" role="status"></p>
 </div>
 <script>

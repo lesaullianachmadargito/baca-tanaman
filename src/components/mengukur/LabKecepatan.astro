@@ -11,7 +11,7 @@ const s = (k: 'E1' | 'E2' | 'E3') => ambil('mimosa-es14', k, MULAI['mimosa-es14'
       <label class="geseran"><span>Titik terendah E3 <output class="angka"></output></span><input type="range" min="0" max="14" step="0.1" value="10" data-b /></label>
     </div>
     <p class="hitung angka" role="status"></p>
-    <Fragment slot="asal"><Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar. Kisaran hasil pelajar dari <Kutip k="madariaga2024" />.</Fragment>
+    <Fragment slot="asal"><Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar. Kisaran hasil pelajar dari <Kutip penuh k="madariaga2024" />.</Fragment>
   </Grafik>
 </div>
 <script>
@@ -23,7 +23,7 @@ const s = (k: 'E1' | 'E2' | 'E3') => ambil('mimosa-es14', k, MULAI['mimosa-es14'
   const segar = () => {
     [a, b].forEach((m, i) => { m.previousElementSibling!.querySelector('output')!.textContent = `${angka(+m.value, 1)} detik`; tiang[i].style.left = `${(+m.value / 14) * 100}%`; });
     const beda = +b.value - +a.value; const tepat = Math.abs(+a.value - 3.2) < 0.35 && Math.abs(+b.value - 7) < 0.35;
-    akar.querySelector('.hitung')!.textContent = beda <= 0 ? 'E3 lebih jauh dari rangsang, jadi waktunya harus sesudah E1.' : `14 mm ÷ ${angka(beda, 1)} detik = ${angka(14 / beda, 1)} mm per detik. ${tepat ? 'Kedua patok pas. Pelajar di percobaan lain mendapat 2 sampai 9 mm per detik.' : 'Geser kedua patok ke titik terendah masing-masing garis.'}`;
+    akar.querySelector('.hitung')!.textContent = beda <= 0 ? 'E3 lebih jauh dari rangsang, jadi waktunya harus sesudah E1.' : `14 mm ÷ ${angka(beda, 1)} detik = ${angka(14 / beda, 1)} mm per detik. ${tepat ? 'Kedua patok pas. Tangkai ini termasuk lambat: rata-rata di penelitian yang sama 19 mm per detik, dan pelajar di percobaan lain mendapat 2 sampai 9 mm per detik.' : 'Geser kedua patok ke titik terendah masing-masing garis.'}`;
   };
   akar.addEventListener('input', (e) => { if ((e.target as HTMLElement).matches('[data-a],[data-b]')) segar(); }); segar();
 </script>

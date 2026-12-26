@@ -1,0 +1,90 @@
+{
+ "batang-belah": [
+  828,
+  771
+ ],
+ "baterai": [
+  860,
+  528
+ ],
+ "belalang": [
+  860,
+  550
+ ],
+ "bukan-daun": [
+  607,
+  524
+ ],
+ "buku": [
+  830,
+  638
+ ],
+ "daun-pudar": [
+  734,
+  398
+ ],
+ "daun-rusak": [
+  734,
+  468
+ ],
+ "daun-sehat": [
+  734,
+  472
+ ],
+ "domino": [
+  860,
+  314
+ ],
+ "engsel-kempis": [
+  860,
+  705
+ ],
+ "engsel-penuh": [
+  860,
+  705
+ ],
+ "gandum": [
+  860,
+  462
+ ],
+ "gangguan": [
+  860,
+  503
+ ],
+ "jagung-es": [
+  858,
+  698
+ ],
+ "kaca-pembesar": [
+  860,
+  598
+ ],
+ "malu-jalar": [
+  812,
+  451
+ ],
+ "malu-kulai": [
+  410,
+  586
+ ],
+ "malu-sentuh": [
+  813,
+  313
+ ],
+ "rekam-video": [
+  860,
+  633
+ ],
+ "rumah-kaca": [
+  860,
+  669
+ ],
+ "saraf": [
+  860,
+  474
+ ],
+ "ulat": [
+  860,
+  451
+ ]
+}

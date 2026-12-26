@@ -9,6 +9,7 @@ const PILIH = [
 ---
 <div class="keluarga" id="keluarga-sinyal">
   <div class="tuts" role="group" aria-label="Pilih jenis sinyal">{PILIH.map(([id, nama, pemicu, d], i) => <button type="button" class={`kunci w-${id}`} data-buka={id} aria-pressed={i === 0 ? 'true' : 'false'}><svg viewBox="0 0 100 44" aria-hidden="true"><path d={d} /></svg><b>{nama}</b><span>{pemicu}</span></button>)}</div>
+  <p class="catatan">Satu kejadian bisa memicu lebih dari satu jenis. Gigitan ulat, misalnya, juga luka.</p>
   <div class="kertas"><slot /></div>
 </div>
 <script>
@@ -20,6 +21,7 @@ const PILIH = [
 </script>
 <style>
   .keluarga { display: grid; gap: 1.5rem; scroll-margin-top: 6rem; } .tuts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; }
+  .catatan { margin: 0; }
   .kunci { flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 1rem 1.2rem 1.1rem; border-radius: 1.5rem; text-align: left; --tebal: 8px; --kt: var(--latar-tua); } .kunci svg { width: 100%; height: 4.25rem; overflow: visible; margin-bottom: 0.5rem; } .kunci path { fill: none; stroke: var(--w); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .kunci b { font-size: 1.1875rem; letter-spacing: -0.02em; } .kunci span { font-size: 1rem; font-weight: 500; } .kunci[aria-pressed='true'] path { stroke: var(--kuning); }
   @media (max-width: 48rem) { .tuts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kunci { padding: 0.8rem 0.9rem 0.9rem; } .kunci svg { height: 3rem; } .kunci b { font-size: 1.0625rem; } }

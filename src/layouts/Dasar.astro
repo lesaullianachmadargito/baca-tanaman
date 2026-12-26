@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/mona-sans/standard.css';
 import '../styles/global.css';
+import CaraBaca from '../components/CaraBaca.astro';
 import Ikon from '../components/Ikon.astro';
 import { BAB, type Halaman } from '../lib/bab';
 import { REPO, tautan } from '../lib/sumber';
@@ -41,7 +42,11 @@ const MENU = [
         {MENU.map((m) => <a href={tautan(m.ke)} aria-current={m.aktif ? (belajar ? 'true' : 'page') : undefined}><Ikon n={m.ikon} /><span>{m.nama}</span></a>)}
       </nav>
       <div class="tingkat" role="group" aria-label="Kedalaman penjelasan">
-        <button type="button" data-tingkat="santai" aria-pressed="true">Santai</button><button type="button" data-tingkat="ahli" aria-pressed="false">Ahli</button>
+        <button type="button" data-tingkat="santai" aria-pressed="true" title="Bahasa sehari-hari, rincian dilipat">Santai</button><button type="button" data-tingkat="ahli" aria-pressed="false" title="Istilah, angka, dan nama sumber ditampilkan">Ahli</button>
+      </div>
+      <div class="kabar-tingkat" hidden>
+        <p role="status"></p>
+        <div class="tombol-tombol"><button class="tombol utama ke-baru" type="button">Lihat bedanya</button><button class="tombol tutup-kabar" type="button">Tutup</button></div>
       </div>
     </header>
     <main id="isi" tabindex="-1"><slot /></main>
@@ -58,16 +63,41 @@ const MENU = [
         </div>
       </div>
     </footer>
+    <CaraBaca />
+    <div class="kotak-arti" id="kotak-arti" popover tabindex="-1" role="dialog" aria-labelledby="arti-nama" aria-describedby="arti-isi"><p class="judul" id="arti-nama"></p><p class="isi-arti" id="arti-isi"></p><a href={tautan('pustaka/')}>Lihat di babnya</a></div>
     <script>
       const akar = document.documentElement;
       const tombol = [...document.querySelectorAll<HTMLButtonElement>('.tingkat button')];
+      const kabar = document.querySelector<HTMLElement>('.kabar-tingkat')!; const keBaru = kabar.querySelector<HTMLButtonElement>('.ke-baru')!;
+      const isiKabar = kabar.querySelector('p')!; const tampak = (e: HTMLElement) => e.getClientRects().length > 0; let baru: HTMLElement[] = []; let tutupNanti = 0; let urutBaru = 0;
+      const tutupKabar = () => { kabar.hidden = true; clearTimeout(tutupNanti); };
       const pasang = (t: string, simpan = false) => {
-        akar.dataset.tingkat = t; tombol.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tingkat === t)));
+        // Bagian yang sedang dibaca tetap di tempatnya walau isi di atasnya bertambah
+        const jangkar = simpan && scrollY > 80 ? document.elementsFromPoint(innerWidth / 2, innerHeight * 0.4).find((e) => e.closest('main') && e.matches('p, h1, h2, h3, li, figure, dt, dd, summary, details, section') && !e.closest('.ahli, .santai, details.dalam > .isi')) : undefined; const semula = jangkar?.getBoundingClientRect().top ?? 0;
+        akar.dataset.tingkat = t; document.querySelectorAll<HTMLButtonElement>('button[data-tingkat], button[data-pilih-tingkat]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tingkat ?? b.dataset.pilihTingkat) === t)));
         document.querySelectorAll<HTMLDetailsElement>('details.dalam').forEach((d) => (d.open = t === 'ahli'));
-        if (simpan) try { localStorage.setItem('tingkat', t); } catch {}
+        dispatchEvent(new CustomEvent('tingkat', { detail: t }));
+        if (!simpan) return;
+        try { localStorage.setItem('tingkat', t); } catch {}
+        // Kalau yang sedang dibaca ikut terlipat, ujung bawah wadahnya yang dibawa ke garis baca
+        if (jangkar) { const r = jangkar.getBoundingClientRect(); scrollBy({ top: Math.min(r.top - semula, r.bottom - innerHeight * 0.4), behavior: 'instant' }); }
+        baru = [...document.querySelectorAll<HTMLElement>(t === 'ahli' ? '#isi .ahli, #isi details.dalam' : '#isi .santai')].filter(tampak); const bagian = baru.filter((e) => !e.matches('i, span'));
+        baru.forEach((e) => { e.classList.remove('baru'); void e.offsetWidth; e.classList.add('baru'); });
+        isiKabar.innerHTML = t === 'ahli' ? `<b>Mode Ahli.</b> Istilah teknis, angka, dan nama penelitinya ditampilkan.${bagian.length ? ` ${bagian.length} bagian di halaman ini bertambah isinya.` : ''}${document.querySelector<HTMLElement>('[data-kabar-ahli]')?.dataset.kabarAhli ?? ''}` : '<b>Mode Santai.</b> Bahasa sehari-hari. Rincian dilipat, sumber diringkas.';
+        keBaru.textContent = 'Lihat bedanya'; urutBaru = 0; keBaru.hidden = t !== 'ahli' || !bagian.length; kabar.hidden = false; clearTimeout(tutupNanti); tutupNanti = window.setTimeout(() => { if (!kabar.matches(':hover, :focus-within')) tutupKabar(); }, 12000);
       };
       pasang(akar.dataset.tingkat ?? 'santai');
-      tombol.forEach((b) => b.addEventListener('click', () => pasang(b.dataset.tingkat!, true)));
+      document.querySelectorAll<HTMLButtonElement>('button[data-tingkat], button[data-pilih-tingkat]').forEach((b) => b.addEventListener('click', () => pasang(b.dataset.tingkat ?? b.dataset.pilihTingkat!, true)));
+      keBaru.addEventListener('click', () => { const b = baru.filter((e) => !e.matches('i, span')); const bawah = b.find((e) => e.getBoundingClientRect().top > innerHeight * 0.75) ?? b[urutBaru++ % b.length]; bawah?.scrollIntoView({ block: 'center' }); keBaru.textContent = 'Berikutnya'; });
+      kabar.querySelector('.tutup-kabar')!.addEventListener('click', () => { tutupKabar(); tombol.find((b) => b.getAttribute('aria-pressed') === 'true')?.focus({ preventScroll: true }); });
+      // Halaman yang dibuka lagi lewat tombol Kembali memakai pilihan terakhir
+      addEventListener('pageshow', (e) => { if (!e.persisted) return; try { pasang(localStorage.getItem('tingkat') ?? 'santai'); } catch {} });
+
+      // Arti istilah: satu kotak untuk semua kata bergaris titik
+      const kotak = document.querySelector<HTMLElement>('#kotak-arti')!; let asal: HTMLElement | null = null; let semulaY = 0;
+      const taruh = () => { if (!asal) return; const r = asal.getBoundingClientRect(); const w = kotak.offsetWidth; const h = kotak.offsetHeight; kotak.style.left = `${Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2))}px`; kotak.style.top = `${r.bottom + h + 18 < innerHeight ? r.bottom + 10 : Math.max(12, r.top - h - 14)}px`; };
+      document.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.arti'); if (!b) return; if (!kotak.showPopover) { location.href = b.dataset.ke!; return; } asal = b; kotak.querySelector('.judul')!.textContent = b.dataset.nama!; kotak.querySelector('.isi-arti')!.textContent = b.dataset.arti!; kotak.querySelector('a')!.href = b.dataset.ke!; (kotak.showPopover as (o?: { source: HTMLElement }) => void)({ source: b }); taruh(); kotak.focus({ preventScroll: true }); semulaY = scrollY; });
+      addEventListener('scroll', () => { if (!kotak.showPopover || !kotak.matches(':popover-open')) return; if (Math.abs(scrollY - semulaY) > 160) kotak.hidePopover(); else taruh(); }, { passive: true });
       const kepala = document.querySelector('.kepala')!; const geser = () => kepala.classList.toggle('geser', scrollY > 24); addEventListener('scroll', geser, { passive: true }); geser();
       // Benda 3D melompat keluar saat pertama terlihat, dan ikut miring mengikuti penunjuk.
       const tenang = matchMedia('(prefers-reduced-motion: reduce)');
@@ -100,6 +130,10 @@ const MENU = [
   .besar { font-weight: 800; font-stretch: 120%; font-size: clamp(1.9rem, 5vw, 4rem); line-height: 1; letter-spacing: -0.045em; max-width: 17ch; text-wrap: balance; }
   .kolom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem 4rem; margin-top: 2.5rem; }
   .kolom p { max-width: 46ch; color: #cfe6df; } .kolom ul { list-style: none; margin: 0; padding: 0; } .kolom li a { display: inline-block; padding-block: 0.4rem; font-weight: 600; }
+  .kabar-tingkat { position: absolute; top: calc(100% + 0.35rem); right: var(--tepi); width: min(25rem, calc(100vw - 2 * var(--tepi))); display: grid; gap: 0.9rem; padding: 1.15rem 1.25rem 0.9rem; border-radius: 1.5rem; background: var(--putih); color: var(--tinta); box-shadow: 0 6px 0 rgb(11 59 52 / 0.22), 0 18px 40px rgb(11 59 52 / 0.22); line-height: 1.45; font-size: 1.0625rem; animation: turun 320ms var(--loncat); }
+  .kabar-tingkat .tombol { min-height: 2.75rem; padding: 0.4rem 1.1rem; font-size: 1rem; --tebal: 5px; } .tutup-kabar { --k: var(--kabut); } @keyframes turun { from { transform: translateY(-0.75rem) scale(0.97); opacity: 0; } }
+  .kotak-arti { position: fixed; inset: auto; width: min(22rem, calc(100vw - 1.5rem)); margin: 0; padding: 1.1rem 1.25rem; border: 0; border-radius: 1.25rem; background: var(--tinta); color: var(--putih); font-size: 1.0625rem; line-height: 1.45; box-shadow: 0 14px 34px rgb(11 59 52 / 0.35); } .kotak-arti .judul { font-size: 1.25rem; margin-bottom: 0.4rem; } .kotak-arti a { display: inline-block; margin-top: 0.6rem; font-weight: 650; }
+  @supports not selector(:popover-open) { .kotak-arti { display: none; } }
   @media (max-width: 62rem) {
     .kepala { grid-template-columns: 1fr auto; }
     nav { position: fixed; z-index: 40; inset: auto 0.6rem calc(0.6rem + env(safe-area-inset-bottom)); justify-content: space-between; gap: 0; border-radius: 1.5rem; box-shadow: 0 5px 0 rgb(11 59 52 / 0.22), 0 14px 30px rgb(11 59 52 / 0.22); }

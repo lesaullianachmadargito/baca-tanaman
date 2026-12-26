@@ -1,0 +1,18 @@
+---
+/** Menjelaskan beda Santai dan Ahli sebelum orang menekannya. Tersambung dengan tombol di kepala halaman. */
+---
+<div class="cara" role="group" aria-labelledby="cara-judul">
+  <p class="judul" id="cara-judul">Mau dibacakan dengan cara apa?</p>
+  <button type="button" class="pilihan" data-pilih-tingkat="santai" aria-pressed="true"><b class="judul">Santai</b><span>Bahasa sehari-hari. Rincian dilipat, dan kuis diberi petunjuk.</span><i>“Bagian dalam sel lebih negatif daripada luarnya.”</i></button>
+  <button type="button" class="pilihan" data-pilih-tingkat="ahli" aria-pressed="false"><b class="judul">Ahli</b><span>Istilah teknis, angka, dan nama peneliti ditampilkan. Kuis tanpa petunjuk.</span><i>“Potensial istirahatnya −116 sampai −234 mV.”</i></button>
+</div>
+<style>
+  .cara { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4.5fr) minmax(0, 4.5fr); gap: 1.25rem; align-items: stretch; margin-top: clamp(2rem, 4vw, 3.25rem); }
+  .cara > .judul { align-self: center; font-size: clamp(1.4rem, 2.2vw, 1.75rem); line-height: 1.15; max-width: 11ch; }
+  .pilihan { all: unset; box-sizing: border-box; cursor: pointer; display: grid; align-content: start; gap: 0.45rem; padding: 1.25rem 1.4rem; margin-bottom: 8px; border-radius: 1.6rem; background: var(--kabut); color: var(--tinta); box-shadow: 0 8px 0 var(--garis); line-height: 1.4; transition: transform 160ms var(--loncat), box-shadow 160ms var(--loncat), background-color 160ms; }
+  .pilihan .judul { font-size: 1.5rem; } .pilihan i { font-style: normal; font-size: 1rem; color: var(--redup); }
+  .pilihan:hover { transform: translateY(-3px); box-shadow: 0 11px 0 var(--garis); } .pilihan:focus-visible { outline: 3px solid var(--tinta); outline-offset: 4px; }
+  .pilihan[aria-pressed='true'] { transform: translateY(6px); box-shadow: 0 2px 0 var(--tinta), 0 0 0 3px var(--tinta); background: var(--kuning); } .pilihan[aria-pressed='true'] i { color: var(--tinta); }
+  @media (max-width: 62rem) { .cara { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cara > .judul { grid-column: 1 / -1; max-width: none; } }
+  @media (max-width: 40rem) { .cara { grid-template-columns: minmax(0, 1fr); } }
+</style>

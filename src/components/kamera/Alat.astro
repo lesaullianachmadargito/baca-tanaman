@@ -36,14 +36,14 @@ import contoh from '../../data/contoh-daun.json';
       <section class="kartu kondisi" aria-live="polite">
         <h2 class="nama-kondisi"></h2>
         <p class="yakin"><span class="tangga" aria-hidden="true"><i></i><i></i><i></i></span><b></b></p>
-        <p class="arti"></p>
+        <p class="makna"></p>
         <p class="cek"><b>Cek langsung:</b> <span></span></p>
         <div class="tombol-tombol"><button class="tombol utama" type="button" data-aksi="ke-sinyal"><Ikon n="sinyal" />Lihat sinyalnya</button><button class="tombol" type="button" data-aksi="sorot" aria-pressed="false"><Ikon n="mata" />Sorot buktinya</button></div>
-        <details class="dalam"><summary>Semua kemungkinan</summary><div class="isi"><ul class="batang" role="list"></ul><p class="kecil">Peluang dari model, bukan diagnosis. <a href="#model">Seberapa tepat tebakannya</a></p></div></details>
+        <details class="dalam"><summary>Semua kemungkinan</summary><div class="isi"><ul class="batang" role="list"></ul><p class="kecil">Peluang dari model, bukan diagnosis. <a href="#model">Seberapa tepat tebakannya</a></p><p class="kecil rinci"></p></div></details>
       </section>
       <section class="kartu sinyal" hidden>
         <h2 class="ajakan">Ketuk daun di foto</h2>
-        <p class="arti">Titik kuning tempat rangsangnya, kotak putih elektrodanya. Keduanya bisa kamu pindah.</p>
+        <p class="makna">Titik kuning tempat rangsangnya, kotak putih elektrodanya. Keduanya bisa kamu pindah.</p>
         <fieldset class="segmen"><legend>Rangsangnya</legend><div class="isi"><label><input type="radio" name="rangsang-foto" value="es" checked />Air es</label><label><input type="radio" name="rangsang-foto" value="luka" />Luka bakar</label></div></fieldset>
         <label class="geseran"><span>Panjang daun aslinya <output>10 cm</output></span><input type="range" name="panjang" min="2" max="30" step="1" value="10" /></label>
         <div class="ramalan" hidden>

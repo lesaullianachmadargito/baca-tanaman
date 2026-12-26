@@ -28,3 +28,29 @@ export function kepala(peta: Float32Array, k: Kepala, sisi = Math.sqrt(peta.leng
   }
   const m = Math.max(...skor); let j = 0; const peluang = skor.map((s) => Math.exp(s - m)); for (const v of peluang) j += v; return { peluang: peluang.map((v) => v / j), pengaruh };
 }
+
+/** Foto dinilai dari enam potongan: utuh, cerminnya, dan empat sudut yang diperbesar. [x, y, sisi, cermin], sebagai bagian dari foto. */
+export const PANDANG = [[0, 0, 1, false], [0, 0, 1, true], [0, 0, 0.7, false], [0.3, 0, 0.7, true], [0, 0.3, 0.7, true], [0.3, 0.3, 0.7, false]] as const;
+/** Sisi peta pengaruh gabungan. */
+export const HALUS = 20;
+
+type Hasil = { peluang: ArrayLike<number>; pengaruh: ArrayLike<number>[] };
+
+/** Rata-ratakan skor semua potongan, lalu susun peta pengaruhnya di tempat yang benar pada foto utuh. */
+export function gabung(hasil: readonly Hasil[], pandang: readonly (readonly [number, number, number, boolean])[] = PANDANG): { peluang: Float32Array; pengaruh: Float32Array[] } {
+  const kelas = hasil[0].peluang.length; const skor = new Float32Array(kelas);
+  for (const h of hasil) for (let q = 0; q < kelas; q++) skor[q] += Math.log(Math.max(1e-9, h.peluang[q])) / hasil.length;
+  const m = Math.max(...skor); let j = 0; const peluang = skor.map((s) => Math.exp(s - m)); for (const v of peluang) j += v;
+  const pengaruh = Array.from({ length: kelas }, (_, q) => {
+    const p = new Float32Array(HALUS * HALUS); const n = new Uint8Array(HALUS * HALUS);
+    hasil.forEach((h, v) => {
+      const [x0, y0, luas, cermin] = pandang[v]; const peta = h.pengaruh[q]; const s = Math.sqrt(peta.length);
+      for (let y = 0; y < HALUS; y++) for (let x = 0; x < HALUS; x++) {
+        const u = ((x + 0.5) / HALUS - x0) / luas; const w = ((y + 0.5) / HALUS - y0) / luas; if (u < 0 || u >= 1 || w < 0 || w >= 1) continue;
+        const kx = Math.floor(u * s); p[y * HALUS + x] += peta[Math.floor(w * s) * s + (cermin ? s - 1 - kx : kx)]; n[y * HALUS + x]++;
+      }
+    });
+    return p.map((v, i) => v / Math.max(1, n[i]));
+  });
+  return { peluang: peluang.map((v) => v / j), pengaruh };
+}

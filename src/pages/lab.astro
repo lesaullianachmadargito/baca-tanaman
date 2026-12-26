@@ -1,6 +1,7 @@
 ---
 import Dasar from '../layouts/Dasar.astro';
 import Adegan from '../components/Adegan.astro';
+import Kenapa from '../components/Kenapa.astro';
 import Kutip from '../components/Kutip.astro';
 import Ikon from '../components/Ikon.astro';
 import KameraGerak from '../components/mengukur/KameraGerak.astro';
@@ -19,17 +20,20 @@ const LAIN = [['kasus/#flytrap', 'Dorong rambut Venus flytrap'], ['jenis/#ambang
     <h1>Meja lab</h1><p class="pengantar">Tiga alat yang bekerja dengan datamu sendiri. Semuanya berjalan di perangkatmu.</p>
     <div class="meja">{MEJA.map(([ke, ikon, nama, isi, latar]) => <a class={`l-${latar}`} href={ke}><span class="ikon-besar"><Ikon n={ikon} u={38} /></span><b class="judul">{nama}</b><span>{isi}</span></a>)}</div>
   </div></section>
-  <Adegan id="kecepatan" judul="Ukur kecepatan sinyal dari video" dalam="Kenapa gerak bisa menggantikan elektroda">
+  <Adegan id="kecepatan" judul="Ukur kecepatan sinyal dari video" gambar="rekam-video" alt="HP di atas penyangga merekam putri malu di dalam pot. Penggaris kuning tergeletak di depannya." dalam="Kenapa gerak bisa menggantikan elektroda">
     <p>Letakkan penggaris di samping daun putri malu, sandarkan HP supaya diam, rekam, lalu sentuh ujung daunnya. Belum punya video? Putar contohnya.</p>
+    <Kenapa slot="tanya" tanya="Kenapa perlu penggaris?"><p>Video hanya tahu jumlah titik di layar. Penggaris memberi tahu berapa milimeter jarak aslinya, sehingga kecepatannya bisa dihitung.</p></Kenapa>
     <KameraGerak slot="alat" />
-    <p slot="dalam">Kamera tidak bisa melihat listrik. Tetapi pada putri malu, anak daun menutup berurutan mengikuti sinyal yang lewat, dengan jeda paling lama sekitar 0,15 detik <Kutip k="hagihara2022" />. Jadi urutan gerak di video bisa dipakai untuk menaksir kecepatan sinyalnya.</p>
+    <p slot="dalam">Kamera tidak bisa melihat listrik. Tetapi pada putri malu, anak daun menutup berurutan mengikuti sinyal yang lewat, paling lama sekitar 0,15 detik setelah kalsium di engselnya naik <Kutip k="hagihara2022" />. Jadi urutan gerak di video bisa dipakai untuk menaksir kecepatan sinyalnya.</p>
   </Adegan>
   <Adegan id="triase" latar="bunga" judul="Sinyal atau gangguan?">
     <p>Enam rekaman masuk ke mejamu. Tidak semuanya dari tanaman. Putuskan satu per satu.</p>
+    <Kenapa slot="tanya" tanya="Kenapa harus dilatih?"><p>Garis dari kabel yang tersenggol bisa mirip sekali dengan sinyal tanaman. Peneliti pun memeriksa ini lebih dulu sebelum percaya pada rekamannya.</p></Kenapa>
     <Triase slot="alat" />
   </Adegan>
   <Adegan id="baca" judul="Baca rekamanmu">
     <p>Buka berkas dari alat apa pun. Halaman ini mencari perubahan yang menonjol, menaksir jenisnya, lalu memberi tahu cara membuktikannya.</p>
+    <Kenapa slot="tanya" tanya="Apa itu CSV dan WAV?"><p>CSV adalah tabel angka, keluaran umum alat perekam. WAV adalah berkas suara. Alat kelas seperti Plant SpikerBox menyimpan tegangan tanaman dalam bentuk ini, karena ia tersambung lewat HP atau laptop.</p></Kenapa>
     <BacaRekaman slot="alat" />
   </Adegan>
   <section class="panggung l-langit lain"><div class="wadah"><h2>Percobaan lain di dalam bab</h2><ul role="list">{LAIN.map(([ke, nama]) => <li><a class="tombol" href={tautan(ke)}>{nama}</a></li>)}</ul></div></section>

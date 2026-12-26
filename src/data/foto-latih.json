@@ -70,5 +70,161 @@
   {
     "nama": "PlantDoc",
     "url": "https://doi.org/10.1145/3371158.3371196"
+  },
+  {
+    "nama": "kundur",
+    "url": "https://doi.org/10.17632/zj4th6xvdp.2"
+  },
+  {
+    "nama": "yute",
+    "url": "https://doi.org/10.7910/dvn/fj1dm1"
+  },
+  {
+    "nama": "kapas",
+    "url": "https://doi.org/10.17632/b3jy2p6k8w.2"
+  },
+  {
+    "nama": "kedondong",
+    "url": "https://doi.org/10.17632/yvtn2gp8zg.1"
+  },
+  {
+    "nama": "kurma",
+    "url": "https://doi.org/10.17632/g684ghfxvg.2"
+  },
+  {
+    "nama": "daun salam",
+    "url": "https://doi.org/10.17632/s9t7sr52wg.2"
+  },
+  {
+    "nama": "kacang panjang",
+    "url": "https://doi.org/10.17632/ykvcrjffzd.1"
+  },
+  {
+    "nama": "sirih gading",
+    "url": "https://doi.org/10.17632/rzjww3vdxt.3"
+  },
+  {
+    "nama": "lobak",
+    "url": "https://doi.org/10.17632/s973cz2jcd.1"
+  },
+  {
+    "nama": "bayam",
+    "url": "https://doi.org/10.17632/sy69db2nz5.2"
+  },
+  {
+    "nama": "lentil",
+    "url": "https://doi.org/10.17632/7vb77bz2st.2"
+  },
+  {
+    "nama": "rosela",
+    "url": "https://doi.org/10.17632/5bzy89brkv.4"
+  },
+  {
+    "nama": "plum",
+    "url": "https://doi.org/10.17632/w7sdx55m7z.1"
+  },
+  {
+    "nama": "gendola",
+    "url": "https://doi.org/10.17632/n56pn9fncw.2"
+  },
+  {
+    "nama": "kembang kol",
+    "url": "https://doi.org/10.17632/x995snz7p3.1"
+  },
+  {
+    "nama": "belimbing",
+    "url": "https://doi.org/10.17632/f35jp46gms.1"
+  },
+  {
+    "nama": "tomat",
+    "url": "https://www.kaggle.com/datasets/kaustubhb999/tomatoleaf"
+  },
+  {
+    "nama": "bunga matahari",
+    "url": "https://doi.org/10.17632/b83hmrzth8.1"
+  },
+  {
+    "nama": "okra",
+    "url": "https://doi.org/10.17632/nh7zk4hv8z.1"
+  },
+  {
+    "nama": "kedelai",
+    "url": "https://doi.org/10.17632/hkbgh5s3b7.1"
+  },
+  {
+    "nama": "semangka",
+    "url": "https://doi.org/10.17632/ntzym554jp.1"
+  },
+  {
+    "nama": "tin",
+    "url": "https://doi.org/10.17632/f7dk2yknff.2"
+  },
+  {
+    "nama": "jeruk dan lemon",
+    "url": "https://doi.org/10.5281/zenodo.8294078"
+  },
+  {
+    "nama": "apel",
+    "url": "https://doi.org/10.17632/9m2dcb5mmr.3"
+  },
+  {
+    "nama": "sereh",
+    "url": "https://doi.org/10.17632/9tnbjsj6kn.1"
+  },
+  {
+    "nama": "gaharu",
+    "url": "https://doi.org/10.5281/zenodo.14842100"
+  },
+  {
+    "nama": "tebu",
+    "url": "https://doi.org/10.17632/9twjtv92vk.1"
+  },
+  {
+    "nama": "mawar",
+    "url": "https://doi.org/10.17632/7z67nyc57w.2"
+  },
+  {
+    "nama": "jagung",
+    "url": "https://doi.org/10.17632/fkw49mz3xs.1"
+  },
+  {
+    "nama": "kopi, kekurangan hara",
+    "url": "https://doi.org/10.17632/brfgw46wzb.2"
+  },
+  {
+    "nama": "pisang, kekurangan hara",
+    "url": "https://doi.org/10.17632/7vpdrbdkd4.2"
+  },
+  {
+    "nama": "mint",
+    "url": "https://doi.org/10.17632/nvbpydc3fs.1"
+  },
+  {
+    "nama": "chitrak",
+    "url": "https://doi.org/10.17632/twpv7hhmgb.2"
+  },
+  {
+    "nama": "singkong, jambu mete, jagung, dan tomat",
+    "url": "https://doi.org/10.17632/bwh3zbpkpv.1"
+  },
+  {
+    "nama": "buah naga",
+    "url": "https://doi.org/10.17632/cfchfdpfw5.1"
+  },
+  {
+    "nama": "sebelas tanaman kebun",
+    "url": "https://doi.org/10.17632/w8kh2xkspx.4"
+  },
+  {
+    "nama": "tanaman obat 1",
+    "url": "https://doi.org/10.17632/fj93rrfv2y.2"
+  },
+  {
+    "nama": "tanaman obat 2",
+    "url": "https://doi.org/10.17632/gk5x6k8xr5.1"
+  },
+  {
+    "nama": "tanaman obat 3",
+    "url": "https://doi.org/10.17632/748f8jkphb.3"
   }
 ]

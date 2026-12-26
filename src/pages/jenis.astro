@@ -2,6 +2,8 @@
 import Dasar from '../layouts/Dasar.astro';
 import Kepala from '../components/Kepala.astro';
 import Adegan from '../components/Adegan.astro';
+import Kenapa from '../components/Kenapa.astro';
+import Arti from '../components/Arti.astro';
 import Kutip from '../components/Kutip.astro';
 import Grafik from '../components/Grafik.astro';
 import Tanya from '../components/Tanya.astro';
@@ -23,18 +25,20 @@ const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mim
 
   <Adegan id="keluarga" latar="bunga" judul="Kenali dari bentuknya" dalam="Bandingkan ketiganya, dan sinyal lain yang tidak berjalan jauh">
     <p>Tekan satu bentuk. Semua garis di bawahnya rekaman dari tanaman sungguhan.</p>
+    <p class="ahli">Singkatannya di makalah: AP, VP (kadang SWP), dan SP. Arah selalu dilihat dari dalam sel: depolarisasi atau hiperpolarisasi.</p>
+    <Kenapa slot="tanya" tanya="Kenapa sinyalnya tidak satu macam saja?"><p>Karena kejadiannya berbeda. Sentuhan cukup dikabarkan sekali, lalu selesai. Luka mengubah tekanan air dan menyebarkan zat, jadi jejak listriknya jauh lebih lama.</p></Kenapa>
     <Keluarga slot="alat">
     <Jenis aktif id="aksi" nama="Potensial aksi" inggris="action potential, AP" warna="aksi" fakta={[
       ['Arah', 'Depolarisasi: bagian dalam sel jadi kurang negatif'],
       ['Pemicu', 'Sentuhan, dingin, arus listrik, cahaya yang menyala atau padam'],
       ['Tinggi', 'Puluhan sampai lebih dari 100 mV'],
-      ['Kecepatan', '1 mm sampai 10 cm per detik'],
+      ['Kecepatan', 'Umumnya 1 mm sampai 10 cm per detik. Venus flytrap bisa lebih cepat'],
       ['Aturan', 'Utuh atau tidak sama sekali'],
     ]}>
       <p>Denyut pendek yang menyalakan dirinya sendiri dari sel ke sel, seperti barisan domino. Begitu ambang terlewati, tingginya tetap sama walau rangsangnya diperkuat.</p>
-      <Fragment slot="sumber">Sumber: <Kutip k={['sukhov2021', 'mudrilov2021', 'klejchova2021']} /></Fragment>
+      <Fragment slot="sumber">Sumber: <Kutip penuh k={['sukhov2021', 'mudrilov2021', 'klejchova2021']} /></Fragment>
       <Grafik slot="grafik" judul="Daun jagung, ujungnya diberi es" uraian="Tegangan di dalam sel floem jagung diam di sekitar minus 141 milivolt, melonjak ke sekitar minus 65 milivolt pada detik ke-22, lalu kembali." jenis="rekaman" seri={[{ id: 'v', nama: 'Di dalam sel floem', warna: 'aksi', titik: ambil('jagung-es', 'V') }]} x={[-40, 150]} y={[-160, -50]} langkahX={50} langkahY={50} penanda={[{ t: 0, teks: 'es' }]}>
-        <Fragment slot="asal">Direkam lewat mulut kutu daun yang menancap di floem, 10 cm dari ujung daun <Kutip k="fromm2013" />, CC BY 3.0, dibaca ulang dari gambar.</Fragment>
+        <Fragment slot="asal">Direkam di floem, pembuluh pengangkut gula, 10 cm dari ujung daun. Penghubungnya jarum mulut kutu daun yang menancap di sana <Kutip k="fromm2013" />, CC BY 3.0, dibaca ulang dari gambar.</Fragment>
       </Grafik>
     </Jenis>
     <Jenis id="variasi" nama="Potensial variasi" inggris="variation potential, VP; juga disebut slow wave potential, SWP" warna="variasi" fakta={[
@@ -45,7 +49,7 @@ const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mim
       ['Aturan', 'Bertingkat, mengikuti berat lukanya'],
     ]}>
       <p>Sinyal luka. Ia tidak menyalakan dirinya sendiri. Ia jejak listrik dari perubahan tekanan air dan zat kimia yang menyebar dari luka lewat pembuluh kayu, dan pembawa pastinya masih diperdebatkan.</p>
-      <Fragment slot="sumber">Sumber: <Kutip k={['sukhov2021', 'klejchova2021', 'nguyen2018', 'sukhova2021']} /></Fragment>
+      <Fragment slot="sumber">Sumber: <Kutip penuh k={['sukhov2021', 'klejchova2021', 'nguyen2018', 'sukhova2021']} /></Fragment>
       <Grafik slot="grafik" judul="Putri malu, daunnya dipotong" uraian="Sekitar 28 detik setelah daun dipotong muncul satu lonjakan pendek di E1, disusul gelombang kedua yang jauh lebih lama. E3 menyusul beberapa detik di belakangnya." jenis="rekaman" seri={[{ id: 'e1', nama: 'E1, dekat potongan', warna: 'variasi', titik: potongan('E1') }, { id: 'e3', nama: 'E3, lebih jauh', warna: 'tinta', titik: potongan('E3') }]} x={[-4, 64]} y={[-120, 10]} langkahX={20} langkahY={50} penanda={[{ t: 0, teks: 'dipotong' }]}>
         <Fragment slot="asal">Elektroda di permukaan, jadi arahnya terbalik <Kutip k="debakker2023" />, CC BY 4.0, dibaca ulang dari gambar.</Fragment>
       </Grafik>
@@ -58,7 +62,7 @@ const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mim
       ['Aturan', 'Bertingkat'],
     ]}>
       <p>Anggota keluarga yang paling baru dikenal, dilaporkan tahun 2009 pada kacang babi dan barli. Arahnya berlawanan dengan dua jenis sebelumnya. Para peneliti belum sepakat apa mesinnya: pompa H⁺ yang dipacu, atau aliran kalium masuk yang berkurang.</p>
-      <Fragment slot="sumber">Sumber: <Kutip k={['zimmermann2009', 'zimmermann2016', 'klejchova2021', 'kozlova2025']} /></Fragment>
+      <Fragment slot="sumber">Sumber: <Kutip penuh k={['zimmermann2009', 'zimmermann2016', 'klejchova2021', 'kozlova2025']} /></Fragment>
       <Grafik slot="grafik" judul="Gandum, satu bagian daunnya dihangatkan" uraian="Perubahan tegangan naik perlahan dari sekitar 3 milivolt menjadi sekitar 15 milivolt dalam belasan menit setelah pemanasan." jenis="rekaman" seri={[{ id: 'du', nama: 'Hiperpolarisasi, 5 cm dari titik hangat', warna: 'sistem', titik: ambil('gandum-panas', 'dU', MULAI['gandum-panas']) }]} x={[-7, 30]} y={[0, 20]} langkahX={10} langkahY={5} waktu="menit" desimalY={1} penanda={[{ t: 0, teks: 'dihangatkan' }]}>
         <Fragment slot="asal">Penulisnya menggambar hiperpolarisasi ke arah atas dan menggolongkan sinyal ini sebagai potensial sistem <Kutip k="yudina2023" />, CC BY 4.0, dibaca ulang dari gambar.</Fragment>
       </Grafik>
@@ -71,7 +75,7 @@ const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mim
       ['Aturan', 'Bertingkat. Bila cukup kuat, bisa memicu potensial aksi'],
     ]}>
       <p>Setiap kali cahaya berubah, fotosintesis dan pompa di membran ikut menyesuaikan diri. Jejak listriknya bisa dibaca dari permukaan daun. Pada kacang babi, daun sudah menanggapi cahaya redup 3 µmol dan jenuh di sekitar 222 µmol per meter persegi per detik.</p>
-      <Fragment slot="sumber">Sumber: <Kutip k={['li2019', 'mudrilov2021']} /></Fragment>
+      <Fragment slot="sumber">Sumber: <Kutip penuh k={['li2019', 'mudrilov2021']} /></Fragment>
       <Grafik slot="grafik" judul="Daun kacang babi, lampu nyala dan padam" uraian="Pada cahaya terang tegangan permukaan daun melonjak sekitar 40 milivolt saat lampu menyala, lalu turun saat lampu padam. Pada cahaya redup hampir tidak berubah." jenis="rekaman" seri={[{ id: 'terang', nama: 'Terang, 134 µmol', warna: 'cahaya', titik: ambil('buncis-cahaya', '134') }, { id: 'redup', nama: 'Redup, 3 µmol', warna: 'tinta', titik: ambil('buncis-cahaya', '3') }]} x={[0, 40]} y={[-75, -10]} langkahX={10} langkahY={20} waktu="menit" pita={[{ dari: 0, ke: 10, teks: 'nyala' }, { dari: 10, ke: 20, teks: 'padam', gelap: true }, { dari: 20, ke: 30, teks: 'nyala' }, { dari: 30, ke: 40, teks: 'padam', gelap: true }]}>
         <Fragment slot="asal">Elektroda di permukaan daun. Penulis juga merekam daun mati dan alat tanpa daun sebagai pembanding <Kutip k="li2019" />, CC BY, dibaca ulang dari gambar.</Fragment>
       </Grafik>
@@ -82,7 +86,7 @@ const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mim
       ['Bila rangsang diperkuat', 'Tinggi tetap sama', 'Ikut membesar', 'Ikut membesar'],
       ['Contoh pemicu', 'Sentuhan, es', 'Api, potongan', 'Luka dan garam, hangat ringan'],
       ['Lama', 'Detik', 'Satu sampai puluhan menit', 'Menit sampai lebih dari satu jam'],
-      ['Yang berjalan', 'Listriknya sendiri', 'Tekanan dan zat dari luka, listrik mengikuti', 'Masih diperdebatkan'],
+      ['Yang berjalan', 'Listriknya sendiri', 'Diduga zat atau tekanan dari luka, listrik mengikuti', 'Masih diperdebatkan'],
     ]} />
     <div id="lokal" class="lokal"><div class="daftar">
         <div><h4>Potensial reseptor</h4><p>Perubahan kecil tepat di sel yang dirangsang, sebanding dengan kuatnya rangsang. Pada sel peraba Venus flytrap, perubahan 15 sampai 19 mV sudah cukup untuk menyalakan potensial aksi <Kutip k="suda2025" />.</p></div>
@@ -94,17 +98,22 @@ const potongan = (e: 'E1' | 'E3') => potong(ambil('mimosa-potong', e, MULAI['mim
 
   <Adegan id="lama" judul="Seperseribu detik sampai sehari" dalam="Kenapa grafiknya kadang terbalik">
     <p>Cara tercepat mengenali sinyal tanaman adalah melihat jamnya. Lamanya berbeda sampai ribuan kali lipat.</p>
+    <Kenapa slot="tanya" tanya="Kenapa lamanya begitu penting?"><p>Sinyal datang tanpa label. Denyut satu detik cocok dengan potensial aksi, perubahan dua puluh menit tidak. Jam adalah petunjuk pertama yang bisa kamu periksa sendiri.</p></Kenapa>
     <PetaWaktu slot="alat" />
     <Fragment slot="dalam"><div class="alur"><p>Elektroda bisa ditaruh di dalam sel atau di permukaan tanaman. Sinyal yang sama terlihat naik dari dalam, tetapi turun dari luar <Kutip k="zimmermann2016" />. Elektroda permukaan juga menangkap jumlah dari banyak sel sekaligus, jadi ukurannya bukan tegangan membran satu sel.</p><p>Setiap kali membaca grafik sinyal tanaman, tanyakan dulu di mana elektrodanya.</p></div><LuarDalam /></Fragment>
   </Adegan>
 
-  <Adegan id="ambang" latar="bunga" judul="Cari ambangnya">
+  <Adegan id="ambang" latar="bunga" judul="Cari ambangnya" gambar="domino" alt="Jari mendorong kartu domino pertama. Barisan domino berwarna mulai roboh satu per satu.">
     <p>Di dekat rangsang, tegangan naik sedikit demi sedikit. Lalu di satu titik semuanya berubah. Temukan titik itu.</p>
+    <p class="ahli">Aturan ini disebut <i lang="en">all-or-none</i>: di atas ambang, tinggi denyut tidak lagi mengikuti kuatnya rangsang.</p>
+    <Kenapa slot="tanya" tanya="Apa gunanya ambang?"><p>Gangguan kecil jadi diabaikan. Seperti domino: dorongan pelan hanya menggoyang kartunya. Dorongan yang cukup merobohkan semuanya, dan robohnya selalu sama.</p></Kenapa>
     <Ambang slot="alat" />
   </Adegan>
 
-  <Adegan id="rintangan" judul="Rintangan di tengah jalan">
+  <Adegan id="rintangan" judul="Rintangan di tengah jalan" gambar="batang-belah" alt="Potongan batang tanaman. Di permukaannya terlihat lingkaran pembuluh: yang biru mengangkut air, yang kuning mengangkut gula.">
     <p>Dua sinyal dikirim lewat tangkai yang sama. Apa yang terjadi kalau di tengahnya ada jaringan mati?</p>
+    <p class="ahli">Potensial aksi diteruskan oleh membran sel hidup di floem dan parenkim. Potensial variasi mengikuti sesuatu yang dibawa xilem: zat kimia, tekanan, atau gabungannya. Ini masih diperdebatkan.</p>
+    <Kenapa slot="tanya" tanya="Kenapa jaringan mati dijadikan ujian?"><p>Untuk tahu siapa yang sebenarnya berjalan. Kalau sinyal berhenti, ia butuh sel hidup untuk diteruskan. Kalau tetap lewat, ia dibawa sesuatu yang lain, misalnya air di dalam <Arti k="xilem">pembuluh kayu</Arti>.</p></Kenapa>
     <Jalur slot="alat" />
   </Adegan>
 

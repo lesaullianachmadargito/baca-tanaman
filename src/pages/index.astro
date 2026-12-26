@@ -1,6 +1,8 @@
 ---
 import Dasar from '../layouts/Dasar.astro';
 import PutriMalu3D from '../components/beranda/PutriMalu3D.astro';
+import ApaPutriMalu from '../components/beranda/ApaPutriMalu.astro';
+import PilihCara from '../components/beranda/PilihCara.astro';
 import AjakKamera from '../components/beranda/AjakKamera.astro';
 import KartuBab from '../components/KartuBab.astro';
 import Ikon from '../components/Ikon.astro';
@@ -15,9 +17,11 @@ const LAB = [
 ---
 <Dasar judul="Baca Tanaman: sinyal listrik tanaman" deskripsi="Sentuh putri malu 3D, periksa daunmu dengan kamera, dan pelajari sinyal listrik tanaman lewat rekaman asli." halaman="beranda">
   <PutriMalu3D />
+  <ApaPutriMalu />
   <AjakKamera />
   <section class="belajar wadah" id="belajar">
     <div class="kepala-bagian"><h2>Belajar dalam lima perhentian</h2><p class="pengantar">Urut dari satu sel sampai kebun. Boleh juga mulai dari yang paling bikin penasaran.</p></div>
+    <PilihCara />
     <div class="kisi">{BAB.map((_, i) => <KartuBab i={i} besar={i < 2} />)}</div>
   </section>
   <section class="lab wadah">

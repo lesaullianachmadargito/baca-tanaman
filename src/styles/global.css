@@ -65,7 +65,7 @@ table { border-collapse: collapse; }
 figure { margin: 0; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; border-radius: 6px; }
-.gelap :focus-visible, .kaki :focus-visible { outline-color: var(--kuning); }
+.gelap :focus-visible, .kaki :focus-visible, p.ahli :focus-visible, .kotak-arti :focus-visible { outline-color: var(--kuning); }
 ::selection { background: var(--kuning); color: var(--tinta); }
 [hidden] { display: none !important; }
 
@@ -148,6 +148,16 @@ select { min-height: 2.875rem; padding: 0.3rem 0.8rem; border: 0; border-radius:
 .di-warna > .wadah > details.dalam { background: var(--putih); --halaman: var(--putih); }
 .di-warna details.dalam .kertas { background-color: var(--kabut); --kertas: var(--kabut); }
 .di-putih details.dalam .kertas { background-color: var(--putih); --kertas: var(--putih); --timbul: var(--kabut); }
+
+/* Dua kedalaman: .ahli hanya tampil di mode Ahli, .santai hanya di mode Santai */
+html[data-tingkat='santai'] .ahli, html[data-tingkat='ahli'] .santai { display: none; }
+p.ahli { width: fit-content; padding: 0.7rem 1rem; border-radius: 1rem; background: var(--tinta); color: var(--putih); --redup: #bfe0d8; font-size: 1rem; line-height: 1.5; }
+.baru { animation: baru 1800ms var(--gerak); }
+@keyframes baru { 0%, 35% { box-shadow: 0 0 0 5px var(--kuning); } 100% { box-shadow: 0 0 0 5px transparent; } }
+
+/* Istilah yang artinya muncul saat ditekan */
+.arti { all: unset; cursor: pointer; font-weight: inherit; text-decoration: underline dotted 0.13em; text-underline-offset: 0.22em; -webkit-tap-highlight-color: transparent; }
+.arti:hover { background: var(--kuning); color: var(--tinta); } .arti:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 6px; }
 
 /* Data yang baru terbuka setelah menebak */
 .alatnya:has([data-tanya]:not([data-hasil])) .tunggu > * { display: none; }

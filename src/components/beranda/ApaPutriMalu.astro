@@ -1,0 +1,53 @@
+---
+/** Kenapa situs ini dibuka dengan putri malu, dan apa yang terjadi di dalamnya saat daunnya turun. */
+import Arti from '../Arti.astro';
+import Gambar from '../Gambar.astro';
+import Kenapa from '../Kenapa.astro';
+import Kutip from '../Kutip.astro';
+---
+<section class="apa wadah" id="apa-putri-malu" aria-labelledby="apa-judul">
+  <div class="buka">
+    <h2 id="apa-judul">Kenalan dulu dengan putri malu</h2>
+    <div class="alur">
+      <p class="pengantar">Putri malu tumbuh liar di pinggir jalan dan lapangan. Sentuh daunnya, ia menguncup. Yang membuatnya menguncup adalah sinyal listrik.</p>
+      <p class="ahli">Nama ilmiahnya <i>Mimosa pudica</i>. Gerak karena sentuhan ini disebut seismonasti.</p>
+    </div>
+  </div>
+  <ol class="langkah">
+    <li><div class="lukisan sentuh l-bunga"><Gambar n="malu-sentuh" alt="Jari menyentuh satu dari empat anak tangkai daun putri malu. Hanya anak daun di tangkai itu yang menguncup." /></div>
+      <h3>Daun disentuh</h3><p>Sel yang tersentuh menyalakan satu <Arti k="potensialaksi">denyut listrik</Arti>.</p><p class="ahli">Membrannya mengalami depolarisasi: Ca²⁺ masuk, Cl⁻ keluar <Kutip k="klejchova2021" />.</p></li>
+    <li><div class="lukisan l-langit"><Gambar n="malu-jalar" alt="Semua anak daun sudah menguncup. Empat butir kuning berjalan di tangkai menuju batang, menggambarkan denyut listrik." /></div>
+      <h3>Denyutnya menjalar</h3><p>Ia berjalan di tangkai, sejauh 5 sampai 19 mm setiap detik. Daun yang dilewati ikut menutup.</p><p class="ahli">5,5 mm per detik di poros anak daun setelah sentuhan <Kutip k="hagihara2022" />, 1,9 cm per detik di tangkai setelah air es <Kutip k="debakker2023" />.</p></li>
+    <li class="engsel"><div class="lukisan l-kuning" data-engsel="penuh"><Gambar n="engsel-penuh" kelas="penuh" alt="Penampang engsel di pangkal daun. Semua selnya bulat penuh air, dan tangkainya terangkat." /><Gambar n="engsel-kempis" kelas="kempis" alt="Penampang engsel yang sama. Sel di sisi bawah mengempis karena airnya keluar, dan tangkainya turun." />
+        <button class="tombol gelap-t" type="button">Kempiskan</button></div>
+      <h3>Engselnya kempis</h3><p>Di pangkal daun ada <Arti k="pulvinus">engsel</Arti> berisi air. Begitu denyut tiba, sel bawahnya kehilangan air, lalu daun turun.</p><p class="ahli">Sel di sisi bawah pulvinus melepas K⁺ dan Cl⁻. Air menyusul keluar, turgornya hilang <Kutip k="hagihara2020" />.</p></li>
+    <li><div class="lukisan l-tunas"><Gambar n="malu-kulai" alt="Daun putri malu yang sudah terkulai. Tangkainya jatuh ke bawah dan semua anak daunnya merapat." /></div>
+      <h3>Terkulai, lalu bangun lagi</h3><p>Air perlahan masuk kembali ke engselnya. Tangkainya tegak lagi dalam 5 sampai 15 menit.</p><p class="ahli">Anak daunnya lebih cepat, 3 sampai 10 menit. Ion kembali lewat jalur yang lebih lambat, jadi membuka makan waktu jauh lebih lama daripada menutup <Kutip k="kellogg2025" />.</p></li>
+  </ol>
+  <div class="kait">
+    <p class="besar">Tanaman lain juga mengirim sinyal seperti ini, hanya saja diam-diam. Pada putri malu akibatnya kelihatan. Karena itu situs ini dimulai dari sini.</p>
+    <div class="tanya-tanya">
+      <Kenapa tanya="Kenapa air es hanya menguncupkan satu daun?"><p>Air es mengejutkan tanpa merusak. Denyutnya berhenti di pangkal daun, sebelum sampai ke batang.</p><p>Api memicu dua sinyal yang hampir bersamaan: denyut tadi, lalu sinyal luka. Gabungan keduanya cukup kuat untuk menembus batang, jadi daun lain ikut turun <Kutip k="debakker2023" />.</p></Kenapa>
+      <Kenapa tanya="Kenapa ia repot-repot menguncup?"><p>Supaya tidak habis dimakan. Dalam percobaan, putri malu yang tidak bisa bergerak kehilangan daun dua kali lebih banyak karena belalang <Kutip k="hagihara2022" />.</p></Kenapa>
+      <Kenapa tanya="Apakah ia merasa sakit atau malu?"><p>Tidak ada buktinya. Tumbuhan tidak punya saraf maupun otak. Ia menangkap sentuhan dan menanggapinya, tanpa perlu merasakannya <Kutip k="draguhn2020" />.</p></Kenapa>
+    </div>
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-engsel]').forEach((e) => { const b = e.querySelector('button')!; b.addEventListener('click', () => { const k = e.dataset.engsel === 'penuh'; e.dataset.engsel = k ? 'kempis' : 'penuh'; b.textContent = k ? 'Isi lagi' : 'Kempiskan'; }); });
+</script>
+<style>
+  .apa { padding-block: clamp(5rem, 10vw, 8.5rem) clamp(4rem, 9vw, 7.5rem); scroll-margin-top: 0; }
+  .buka { display: grid; gap: 1.1rem 4rem; } .buka h2 { max-width: 13ch; }
+  .langkah { list-style: none; margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; max-width: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 1.25rem; }
+  .langkah li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.6rem; } .langkah h3 { margin-top: 0.9rem; } .langkah p { max-width: 36ch; }
+  .lukisan { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 1; padding: 1.25rem; border-radius: 2rem; background: var(--latar); } .lukisan > :global(img) { grid-area: 1 / 1; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+  /* Lengannya sengaja terpotong tepi kartu, supaya daunnya tampak besar */
+  .sentuh { overflow: hidden; padding-inline: 0.75rem 0; justify-items: start; } .sentuh > :global(img) { width: 118%; max-width: none; }
+  .engsel .lukisan { padding-bottom: 4.5rem; } .engsel .lukisan > :global(img) { transition: opacity 420ms var(--gerak), transform 520ms var(--loncat), visibility 420ms; } [data-engsel='penuh'] > :global(.kempis) { opacity: 0; visibility: hidden; transform: rotate(-9deg); } [data-engsel='kempis'] > :global(.penuh) { opacity: 0; visibility: hidden; transform: rotate(9deg); } .lukisan .tombol { position: absolute; left: 1rem; bottom: 1rem; min-height: 2.875rem; padding: 0.4rem 1.2rem; font-size: 1rem; --tebal: 5px; }
+  .kait { display: grid; gap: 1.75rem 4rem; margin-top: clamp(3rem, 6vw, 5rem); align-items: start; } .besar { font-size: clamp(1.5rem, 2.6vw, 2.125rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; max-width: 26ch; }
+  .tanya-tanya { display: grid; gap: 0.9rem; justify-items: start; }
+  @media (min-width: 62rem) { .buka { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } .kait { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } }
+  @media (max-width: 75rem) { .langkah { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { .langkah { grid-template-columns: minmax(0, 1fr); } .langkah p { max-width: 52ch; } .lukisan { aspect-ratio: 5 / 4; } }
+</style>

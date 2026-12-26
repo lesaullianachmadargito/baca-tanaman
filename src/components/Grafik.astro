@@ -21,9 +21,11 @@ interface Props {
   garisY?: { v: number; teks: string }[];
   tinggi?: string;
   tabel?: boolean;
+  /** Tombol pembuka penjelasan cara membaca grafik. */
+  bantuan?: boolean;
   id?: string;
 }
-const { judul, uraian, jenis, seri: seriAsal, x, y, langkahX, langkahY, waktu = 'detik', satuan = 'mV', desimal = 1, desimalY = 0, labelX = `Waktu (${waktu})`, labelY = `Tegangan (${satuan})`, penanda = [], pita = [], garisY = [], tinggi = 'clamp(13rem, 34vw, 19rem)', tabel = true, id } = Astro.props;
+const { judul, uraian, jenis, seri: seriAsal, x, y, langkahX, langkahY, waktu = 'detik', satuan = 'mV', desimal = 1, desimalY = 0, labelX = `Waktu (${waktu})`, labelY = `Tegangan (${satuan})`, penanda = [], pita = [], garisY = [], tinggi = 'clamp(13rem, 34vw, 19rem)', tabel = true, bantuan = true, id } = Astro.props;
 // Titik di luar rentang sumbu dibuang supaya garis tidak keluar bidang.
 const seri = seriAsal.map((s) => (s.titik.length ? { ...s, titik: potong(s.titik, [Math.max(x[0], s.titik[0][0]), Math.min(x[1], s.titik.at(-1)![0])]) } : s));
 const px = (t: number) => ((t - x[0]) / (x[1] - x[0])) * 100;
@@ -33,7 +35,8 @@ const ty = tanda(y, langkahY);
 const baris = Array.from({ length: 9 }, (_, i) => x[0] + ((x[1] - x[0]) * i) / 8);
 ---
 <figure class:list={['kertas', { simulasi: jenis === 'simulasi' }]} id={id}>
-  <figcaption class="judul">{judul}</figcaption>
+  <figcaption class:list={['judul', { bantuan }]}>{judul}</figcaption>
+  {bantuan && <button class="kunci cara" type="button" popovertarget="cara-baca">Cara baca</button>}
   <grafik-listrik data-x={JSON.stringify(x)} data-y={JSON.stringify(y)} data-waktu={waktu} data-satuan={satuan} data-desimal={desimal} data-desimal-y={desimalY}>
     <div class="legenda">
       {seri.map((s) => <span class={`w-${s.warna}`}><i aria-hidden="true"></i>{s.nama} <b class="angka" data-nilai={s.id} data-nama={s.nama}></b></span>)}
@@ -75,8 +78,9 @@ const baris = Array.from({ length: 9 }, (_, i) => x[0] + ((x[1] - x[0]) * i) / 8
 </figure>
 <script>import '../lib/grafik-elemen';</script>
 <style>
-  figure { display: grid; gap: 1rem; min-width: 0; }
+  figure { position: relative; display: grid; gap: 1rem; min-width: 0; }
   .judul { font-size: 1.25rem; line-height: 1.2; }
+  .bantuan { padding-right: 7.25rem; min-height: 2.6rem; } .cara { position: absolute; top: clamp(0.9rem, 2.2vw, 1.6rem); right: clamp(0.9rem, 2.2vw, 1.6rem); --k: var(--timbul, var(--kabut)); --tebal: 4px; min-height: 2.25rem; padding: 0.25rem 0.8rem; border-radius: 0.8rem; font-size: 0.9375rem; } @supports not selector(:popover-open) { .cara { display: none; } .bantuan { padding-right: 0; } }
   grafik-listrik { display: block; }
   .legenda { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; font-size: 1rem; line-height: 1.4; margin-bottom: 0.6rem; }
   .legenda span { display: inline-flex; align-items: center; gap: 0.5rem; }

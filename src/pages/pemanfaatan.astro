@@ -2,6 +2,7 @@
 import Dasar from '../layouts/Dasar.astro';
 import Kepala from '../components/Kepala.astro';
 import Adegan from '../components/Adegan.astro';
+import Kenapa from '../components/Kenapa.astro';
 import Kutip from '../components/Kutip.astro';
 import Banding from '../components/Banding.astro';
 import Lanjut from '../components/Lanjut.astro';
@@ -15,8 +16,9 @@ import Sejarah from '../components/pemanfaatan/Sejarah.astro';
 <Dasar judul="Buat apa sinyal listrik tanaman, dan batasnya" deskripsi="Apa yang sudah dipakai di rumah kaca, kenapa akurasi tinggi bisa menipu, mitos tentang tanaman, sejarah, dan ide penelitian untuk pelajar." halaman="pemanfaatan" latar="tunas">
   <Kepala bab="pemanfaatan" adegan={[['dipakai', 'Yang sudah dipakai'], ['akurasi', 'Akurasi yang menipu'], ['klaim-tanaman', 'Periksa klaim'], ['sejarah', 'Sejarah'], ['riset', 'Ide penelitian']]}><p>Tahu tanaman haus sebelum layu. Tahu ada hama sebelum terlihat. Mana yang sudah ada, dan mana yang masih cerita?</p></Kepala>
 
-  <Adegan id="dipakai" latar="tunas" judul="Sudah sejauh mana?" dalam="Angka, bukti, dan batasnya satu per satu">
+  <Adegan id="dipakai" latar="tunas" judul="Sudah sejauh mana?" gambar="rumah-kaca" alt="Rumah kaca kecil berisi empat tanaman tomat berbuah merah. Kabel kuning menghubungkan satu batangnya ke alat perekam." dalam="Angka, bukti, dan batasnya satu per satu">
     <p>Makin tinggi tiangnya, makin dekat ke pemakaian sungguhan.</p>
+    <Kenapa slot="tanya" tanya="Kenapa belum dipakai di semua kebun?"><p>Sinyalnya kecil dan mudah tertutup gangguan. Tiap tanaman juga berbeda, jadi model yang pandai di satu tanaman bisa salah di tanaman lain. Bukti di luar laboratorium pun masih sedikit.</p></Kenapa>
     <Tahap slot="alat" />
     <Fragment slot="dalam"><Banding keterangan="Pemanfaatan sinyal listrik tanaman menurut tahap dan buktinya" kolom={['Tahap', 'Buktinya', 'Yang perlu diingat']} baris={[
       ['Rumah kaca tomat', 'Sudah dijual', 'Uji di Belanda melaporkan panen naik 2,4 sampai 15,2%', 'Dilaporkan perusahaannya sendiri, dengan satu talang pembanding. Pemakaian airnya justru naik sampai 13% (HortiDaily 2026)'],
@@ -26,21 +28,21 @@ import Sejarah from '../components/pemanfaatan/Sejarah.astro';
       ['Pemantau udara kota', 'Purwarupa', 'Tanaman ivy menanggapi ozon, dan proyek Eropa membuat simpul sensornya', 'Kadar ozon di laboratorium jauh lebih tinggi dari udara kota (Aust dkk. 2024)'],
       ['Robot dan seni', 'Demonstrasi', 'Sinyal tanaman menggerakkan pot beroda ke arah lampu', 'Menunjukkan bahwa sinyalnya bisa dipakai, bukan bahwa tanaman ingin bergerak (Elowan)'],
     ]} />
-    <p class="asal">Sumber: <Kutip k={['hortidaily2026', 'tran2019', 'najdenovska2021', 'gonzalez2023', 'aust2024', 'watchplant', 'elowan']} /></p></Fragment>
+    <p class="asal">Sumber: <Kutip penuh k={['hortidaily2026', 'tran2019', 'najdenovska2021', 'gonzalez2023', 'aust2024', 'watchplant', 'elowan']} /></p></Fragment>
   </Adegan>
 
   <Adegan id="akurasi" judul="Akurasi 98% yang menipu" dalam="Contoh nyata, dan empat pertanyaan untuk setiap berita akurasi">
-    <p>Kalau tanaman yang sama muncul saat latihan dan ujian, model cukup menghafal. Ganti cara ujinya dan lihat angkanya jatuh.</p>
+    <p>Model di sini berarti program komputer yang belajar menebak dari contoh rekaman. Setelah latihan, tebakannya diuji.</p><p>Kalau tanaman yang sama muncul saat latihan dan ujian, model cukup menghafal. Ganti cara ujinya dan lihat angkanya jatuh.</p>
     <Kebocoran slot="alat" />
     <Fragment slot="dalam"><p>Satu rekaman panjang biasanya dipotong menjadi ratusan potongan pendek, lalu sebagian dipakai melatih model dan sebagian untuk mengujinya. Bila potongannya dibagi acak, tanaman yang sama muncul di kedua sisi. Kamera di situs ini diuji dengan cara yang ketat, dan <a href={tautan('kamera/#model')}>hasilnya dibuka</a>.</p>
     <div class="dua">
-      <Batang judul="Contoh nyata: ivy dan ozon" satuan="%" desimal={1} maks={118} grup={[{ nama: 'Satu makalah, dua angka', isi: [{ nama: 'Disebut di ringkasan', v: 94.6, warna: 'variasi' }, { nama: 'Pada data yang disisihkan sejak awal', v: 77.3, warna: 'tinta' }] }]}><b>Hasil pengukuran</b> dari makalah pracetak <Kutip k="aust2024" />. Penulisnya sendiri menjelaskan selisih ini sebagai model yang terlalu menyesuaikan diri.</Batang>
+      <Batang judul="Contoh nyata: ivy dan ozon" satuan="%" desimal={1} maks={118} grup={[{ nama: 'Satu makalah, dua angka', isi: [{ nama: 'Disebut di ringkasan', v: 94.6, warna: 'variasi' }, { nama: 'Pada data yang disisihkan sejak awal', v: 77, warna: 'tinta' }] }]}><b>Hasil pengukuran</b> dari makalah pracetak <Kutip k="aust2024" />. Penulisnya sendiri menjelaskan selisih ini sebagai model yang terlalu menyesuaikan diri.</Batang>
       <div class="alur"><h3>Empat pertanyaan untuk setiap berita akurasi</h3><ol><li>Berapa tanamannya, bukan berapa potongan rekamannya?</li><li>Apakah tanaman ujinya benar-benar baru?</li><li>Berapa nilai kalau menebak asal-asalan?</li><li>Apakah diulang di tempat atau musim lain?</li></ol></div>
     </div></Fragment>
   </Adegan>
 
   <Adegan id="klaim-tanaman" latar="tunas" judul="Periksa klaimnya">
-    <p>Dari “sinyalnya terekam” sampai “tanaman merasa sakit” ada empat anak tangga. Banyak berita melompat dari yang pertama ke yang terakhir.</p>
+    <p>Sinyal yang terekam belum berarti tanaman merasa sakit. Banyak berita langsung melompat ke kesimpulan itu.</p>
     <Klaim slot="alat" />
   </Adegan>
 
@@ -58,7 +60,7 @@ import Sejarah from '../components/pemanfaatan/Sejarah.astro';
       ['Seperti apa sinyal kakao, pisang, atau singkong?', 'Pencarian untuk situs ini tidak menemukan kajiannya', 'Elektroda permukaan, dua kanal, dan rangsang sentuhan atau es', 'Daun mati dan sentuhan pura-pura di kabel'],
       ['Seberapa turun akurasi pada tanaman baru?', 'Sedikit makalah melaporkan uji pada tanaman yang disisihkan', 'Data terbuka dan laptop', 'Potongan acak melawan tanaman baru, seperti simulasi di atas'],
     ]} />
-    <p class="asal">Sumber: <Kutip k={['debakker2023', 'yudina2023', 'gonzalez2023']} /></p></Fragment>
+    <p class="asal">Sumber: <Kutip penuh k={['debakker2023', 'yudina2023', 'gonzalez2023']} /></p></Fragment>
   </Adegan>
   <Lanjut dari="pemanfaatan" />
 </Dasar>

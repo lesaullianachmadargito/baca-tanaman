@@ -1,5 +1,5 @@
 import { bagianMati, jarakDaun, latarIkut, tandaiDaun, terjauh, type Peta } from './bentuk';
-import { SISI } from './hitung';
+import { gabung, PANDANG, SISI } from './hitung';
 import { baca, KELAS, KONDISI, type Bacaan } from './kondisi';
 import { bentuk, kisaranTiba, lamanya, tiba, type Rangsang } from './sinyal';
 import model from '../../data/model-daun.json';
@@ -23,41 +23,60 @@ export function jalankan(akar: HTMLElement) {
   const siapkan = () => (siap ??= (async () => {
     pekerja ??= new Worker(new URL('./pekerja.ts', import.meta.url), { type: 'module' });
     pekerja.onmessage = ({ data }) => { if ('muat' in data) muat.style.setProperty('--n', String(data.muat)); else { tunggu.get(data.id)?.(data); tunggu.delete(data.id); } };
-    pekerja.onerror = () => { for (const f of tunggu.values()) f({ galat: 'pekerja' }); tunggu.clear(); };
+    pekerja.onerror = () => { for (const f of tunggu.values()) f({ galat: 'pekerja' }); tunggu.clear(); pekerja?.terminate(); pekerja = null; siap = null; };
     muat.hidden = false; try { await kirim({ muat: { dasar: new URL(akar.dataset.dasar!, location.href).href, kelas: KELAS.length, besar: model.besar } }); } catch (e) { siap = null; pekerja?.terminate(); pekerja = null; throw e; } finally { muat.hidden = true; }
   })());
   const tebak = async (sumber: CanvasImageSource) => { k.imageSmoothingQuality = 'high'; k.drawImage(sumber, 0, 0, SISI, SISI); return kirim({ rgba: k.getImageData(0, 0, SISI, SISI).data }) as Promise<{ peluang: Float32Array; pengaruh: Float32Array[]; ms: number }>; };
 
+  // `pilihan` naik setiap kali pengguna memilih sumber gambar, `giliran` setiap kali isi bingkainya berganti. Pekerjaan yang nomornya sudah lewat berhenti sendiri.
+  let pilihan = 0; let giliran = 0;
+  const GAGAL = 'Kamera pintar gagal dimuat. Periksa internetmu, lalu coba lagi.';
+  /** Foto yang sudah diambil dinilai lebih teliti daripada gambar langsung: enam potongan, satu per satu. Hasilnya null kalau fotonya sudah diganti. */
+  const telaah = async (ini: number) => {
+    const awal = performance.now(); const hasil = []; const s = foto.width;
+    for (const [x, y, luas, cermin] of PANDANG) {
+      k.save(); if (cermin) { k.translate(SISI, 0); k.scale(-1, 1); } k.imageSmoothingQuality = 'high'; k.drawImage(foto, x * s, y * s, luas * s, luas * s, 0, 0, SISI, SISI); k.restore();
+      hasil.push((await kirim({ rgba: k.getImageData(0, 0, SISI, SISI).data })) as { peluang: Float32Array; pengaruh: Float32Array[] }); if (ini !== giliran) return null;
+    }
+    q('.rinci').textContent = `Dinilai dari ${hasil.length} potongan foto dalam ${Math.round(performance.now() - awal)} milidetik, di perangkatmu.`; return gabung(hasil);
+  };
+
   // --- Kamera ---
+  let bacaan: Bacaan | null = null; let pengaruh: Float32Array[] = [];
   let aliran: MediaStream | null = null; let arah: 'environment' | 'user' = 'environment'; let rata: Float32Array | null = null;
   const kotak = (s: CanvasImageSource, w: number, h: number) => { const m = Math.min(w, h); g.save(); if (s === video && arah === 'user') { g.translate(foto.width, 0); g.scale(-1, 1); } g.imageSmoothingQuality = 'high'; g.drawImage(s, (w - m) / 2, (h - m) / 2, m, m, 0, 0, foto.width, foto.height); g.restore(); };
   const tulisRana = (t: string, aksi: string) => { rana.querySelector('.tulisan')!.textContent = t; rana.dataset.aksi = aksi; };
   const kabar = (t: string) => { chip.textContent = t; chip.hidden = !t; };
   const berhenti = () => { aliran?.getTracks().forEach((t) => t.stop()); aliran = null; video.hidden = true; delete akar.dataset.langsung; balik.disabled = true; };
   async function nyala() {
-    berhenti(); kabar('');
-    try { aliran = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arah, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false }); }
-    catch (e) { kabar((e as Error).name === 'NotAllowedError' ? 'Izin kamera ditolak. Kamu masih bisa memilih foto.' : 'Kamera tidak ditemukan. Pilih foto saja.'); return; }
-    video.srcObject = aliran; video.hidden = false; await video.play(); akar.dataset.langsung = ''; akar.toggleAttribute('data-depan', arah === 'user'); delete akar.dataset.ada; bersih(); pilihCara('kondisi'); balik.disabled = false; tulisRana('Ambil foto', 'ambil'); q('.sesudah').hidden = true; q('.awal').hidden = false;
-    try { await siapkan(); } catch { kabar('Kamera pintar gagal dimuat. Periksa internetmu, lalu coba lagi.'); return; }
-    rata = null; const ini = aliran;
-    while (ini && ini === aliran) {
-      if (!document.hidden && video.videoWidth) { kotak(video, video.videoWidth, video.videoHeight); const { peluang } = await tebak(foto); if (ini !== aliran) return; rata = rata ? rata.map((v, i) => v * 0.6 + peluang[i] * 0.4) : peluang; const b = baca(rata, model.batas); kabar(b.kelas === 'bukan' ? 'Cari satu daun' : b.yakin === 'rendah' ? 'Dekatkan dan tahan sebentar' : `Mungkin: ${KONDISI[b.kelas].nama.toLowerCase()}`); }
+    const pilih = ++pilihan; berhenti(); kabar(''); let ini: MediaStream;
+    try { ini = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arah, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false }); }
+    catch (e) { if (pilih === pilihan) kabar((e as Error).name === 'NotAllowedError' ? 'Izin kamera ditolak. Kamu masih bisa memilih foto.' : 'Kamera tidak ditemukan. Pilih foto saja.'); return; }
+    if (pilih !== pilihan) { ini.getTracks().forEach((t) => t.stop()); return; }
+    aliran = ini; giliran++; video.srcObject = ini; video.hidden = false; try { await video.play(); } catch {} if (ini !== aliran) return;
+    bacaan = null; akar.dataset.langsung = ''; akar.toggleAttribute('data-depan', arah === 'user'); delete akar.dataset.ada; bersih(); pilihCara('kondisi'); balik.disabled = false; tulisRana('Ambil foto', 'ambil'); q('.sesudah').hidden = true; q('.awal').hidden = false;
+    try { await siapkan(); } catch { if (ini === aliran) kabar(GAGAL); return; }
+    rata = null;
+    while (ini === aliran) {
+      if (!document.hidden && video.videoWidth) { kotak(video, video.videoWidth, video.videoHeight); let peluang: Float32Array; try { ({ peluang } = await tebak(foto)); } catch { if (ini === aliran) kabar(GAGAL); return; } if (ini !== aliran) return; rata = rata ? rata.map((v, i) => v * 0.6 + peluang[i] * 0.4) : peluang; const b = baca(rata, model.batas); kabar(b.kelas === 'bukan' ? 'Cari satu daun' : b.yakin === 'rendah' ? 'Dekatkan dan tahan sebentar' : `Mungkin: ${KONDISI[b.kelas].nama.toLowerCase()}`); }
       await new Promise((r) => setTimeout(r, 220));
     }
   }
   async function pakai(sumber: CanvasImageSource, w: number, h: number) {
-    kotak(sumber, w, h); berhenti(); akar.dataset.ada = ''; bersih(); kabar(''); tulisRana('Kamera lagi', 'mulai'); peka.drawImage(foto, 0, 0, N, N); piksel = peka.getImageData(0, 0, N, N);
-    try { await siapkan(); const h = await tebak(foto); tampil(baca(h.peluang, model.batas), h.pengaruh); } catch { kabar('Kamera pintar gagal dimuat. Periksa internetmu, lalu coba lagi.'); }
+    const ini = ++giliran; kotak(sumber, w, h); berhenti(); akar.dataset.ada = ''; bersih(); bacaan = null; pilihCara('kondisi'); q('.sesudah').hidden = true; q('.awal').hidden = false; kabar(''); tulisRana('Kamera lagi', 'mulai'); peka.drawImage(foto, 0, 0, N, N); piksel = peka.getImageData(0, 0, N, N);
+    try { await siapkan(); if (ini !== giliran) return; kabar(`Menilai ${PANDANG.length} bagian foto`); const h = await telaah(ini); if (!h) return; kabar(''); tampil(baca(h.peluang, model.batas), h.pengaruh); } catch { if (ini === giliran) kabar(GAGAL); }
   }
-  async function berkas(f: Blob) { try { const b = await createImageBitmap(f, { imageOrientation: 'from-image' }); await pakai(b, b.width, b.height); } catch { kabar('Berkas itu tidak bisa dibuka sebagai foto.'); } }
+  async function berkas(f: Blob, pilih: number) {
+    let b: ImageBitmap; try { b = await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch { if (pilih === pilihan) kabar('Berkas itu tidak bisa dibuka sebagai foto.'); return; }
+    // Fotonya sudah tersalin ke bingkai begitu `pakai` dipanggil, jadi aslinya langsung dilepas
+    const selesai = pilih === pilihan ? pakai(b, b.width, b.height) : null; b.close(); await selesai;
+  }
 
   // --- Kondisi ---
-  let bacaan: Bacaan | null = null; let pengaruh: Float32Array[] = [];
   function tampil(b: Bacaan, p: Float32Array[]) {
     bacaan = b; pengaruh = p; const t = KONDISI[b.kelas]; const [n, kata] = YAKIN[b.yakin]; q('.awal').hidden = true; q('.sesudah').hidden = false;
     const ragu = b.yakin === 'rendah' && b.kelas !== 'bukan'; q('.nama-kondisi').textContent = ragu ? 'Belum bisa dipastikan' : t.nama; q('.yakin').dataset.n = String(n); q('.yakin b').textContent = kata;
-    q('.arti').textContent = ragu ? `Tebakan terdekatnya: ${t.nama.toLowerCase()}. Potret lebih dekat, dengan cahaya rata dan satu daun saja.` : t.isi; q('.cek span').textContent = t.cek; q('[data-aksi=ke-sinyal]').hidden = q('[data-aksi=sorot]').hidden = b.kelas === 'bukan';
+    q('.makna').textContent = ragu ? `Tebakan terdekatnya: ${t.nama.toLowerCase()}. Potret lebih dekat, dengan cahaya rata dan satu daun saja.` : t.isi; q('.cek span').textContent = t.cek; q('[data-aksi=ke-sinyal]').hidden = q('[data-aksi=sorot]').hidden = b.kelas === 'bukan';
     q('.batang').replaceChildren(...b.urut.map(({ kelas, peluang }) => { const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = KONDISI[kelas].nama; const i = document.createElement('i'); i.style.setProperty('--p', String(peluang)); const c = document.createElement('span'); c.textContent = `${Math.round(peluang * 100)}%`; li.append(a, i, c); return li; }));
     if (innerWidth < 992) q('.sesudah').scrollIntoView({ block: 'nearest', behavior: tenang.matches ? 'auto' : 'smooth' });
   }
@@ -102,9 +121,9 @@ export function jalankan(akar: HTMLElement) {
   }
 
   // --- Kendali ---
-  const AKSI: Record<string, () => void> = { mulai: () => nyala(), ambil: () => pakai(video, video.videoWidth, video.videoHeight), balik: () => { arah = arah === 'user' ? 'environment' : 'user'; nyala(); }, 'ke-sinyal': () => { pilihCara('sinyal'); keFoto(); }, sorot: () => { sorot(!akar.hasAttribute('data-sorot')); if (akar.hasAttribute('data-sorot')) keFoto(); }, ulang: () => { putar(); keFoto(); } };
-  akar.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-aksi],[data-foto]'); if (!b) return; if (b.dataset.foto) { q<HTMLInputElement>('[name=panjang]').value = b.dataset.panjang!; tulisPanjang(); fetch(b.dataset.foto).then((x) => x.blob()).then(berkas); } else AKSI[b.dataset.aksi!]?.(); });
-  q<HTMLInputElement>('input[type=file]').addEventListener('change', (e) => { const m = e.target as HTMLInputElement; if (m.files?.[0]) berkas(m.files[0]); m.value = ''; });
+  const AKSI: Record<string, () => void> = { mulai: () => nyala(), ambil: () => { pilihan++; pakai(video, video.videoWidth, video.videoHeight); }, balik: () => { arah = arah === 'user' ? 'environment' : 'user'; nyala(); }, 'ke-sinyal': () => { pilihCara('sinyal'); keFoto(); }, sorot: () => { sorot(!akar.hasAttribute('data-sorot')); if (akar.hasAttribute('data-sorot')) keFoto(); }, ulang: () => { putar(); keFoto(); } };
+  akar.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-aksi],[data-foto]'); if (!b) return; if (b.dataset.foto) { q<HTMLInputElement>('[name=panjang]').value = b.dataset.panjang!; tulisPanjang(); const pilih = ++pilihan; fetch(b.dataset.foto).then((x) => { if (!x.ok) throw new Error(String(x.status)); return x.blob(); }).then((x) => berkas(x, pilih), () => { if (pilih === pilihan) kabar('Foto contoh gagal dimuat. Periksa internetmu, lalu coba lagi.'); }); } else AKSI[b.dataset.aksi!]?.(); });
+  q<HTMLInputElement>('input[type=file]').addEventListener('change', (e) => { const m = e.target as HTMLInputElement; if (m.files?.[0]) berkas(m.files[0], ++pilihan); m.value = ''; });
   const tulisPanjang = () => { q<HTMLOutputElement>('.geseran output').textContent = `${q<HTMLInputElement>('[name=panjang]').value} cm`; };
   q('[name=panjang]').addEventListener('input', () => { tulisPanjang(); if (mulai >= 0) putar(); });
   akar.addEventListener('change', (e) => { const m = e.target as HTMLInputElement; if (m.name === 'cara') pilihCara(m.value as 'kondisi'); if (m.name === 'rangsang-foto') { r = m.value as Rangsang; akar.dataset.rangsang = r; q('.s-es').hidden = r !== 'es'; q('.s-luka').hidden = r !== 'luka'; hitung(); keFoto(); } });

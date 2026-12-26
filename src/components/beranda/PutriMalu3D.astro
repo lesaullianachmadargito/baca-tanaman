@@ -28,7 +28,7 @@ const BARIS = ['Tanaman', 'punya', 'listrik'];
           <div class="lajur"><span>{k === 'E1' ? 'Di tangkai' : 'Di batang'}</span>
             <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="dasar" d="M0 96H1000" /><path class="es" pathLength="1" d={siap('mimosa-es', k, 7.4)} /><path class="api" pathLength="1" d={siap('mimosa-api', k, 0.4)} /></svg></div>
         ))}
-        <p class="asal">Garisnya <b>rekaman asli</b> dari <a href={SUMBER.debakker2023.url}>de Bakker dan Coronel 2023</a>. Gerak 3D-nya gambaran, dan dipercepat.</p>
+        <p class="asal">Garis turun berarti sinyal sedang lewat di sana. <b>Rekaman asli</b> dari <a href={SUMBER.debakker2023.url}>de Bakker dan Coronel 2023</a>. Gerak 3D-nya ilustrasi yang dipercepat.</p>
       </div>
     </div>
   </div>
@@ -44,7 +44,7 @@ const BARIS = ['Tanaman', 'punya', 'listrik'];
   let jenis: Jenis = 'sentuh';
   const HASIL = {
     sentuh: 'Hanya daun itu yang terkulai. Sinyalnya berhenti sebelum batang. Namanya potensial aksi.',
-    api: 'Semua daun terkulai. Sinyalnya tembus ke batang. Ini sinyal luka, namanya potensial variasi.',
+    api: 'Semua daun terkulai. Denyut listrik dan sinyal luka datang hampir bersamaan, lalu gabungannya tembus ke batang.',
   };
   const mulai = async () => {
     const [{ Panggung }, { Mimosa }] = await Promise.all([import('../../lib/tiga/panggung'), import('../../lib/tiga/mimosa')]);

@@ -2,10 +2,12 @@
 import Dasar from '../layouts/Dasar.astro';
 import Alat from '../components/kamera/Alat.astro';
 import Ketepatan from '../components/kamera/Ketepatan.astro';
+import EmpatJawaban from '../components/kamera/EmpatJawaban.astro';
 import DuluMana from '../components/kamera/DuluMana.astro';
 ---
 <Dasar judul="Kamera daun: tebak kondisi dan jalan sinyalnya" deskripsi="Arahkan kamera ke daun, dapatkan tebakan kondisinya, lalu lihat perkiraan jalannya sinyal listrik di daun itu. Semua diolah di perangkatmu." halaman="kamera" latar="kuning">
   <section class="panggung l-kuning pentas"><div class="wadah"><Alat /></div></section>
+  <EmpatJawaban />
   <DuluMana />
   <Ketepatan />
 </Dasar>

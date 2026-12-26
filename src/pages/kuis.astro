@@ -1,11 +1,12 @@
 ---
 import Dasar from '../layouts/Dasar.astro';
 import Adegan from '../components/Adegan.astro';
+import Gambar from '../components/Gambar.astro';
 import Tanya from '../components/Tanya.astro';
 import TebakSinyal from '../components/latihan/TebakSinyal.astro';
 ---
 <Dasar judul="Kuis: tebak sinyalnya" deskripsi="Tebak jenis sinyal dari tujuh rekaman asli, lalu uji pemahamanmu dengan empat soal." halaman="kuis" latar="jingga">
-  <section class="panggung di-warna l-jingga buka"><div class="wadah"><h1>Tebak sinyalnya</h1><p class="pengantar">Tujuh rekaman tanpa nama. Kamu hanya punya bentuk garis, jam, dan letak elektrodanya, sama seperti peneliti saat pertama membuka data.</p><TebakSinyal /></div></section>
+  <section class="panggung di-warna l-jingga buka"><div class="wadah"><div class="judul-kuis"><div class="alur"><h1>Tebak sinyalnya</h1><p class="pengantar">Tujuh rekaman tanpa nama. Kamu hanya punya bentuk garis, jam, dan letak elektrodanya, sama seperti peneliti saat pertama membuka data.</p><p class="ahli">Mode Ahli: tanpa petunjuk.</p></div><Gambar n="kaca-pembesar" alt="Kaca pembesar di atas selembar daun. Di dalam kacanya terlihat garis denyut kuning." segera /></div><TebakSinyal /></div></section>
   <Adegan id="paham" judul="Empat soal lagi"><p>Masing-masing dari bab yang berbeda. Tidak ada nilai, dan setiap jawaban diberi penjelasan.</p><div slot="alat" class="soal">
     <Tanya nama="l1" soal="Dari mana tenaga yang membuat bagian dalam sel tanaman negatif?" pilihan={[
       { teks: 'Dari pompa yang mendorong H⁺ keluar', benar: true, balasan: 'Pompa itu memakai ATP. Kalau tenaganya habis, tegangan selnya ikut menyusut.' },
@@ -30,5 +31,5 @@ import TebakSinyal from '../components/latihan/TebakSinyal.astro';
   </div></Adegan>
 </Dasar>
 <style>
-  .buka { margin-top: calc(var(--kepala) * -1); padding-block: calc(var(--kepala) + 2rem) clamp(3.5rem, 7vw, 6rem); } .buka .wadah { display: grid; gap: 1.75rem; } .pengantar { max-width: 46ch; } .soal { display: grid; gap: 3.5rem; }
+  .buka { margin-top: calc(var(--kepala) * -1); padding-block: calc(var(--kepala) + 2rem) clamp(3.5rem, 7vw, 6rem); } .buka .wadah { display: grid; gap: 1.75rem; } .pengantar { max-width: 46ch; } .soal { display: grid; gap: 3.5rem; } .judul-kuis { display: grid; gap: 1rem 3rem; } .judul-kuis > :global(img) { width: 100%; height: auto; max-height: 20rem; object-fit: contain; } @media (min-width: 52rem) { .judul-kuis { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; } } @media (max-width: 52rem) { .judul-kuis > :global(img) { max-height: 12rem; object-position: left; } }
 </style>

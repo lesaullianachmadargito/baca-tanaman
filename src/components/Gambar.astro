@@ -1,0 +1,10 @@
+---
+/** Gambar render atau lukisan dari src/data/gambar.json, dengan ukuran yang sudah diketahui supaya halaman tidak bergeser. */
+import daftar from '../data/gambar.json';
+import { tautan } from '../lib/sumber';
+export type NamaGambar = keyof typeof daftar;
+interface Props { n: NamaGambar; alt: string; kelas?: string; segera?: boolean }
+const { n, alt, kelas, segera = false } = Astro.props;
+const [w, h] = daftar[n];
+---
+<img class={kelas} src={tautan(`gambar/render/${n}.webp`)} width={w} height={h} alt={alt} loading={segera ? 'eager' : 'lazy'} decoding="async" />
