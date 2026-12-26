@@ -22,7 +22,7 @@ function letakHalaman() {
   }
   return { x: 0, y: 0 };
 }
-let soket; let id = 0; const janji = new Map(); const galat = [];
+const lama = []; let soket; let id = 0; const janji = new Map(); const galat = [];
 async function sambung() {
   soket?.close(); janji.clear();
   const pid = await sampai('proses aplikasi hidup', () => sh('pidof', ID)); if (!pid) throw new Error('aplikasi tidak jalan'); adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid.split(' ')[0]}`);
@@ -37,7 +37,11 @@ const ada = (s) => js(`(() => { const e = [...document.querySelectorAll(${JSON.s
 /** Mengetuk elemen lewat Android. Gagal kalau elemennya tertutup sesuatu, karena jari orang juga akan gagal. */
 async function ketuk(s, teks) {
   const t = await sampai(`ada ${teks ?? s}`, () => js(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(s)})].find((e) => e.getClientRects().length && (!${JSON.stringify(teks ?? '')} || e.textContent.includes(${JSON.stringify(teks ?? '')}))); if (!e) return null; const k0 = e.getBoundingClientRect(); if (k0.top < 60 || k0.bottom > innerHeight - 110) e.scrollIntoView({ block: 'center' }); const k = e.getBoundingClientRect(); const x = k.left + k.width / 2, y = k.top + k.height / 2; const kena = document.elementFromPoint(x, y); return { x: x * devicePixelRatio, y: y * devicePixelRatio, bebas: !!kena && (e.contains(kena) || kena.contains(e) || kena.closest('label') === e) , oleh: kena?.outerHTML?.slice(0, 90) }; })()`));
-  if (!t) return false; if (!t.bebas) cek(`${teks ?? s} tidak tertutup`, false, t.oleh); sh('input', 'tap', Math.round(t.x + geser.x), Math.round(t.y + geser.y)); await tunggu(450); return true;
+  if (!t) return false; if (!t.bebas) cek(`${teks ?? s} tidak tertutup`, false, t.oleh);
+  if (!diDepan()) { cek(`aplikasi di depan saat mengetuk ${teks ?? s}`, false); sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(2500); }
+  // Android tiruan di Actions tidak punya GPU, jadi ketukan bisa baru sampai beberapa detik kemudian. Tunggu sampai halaman benar-benar menerimanya.
+  await js("(window.__ketuk = 0, addEventListener('click', () => { window.__ketuk = 1; }, { capture: true, once: true }), 1)"); const mulai = Date.now(); sh('input', 'tap', Math.round(t.x + geser.x), Math.round(t.y + geser.y));
+  let sampaiKah = false; while (!sampaiKah && Date.now() - mulai < 20000) { await tunggu(120); sampaiKah = await js('window.__ketuk !== 0').catch(() => false); } if (!sampaiKah) cek(`ketukan sampai ke ${teks ?? s}`, false); lama.push(Date.now() - mulai); await tunggu(450); return sampaiKah;
 }
 const kembali = async () => { sh('input', 'keyevent', '4'); await tunggu(900); };
 const layar = () => js('location.pathname'); const langkah = () => js("document.querySelector('.langkah.kini')?.id ?? null"); const diDepan = () => /ResumedActivity[^\n]*id\.bacatanaman\.app/.test(sh('dumpsys', 'activity', 'activities'));
@@ -47,6 +51,8 @@ const ketukSistem = async (pola) => { const m = await sampai(`tombol sistem ${po
 
 const api = sh('getprop', 'ro.build.version.sdk'); console.log(`Android API ${api}, WebView ${sh('dumpsys', 'package', 'com.google.android.webview').match(/versionName=(\S+)/)?.[1] ?? sh('dumpsys', 'package', 'com.android.webview').match(/versionName=(\S+)/)?.[1]}`);
 for (const k of ['window_animation_scale', 'transition_animation_scale']) sh('settings', 'put', 'global', k, '0'); adb('logcat', '-c'); adb('install', '-r', apk);
+// Ukuran layar HP murah. Tanpa GPU, layar penuh Pixel 6 terlalu berat digambar.
+if (cara !== 'lama') { sh('wm', 'size', '720x1600'); sh('wm', 'density', '280'); }
 // Sesaat sesudah menyala, Android masih sibuk sendiri dan semua aplikasi terasa macet
 await tunggu(25000);
 if (cara === 'lama') {
@@ -94,5 +100,7 @@ try {
   await js("(localStorage.setItem('tingkat', 'santai'), localStorage.removeItem('langkah'), location.href = '/belajar/listrik.html', 1)"); await tunggu(1800); const jejak = []; for (let i = 0; i < 20; i++) { const l = await langkah(); jejak.push(l); if (l === 'rangkum') break; if ((await js("document.querySelector('.langkah.kini').dataset.jenis")) === 'tebak') { await js("(document.querySelector('.langkah.kini [data-benar], .langkah.kini input[type=radio]')?.click(), 1)"); await tunggu(400); } await ketuk('.ke-depan'); await tunggu(350); } console.log('  jejak:', jejak.join(' > ')); await tunggu(1200); cek('pelajaran tamat dengan ketukan', jejak.at(-1) === 'rangkum', jejak); potret('rangkuman');
 } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); potret('berhenti-di-sini'); }
 const log = adb('logcat', '-d').toString(); fs.writeFileSync(path.join(folder, 'logcat.txt'), log.split('\n').filter((b) => /bacatanaman|Capacitor|chromium|AndroidRuntime|FATAL/.test(b)).slice(-1500).join('\n'));
-cek('tidak pernah mogok', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman/.test(log)); cek('tidak ada galat halaman', !galat.length, [...new Set(galat)].slice(0, 8)); soket?.close();
+cek('tidak pernah mogok', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman/.test(log)); console.log(`  ketukan sampai dalam ${lama.sort((a, b) => a - b)[lama.length >> 1]} ms (tengah), ${lama.at(-1)} ms (terlama)`);
+// Animasi pindah layar boleh batal. Layarnya tetap pindah.
+const sungguhan = galat.filter((g) => !/Transition was (skipped|aborted)/.test(g)); cek('tidak ada galat halaman', !sungguhan.length, [...new Set(sungguhan)].slice(0, 8)); soket?.close();
 console.log(`\n${lolos.length} lolos, ${meleset.length} meleset${meleset.length ? ': ' + meleset.join('; ') : ''}`); process.exit(meleset.length ? 1 : 0);

@@ -1,0 +1,61 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import Gambar from '../components/Gambar.astro';
+import Ikon from '../components/Ikon.astro';
+import Kenapa from '../components/Kenapa.astro';
+import paket from '../../aplikasi/package.json';
+import { APK, REPO, tautan } from '../lib/sumber';
+const LAYAR = [
+  { n: 'beranda', alt: 'Beranda aplikasi: putri malu 3D di atas sulur dengan daun-daun pelajaran.' },
+  { n: 'pelajaran', alt: 'Satu langkah pelajaran di aplikasi, dengan tombol Lanjut di bawah.' },
+  { n: 'kamera', alt: 'Hasil kamera di aplikasi: foto daun dengan tebakan kondisinya.' },
+];
+const BEDA = [
+  { g: 'hp-getar', alt: 'HP yang bergetar, dengan garis sinyal di layarnya.', judul: 'Rasakan sinyalnya', isi: 'Rekaman asli diubah menjadi getaran HP. Getaran itu terjemahan, bukan yang dirasakan tanaman.' },
+  { g: 'jurnal', alt: 'Buku jurnal dengan foto-foto daun.', judul: 'Jurnal daun', isi: 'Potret daun yang sama beberapa hari sekali, lalu bandingkan perubahannya.' },
+  { g: 'daun-tunas', alt: 'Satu daun hijau.', judul: 'Selangkah demi selangkah', isi: 'Tujuh pelajaran pendek. Setiap yang selesai membuka satu daun di sulurmu.' },
+] as const;
+---
+<Dasar judul="Aplikasi Android Baca Tanaman" deskripsi="Unduh aplikasi Baca Tanaman untuk HP Android. Gratis, bekerja tanpa internet, dan fotomu tidak keluar dari HP." halaman="aplikasi" latar="tunas">
+  <section class="buka panggung l-tunas">
+    <div class="wadah">
+      <div class="alur">
+        <h1><span>Baca Tanaman</span> di HP-mu</h1>
+        <p class="pengantar">Pelajaran, kamera daun, dan lab yang sama, disusun ulang untuk satu tangan. Semuanya bekerja tanpa internet, jadi bisa dibawa ke kebun.</p>
+        <a class="tombol gelap-t" href={APK}><Ikon n="unggah" />Unduh untuk Android</a>
+        <p class="kecil">Versi {paket.version}, sekitar 9 MB. Gratis, tanpa iklan, tanpa akun. Perlu Android 7 atau lebih baru.</p>
+      </div>
+      <div class="hp-hp">{LAYAR.map((l) => <div class="hp"><img src={tautan(`gambar/aplikasi/${l.n}.webp`)} width="540" height="1200" alt={l.alt} /></div>)}</div>
+    </div>
+  </section>
+  <section class="beda wadah" aria-labelledby="beda-judul">
+    <h2 id="beda-judul">Yang hanya ada di aplikasi</h2>
+    <div class="tiga">{BEDA.map((b) => <div><Gambar n={b.g} alt={b.alt} /><h3>{b.judul}</h3><p>{b.isi}</p></div>)}</div>
+  </section>
+  <section class="pasang panggung l-kuning" id="pasang" aria-labelledby="pasang-judul">
+    <div class="wadah">
+      <div class="alur"><h2 id="pasang-judul">Cara memasang</h2><p class="pengantar">Aplikasinya belum ada di Play Store, jadi dipasang dari berkas APK.</p></div>
+      <div class="alur">
+        <ol>
+          <li><b>Unduh berkasnya</b> dengan tombol di atas, langsung dari HP Android. Kalau peramban bertanya soal jenis berkas ini, pilih tetap unduh.</li>
+          <li><b>Buka berkas yang terunduh.</b> Android akan meminta izin memasang aplikasi dari peramban. Nyalakan izinnya, lalu kembali.</li>
+          <li><b>Ketuk Instal.</b> Kalau Play Protect bertanya, buka rinciannya, lalu pilih tetap instal.</li>
+        </ol>
+        <Kenapa tanya="Kenapa Android memperingatkan saya?"><p>Android memperingatkan setiap aplikasi dari luar Play Store, apa pun isinya. Hati-hati itu wajar. Kodenya terbuka di <a href={`${REPO}/tree/main/aplikasi`}>GitHub</a>, dan aplikasinya hanya meminta izin kamera dan getar. Izin internet tidak ada, jadi foto tidak bisa dikirim ke mana pun.</p></Kenapa>
+        <Kenapa tanya="HP saya menolak memasangnya. Kenapa?"><p>Mulai 2027, Google bertahap membatasi aplikasi dari pembuat yang belum mendaftarkan identitasnya. Aplikasi ini belum terdaftar.</p><p>Kalau HP-mu sudah menerapkannya, Google menyediakan jalan resmi yang cukup dilakukan sekali: nyalakan Opsi developer, izinkan aplikasi dari developer yang belum diverifikasi, mulai ulang HP, lalu tunggu satu hari. <a href="https://developer.android.com/developer-verification/guides/faq">Penjelasan Google</a>, berbahasa Inggris.</p><p>Jangan lakukan ini kalau ada orang yang menyuruhmu lewat telepon atau pesan. Masa tunggunya dibuat untuk mencegah penipuan. Situs ini tetap bisa dipakai tanpa memasang apa pun.</p></Kenapa>
+        <Kenapa tanya="Bisa di iPhone?"><p>Belum. Di iPhone, pakai situs ini lewat Safari. Pelajaran, kamera, dan labnya sama.</p></Kenapa>
+      </div>
+    </div>
+  </section>
+</Dasar>
+<style>
+  .buka { margin-top: calc(var(--kepala) * -1); padding-top: calc(var(--kepala) + 2.5rem); overflow: clip; }
+  .buka .wadah { display: grid; gap: 3rem; align-items: center; } .buka h1 { font-size: clamp(2.4rem, 5vw, 4.75rem); } .buka h1 span { white-space: nowrap; } .buka .tombol { margin-top: 1.75rem; } .buka .tombol :global(.ikon) { rotate: 180deg; }
+  .hp-hp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.6rem, 1.6vw, 1.25rem); align-items: end; }
+  .hp { padding: clamp(4px, 0.6vw, 8px); padding-bottom: 0; border-radius: clamp(1rem, 2.4vw, 2rem) clamp(1rem, 2.4vw, 2rem) 0 0; background: var(--tinta); overflow: hidden; } .hp img { width: 100%; height: auto; aspect-ratio: 9 / 17; object-fit: cover; object-position: top; border-radius: clamp(0.75rem, 2vw, 1.6rem) clamp(0.75rem, 2vw, 1.6rem) 0 0; } .hp:nth-child(2) img { aspect-ratio: 9 / 18.5; }
+  .beda { padding-block: clamp(4rem, 8vw, 7rem); } .tiga { display: grid; gap: 3rem 2.5rem; margin-top: 3rem; } .tiga > div { display: grid; align-content: start; gap: 0.6rem; } .tiga :global(img) { width: 100%; height: 13rem; object-fit: contain; object-position: left bottom; margin-bottom: 0.75rem; }
+  .pasang { padding-block: clamp(4rem, 8vw, 7rem); } .pasang .wadah { display: grid; gap: 2rem 4rem; }
+  .pasang ol { margin: 0 0 2rem; padding: 0; list-style: none; counter-reset: langkah; display: grid; gap: 1.5rem; } .pasang li { counter-increment: langkah; display: block; position: relative; padding-left: 3.5rem; } .pasang li::before { content: counter(langkah); position: absolute; left: 0; top: -0.1rem; font-weight: 800; font-stretch: 120%; font-size: 2.25rem; line-height: 1; letter-spacing: -0.05em; }
+  .pasang :global(.kenapa) { --kt-kenapa: var(--latar-tua); }
+  @media (min-width: 52rem) { .buka .wadah { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .buka .alur { padding-bottom: 4rem; } .hp-hp { align-self: end; } .tiga { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pasang .wadah { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } }
+</style>

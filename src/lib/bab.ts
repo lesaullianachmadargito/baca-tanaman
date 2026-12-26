@@ -7,4 +7,4 @@ export const BAB = [
   { slug: 'pemanfaatan', nama: 'Manfaat', judul: 'Lalu, buat apa?', isi: 'Yang sudah dipakai di rumah kaca, dan yang masih klaim.', gambar: 'tomat', latar: 'tunas', menit: 7, l: 617, t: 605 },
 ] as const;
 export type SlugBab = (typeof BAB)[number]['slug'];
-export type Halaman = 'beranda' | 'kamera' | 'lab' | 'kuis' | 'pustaka' | SlugBab;
+export type Halaman = 'beranda' | 'kamera' | 'lab' | 'kuis' | 'pustaka' | 'aplikasi' | SlugBab;

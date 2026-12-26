@@ -2,6 +2,8 @@
 import fs from 'node:fs'; import path from 'node:path';
 const akar = path.resolve(import.meta.dirname, '../dist'); const salah = [];
 const semua = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? semua(path.join(d, e.name)) : [path.join(d, e.name)]));
+// Gambar yang hanya dipakai situs tidak perlu ikut ke dalam APK
+for (const n of ['gambar/aplikasi', 'gambar/sampul.jpg']) fs.rmSync(path.join(akar, n), { recursive: true, force: true });
 const berkas = semua(akar); const halaman = new Map(berkas.filter((f) => f.endsWith('.html')).map((f) => ['/' + path.relative(akar, f).replaceAll('\\', '/'), fs.readFileSync(f, 'utf8')]));
 const luar = new Set();
 for (const [nama, isi] of halaman) {

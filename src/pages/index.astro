@@ -7,6 +7,7 @@ import AjakKamera from '../components/beranda/AjakKamera.astro';
 import KartuBab from '../components/KartuBab.astro';
 import Ikon from '../components/Ikon.astro';
 import { BAB } from '../lib/bab';
+import Gambar from '../components/Gambar.astro';
 import { tautan } from '../lib/sumber';
 const LAB = [
   { ke: 'lab/#kecepatan', ikon: 'putar', nama: 'Ukur kecepatan sinyal', isi: 'Rekam putri malu dengan HP, dapat angka mm per detik.', latar: 'langit' },
@@ -28,6 +29,9 @@ const LAB = [
     <div class="kepala-bagian"><h2>Mainkan sendiri</h2></div>
     <div class="baris">{LAB.map((l) => <a class={`mainan l-${l.latar}`} href={tautan(l.ke)}><span class="ikon-besar"><Ikon n={l.ikon} u={34} /></span><span class="judul">{l.nama}</span><span>{l.isi}</span></a>)}</div>
   </section>
+  <section class="bawa panggung l-tunas" aria-labelledby="bawa-judul">
+    <div class="wadah"><div class="alur"><h2 id="bawa-judul">Bawa ke kebun, tanpa internet</h2><p class="pengantar">Di aplikasi Android, rekaman sinyalnya bisa dirasakan sebagai getaran, dan foto daunmu tersimpan di jurnal.</p><a class="tombol gelap-t" href={tautan('aplikasi/')}>Lihat aplikasinya<Ikon n="maju" /></a></div><Gambar n="hp-getar" alt="HP yang bergetar, dengan garis sinyal di layarnya." /></div>
+  </section>
 </Dasar>
 <script>
   try { const s = JSON.parse(localStorage.getItem('selesai') ?? '[]') as string[]; s.forEach((b) => document.querySelector(`[data-bab="${b}"]`)?.setAttribute('data-selesai', '')); } catch {}
@@ -37,6 +41,7 @@ const LAB = [
   .belajar { padding-top: clamp(5rem, 11vw, 9rem); scroll-margin-top: 0; }
   .kisi { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5.5rem 1.5rem; margin-top: 6.5rem; }
   .kisi > :global(*) { grid-column: span 2; } .kisi > :global(.besar) { grid-column: span 3; }
+  .bawa { padding-block: clamp(3.5rem, 7vw, 6rem); } .bawa .wadah { display: grid; gap: 2rem 3rem; align-items: center; } .bawa .tombol { margin-top: 1.75rem; } .bawa .wadah > :global(img) { width: 100%; max-width: 26rem; height: auto; justify-self: center; } @media (min-width: 52rem) { .bawa .wadah { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
   .lab { padding-block: clamp(5rem, 11vw, 9rem); }
   .baris { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
   .mainan { display: grid; align-content: start; gap: 0.6rem; padding: 1.4rem; margin-bottom: 8px; border-radius: 1.75rem; background: var(--kabut); box-shadow: 0 8px 0 var(--garis); text-decoration: none; line-height: 1.4; transition: transform 160ms var(--loncat), box-shadow 160ms var(--loncat); }

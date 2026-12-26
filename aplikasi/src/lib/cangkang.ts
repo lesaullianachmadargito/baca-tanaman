@@ -3,19 +3,13 @@ import { diHP, hentikan, ketuk, latarBilah } from './perangkat';
 
 /** Perilaku yang sama di semua layar: tombol kembali Android, arah perpindahan, lembar arti, dan ketukan jari. */
 const akar = document.documentElement;
-type Transisi = Event & { viewTransition?: { types: Set<string>; ready: Promise<void>; finished: Promise<void> } };
-/** Peralihan boleh batal, misalnya saat layar ditekan dua kali cepat. Layarnya tetap pindah, jadi itu bukan galat. */
-const tenang = (t?: { ready: Promise<void>; finished: Promise<void> }) => { t?.ready.catch(() => {}); t?.finished.catch(() => {}); };
 const ARAH = 'arah';
 
-/** Pindah layar sambil mencatat arahnya, supaya layar berikutnya bergeser dari sisi yang benar. */
+/** Pindah layar sambil mencatat arahnya, supaya layar berikutnya bergeser dari sisi yang benar. Arahnya dibaca skrip di kepala layout, karena peralihan mulai sebelum modul ini siap. */
 export function pindah(ke: string, arah: 'maju' | 'mundur' | 'tab', ganti = arah !== 'maju') {
   try { sessionStorage.setItem(ARAH, arah); } catch {}
   if (ganti) location.replace(ke); else location.href = ke;
 }
-addEventListener('pageswap', (e) => { const t = (e as Transisi).viewTransition; tenang(t); const a = sessionStorage.getItem(ARAH); if (t && a && a !== 'tab') t.types.add(a); });
-addEventListener('pagereveal', (e) => { const t = (e as Transisi).viewTransition; tenang(t); const a = sessionStorage.getItem(ARAH); sessionStorage.removeItem(ARAH); if (t && a && a !== 'tab') t.types.add(a); });
-
 document.addEventListener('click', (e) => {
   const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]'); if (!a || e.defaultPrevented) return;
   // Tautan ke situs lain dibuka oleh Capacitor di peramban HP

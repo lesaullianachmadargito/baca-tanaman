@@ -19,6 +19,7 @@ export class Panggung {
   private terlihat = false;
   private bingkai = 0;
   private lalu = 0;
+  private berat = 0;
 
   constructor(private kanvas: HTMLCanvasElement, { fov = 26, bayangan = 1024 } = {}) {
     this.perender = new T.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -50,7 +51,10 @@ export class Panggung {
     this.bingkai = requestAnimationFrame(satu);
   }
   private nilaiBiaya(dt: number) {
-    if (this.mutu === 2 || dt > 1) return; this.biaya.push(dt); if (this.biaya.length < 14) return;
+    if (this.mutu === 2) return;
+    // Tiga bingkai berturut-turut di atas seperempat detik: perangkatnya sangat lambat, jadi langsung ke mutu terendah tanpa menunggu empat belas bingkai
+    this.berat = dt > 0.25 ? this.berat + 1 : 0; if (this.berat >= 3) { this.mutu = 2; this.perender.shadowMap.autoUpdate = false; this.ukur(); return; }
+    if (dt > 1) return; this.biaya.push(dt); if (this.biaya.length < 14) return;
     const tengah = this.biaya.sort((a, b) => a - b)[7]; this.biaya = []; if (tengah < 0.042) return;
     this.mutu = tengah > 0.09 ? 2 : this.mutu + 1; if (this.mutu === 2) this.perender.shadowMap.autoUpdate = false; this.ukur();
   }

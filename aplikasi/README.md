@@ -4,9 +4,11 @@ Isinya sama dengan situsnya, tetapi disusun ulang untuk HP: tujuh pelajaran pend
 
 ## Memasang
 
-1. Buka [halaman Releases](https://github.com/lesaullianachmadargito/baca-tanaman/releases/latest) di HP Android, lalu ketuk berkas `.apk`.
-2. Android akan meminta izin memasang aplikasi dari peramban. Izinkan, lalu ketuk **Pasang**.
-3. Play Protect mungkin bertanya karena aplikasinya belum ada di Play Store. Pilih **Detail lainnya**, lalu **Tetap instal**.
+1. Dari HP Android, [unduh `baca-tanaman.apk`](https://github.com/lesaullianachmadargito/baca-tanaman/releases/latest/download/baca-tanaman.apk), lalu buka berkasnya.
+2. Android akan meminta izin memasang aplikasi dari peramban. Nyalakan izinnya, kembali, lalu ketuk **Instal**.
+3. Play Protect mungkin bertanya karena aplikasinya belum ada di Play Store. Buka rinciannya, lalu pilih tetap instal.
+
+Google bertahap mewajibkan pembuat aplikasi Android mendaftarkan identitasnya. Per Desember 2026, pemasangan langsung dari berkas APK belum dibatasi, tetapi perluasannya ke semua sumber dimulai Januari 2027. Aplikasi ini belum terdaftar. Kalau HP menolak memasangnya, ikuti jalan resmi yang dijelaskan di [halaman aplikasi](https://lesaullianachmadargito.github.io/baca-tanaman/aplikasi/#pasang). Pendaftarannya dilakukan pemilik aplikasi di [Android Developer Console](https://developer.android.com/developer-verification/guides).
 
 Perlu Android 7 atau lebih baru dengan Android System WebView 114 ke atas. HP yang rutin diperbarui lewat Play Store sudah memilikinya. Kalau belum, aplikasinya menampilkan cara memperbaruinya.
 

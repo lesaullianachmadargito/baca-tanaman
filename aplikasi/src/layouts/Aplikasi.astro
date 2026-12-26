@@ -29,6 +29,13 @@ const WARNA = { putih: '#ffffff', bunga: '#ffb3d1', kuning: '#ffe14a', langit: '
     <title>{judul}</title>
     <link rel="icon" href="/ikon.svg" />
     <script is:inline>try { if (localStorage.getItem('tingkat') === 'ahli') document.documentElement.dataset.tingkat = 'ahli'; } catch {}</script>
+    <script is:inline>
+      // Peralihan boleh batal, misalnya saat layar ditekan dua kali cepat. Layarnya tetap pindah, jadi itu bukan galat.
+      ['pageswap', 'pagereveal'].forEach((n) => addEventListener(n, (e) => {
+        const t = e.viewTransition; let a = null; try { a = sessionStorage.getItem('arah'); if (n === 'pagereveal') sessionStorage.removeItem('arah'); } catch {}
+        if (!t) return; [t.ready, t.finished, t.updateCallbackDone].forEach((j) => j && j.catch(() => {})); if (a && a !== 'tab') t.types.add(a);
+      }));
+    </script>
     <slot name="kepala" />
   </head>
   <body class:list={[latar !== 'tinta' && `l-${latar}`, { 'ada-bilah': tab && !polos, 'tanpa-kepala': !kembali }]}>
