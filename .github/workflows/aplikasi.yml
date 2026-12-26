@@ -75,9 +75,10 @@ jobs:
           # Android 15 dengan WebView 124, Android 17 dengan WebView baru, bilah sistem di Android 14, dan Android 7 serta 9 yang WebView-nya terlalu lama
           - { api: '35', gambar: '35', cara: penuh, apk: apk-debug }
           - { api: '36', gambar: '37.2', cara: penuh, apk: apk-debug }
+          - { api: '35', gambar: '35', cara: bilah, apk: apk-debug }
           - { api: '34', gambar: '34', cara: bilah, apk: apk-webview-lama }
           - { api: '28', gambar: '28', cara: lama, apk: apk-debug }
-          - { api: '25', gambar: '25', cara: lama, apk: apk-debug }
+          - { api: '24', gambar: '24', cara: lama, apk: apk-debug }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -97,13 +98,13 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          cores: 4
-          ram-size: 4096M
+          cores: ${{ matrix.api == '24' && 1 || 4 }}
+          ram-size: ${{ matrix.api == '24' && '2048M' || '4096M' }}
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene -camera-front emulated
           script: node aplikasi/uji/emulator.mjs app-debug.apk hasil-uji ${{ matrix.cara }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: layar-api-${{ matrix.gambar }}
+          name: layar-api-${{ matrix.gambar }}-${{ matrix.cara }}
           path: hasil-uji

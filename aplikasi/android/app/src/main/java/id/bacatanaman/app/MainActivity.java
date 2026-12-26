@@ -1,6 +1,8 @@
 package id.bacatanaman.app;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import androidx.core.content.ContextCompat;
 import androidx.core.splashscreen.SplashScreen;
@@ -25,6 +27,8 @@ public class MainActivity extends BridgeActivity {
         Bilah.siapkan(getWindow());
         int bunga = ContextCompat.getColor(this, R.color.bunga);
         Bilah.warnai(getWindow(), bunga, bunga);
+        // Saat menyala, Capacitor menjadwalkan latar jendela kembali putih. Yang ini masuk antrean sesudahnya, sebelum halaman pertama tampil.
+        new Handler(Looper.getMainLooper()).post(() -> Bilah.warnai(getWindow(), bunga, bunga));
         if (bridge == null) return;
         bridge.addWebViewListener(
             new WebViewListener() {

@@ -128,7 +128,7 @@ public class PerangkatPlugin extends Plugin {
         call.resolve();
     }
 
-    /** Capacitor mengembalikan ikon bilah ke gelap setiap kali pengaturan HP berubah, misalnya saat mode malam menyala. */
+    /** Capacitor mengembalikan latar jendela ke putih dan ikon bilah ke gelap setiap kali pengaturan HP berubah, misalnya saat mode malam menyala. */
     @Override
     protected void handleOnConfigurationChanged(Configuration baru) {
         super.handleOnConfigurationChanged(baru);

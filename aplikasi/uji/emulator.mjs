@@ -84,10 +84,19 @@ function tepiLayar() {
   const b = adb('exec-out', 'screencap'); const [w, h] = [b.readUInt32LE(0), b.readUInt32LE(4)]; const awal = b.length - w * h * 4;
   return [5, h - 5].map((y) => '#' + b.subarray(awal + (y * w + (w >> 2)) * 4).subarray(0, 3).toString('hex'));
 }
+/** Kontras tombol navigasi dengan bidang di baliknya: titik yang paling berbeda di 40 baris terbawah, tanpa garis isyarat. */
+function kontrasTombol() {
+  const b = adb('exec-out', 'screencap'); const [w, h] = [b.readUInt32LE(0), b.readUInt32LE(4)]; const awal = b.length - w * h * 4;
+  const terang = (x, y) => { const p = awal + (y * w + x) * 4; const [r, g, a] = [0, 1, 2].map((i) => { const v = b[p + i] / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * a; };
+  const dasar = terang(w >> 5, h - 45); let paling = 1; for (let y = h - 70; y < h - 20; y += 2) for (let x = w >> 3; x < w * 0.875; x += 2) { const t = terang(x, y); paling = Math.max(paling, (Math.max(t, dasar) + 0.05) / (Math.min(t, dasar) + 0.05)); }
+  return +paling.toFixed(1);
+}
+let tombolBisaDiperiksa = false;
 const cekBilah = async (nama, atas, bawah) => {
   await tunggu(1500); potret(nama.replaceAll(' ', '-')); const t = tepiLayar(); const beda = (a, b) => [1, 3, 5].some((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) > 6);
   cek(`warna bilah: ${nama}`, !beda(t[0], atas) && !beda(t[1], bawah), { tampil: t, harusnya: [atas, bawah] });
   const ikon = sh('dumpsys', 'window').match(/mLastAppearance=([^\n]*)/)?.[1] ?? ''; const gelap = (w) => [1, 3, 5].every((i) => parseInt(w.slice(i, i + 2), 16) < 128);
+  if (tombolBisaDiperiksa) { const k = kontrasTombol(); cek(`tombol navigasi terlihat: ${nama}`, k >= 3, k); }
   cek(`ikon bilah terbaca: ${nama}`, /LIGHT_STATUS_BARS/.test(ikon) !== gelap(atas) && /LIGHT_NAVIGATION_BARS/.test(ikon) !== gelap(bawah), ikon);
 };
 const kodeWarna = { bunga: '#ffb3d1', putih: '#ffffff', malam: '#0a4a41' };
@@ -97,6 +106,9 @@ if (cara === 'bilah') {
     sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(5000); await bukaAplikasi(); await sambung(); await js("(localStorage.setItem('mulai', 'true'), localStorage.setItem('getaran', 'false'), 1)");
     for (const tombol of ['threebutton', 'gestural']) {
       sh('cmd', 'overlay', 'enable-exclusive', '--category', `com.android.internal.systemui.navbar.${tombol}`); await tunggu(4000); await bukaAplikasi(); await sambung();
+      // Pembanding: kamera bawaan, aplikasi gelap di HP yang temanya terang. Kalau tombolnya gelap juga di sana, emulatornya yang tidak mengikuti aplikasi.
+      tombolBisaDiperiksa = false;
+      if (tombol === 'threebutton') { sh('am', 'start', '-a', 'android.media.action.STILL_IMAGE_CAMERA'); await tunggu(6000); const k = kontrasTombol(); potret('pembanding-kamera'); tombolBisaDiperiksa = k >= 3; console.log(`  kontras tombol navigasi di kamera bawaan: ${k}${tombolBisaDiperiksa ? '' : ', emulator ini tidak mengikuti warna dari aplikasi'}`); await bukaAplikasi(); await sambung(); }
       const buka = async (alamat) => { await js(`(location.href = '${alamat}', 1)`); await tunggu(1500); await sampai(`${alamat} siap`, () => js("document.readyState === 'complete'")); };
       await buka('/index.html'); await cekBilah(`beranda ${tombol}`, kodeWarna.bunga, kodeWarna.putih);
       await buka('/belajar/listrik.html#rangkum'); await cekBilah(`rangkuman ${tombol}`, kodeWarna.malam, kodeWarna.malam);
