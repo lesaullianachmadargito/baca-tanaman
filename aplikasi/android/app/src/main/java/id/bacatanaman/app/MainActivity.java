@@ -2,6 +2,7 @@ package id.bacatanaman.app;
 
 import android.os.Bundle;
 import android.os.SystemClock;
+import androidx.core.content.ContextCompat;
 import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
@@ -21,6 +22,9 @@ public class MainActivity extends BridgeActivity {
         pembuka.setKeepOnScreenCondition(() -> !siap && SystemClock.uptimeMillis() - mulai < BATAS_PEMBUKA);
         registerPlugin(PerangkatPlugin.class);
         super.onCreate(keadaan);
+        Bilah.siapkan(getWindow());
+        int bunga = ContextCompat.getColor(this, R.color.bunga);
+        Bilah.warnai(getWindow(), bunga, bunga);
         if (bridge == null) return;
         bridge.addWebViewListener(
             new WebViewListener() {

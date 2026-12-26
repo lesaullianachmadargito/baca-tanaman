@@ -1,12 +1,7 @@
 package id.bacatanaman.app;
 
-import android.graphics.Canvas;
+import android.content.res.Configuration;
 import android.graphics.Color;
-import android.graphics.ColorFilter;
-import android.graphics.Paint;
-import android.graphics.PixelFormat;
-import android.graphics.Rect;
-import android.graphics.drawable.Drawable;
 import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.VibrationAttributes;
@@ -14,9 +9,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
 import android.view.Window;
-import androidx.core.graphics.ColorUtils;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -34,6 +27,15 @@ public class PerangkatPlugin extends Plugin {
 
     /** Pola yang lebih panjang dari ini ditolak, supaya kesalahan di halaman tidak membuat HP bergetar terus. */
     private static final int LAMA_TERPANJANG = 30_000;
+
+    private int warnaAtas;
+    private int warnaBawah;
+
+    /** Sampai halaman pertama memberi tahu warnanya, bilahnya sewarna dengan layar pembuka. */
+    @Override
+    public void load() {
+        warnaAtas = warnaBawah = ContextCompat.getColor(getContext(), R.color.bunga);
+    }
 
     private Vibrator penggetar() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -126,6 +128,14 @@ public class PerangkatPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Capacitor mengembalikan ikon bilah ke gelap setiap kali pengaturan HP berubah, misalnya saat mode malam menyala. */
+    @Override
+    protected void handleOnConfigurationChanged(Configuration baru) {
+        super.handleOnConfigurationChanged(baru);
+        Window jendela = getActivity().getWindow();
+        jendela.getDecorView().post(() -> Bilah.warnai(jendela, warnaAtas, warnaBawah));
+    }
+
     @PluginMethod
     public void latar(PluginCall call) {
         int atas;
@@ -138,11 +148,9 @@ public class PerangkatPlugin extends Plugin {
             return;
         }
         getActivity().runOnUiThread(() -> {
-            Window jendela = getActivity().getWindow();
-            jendela.getDecorView().setBackground(new DuaWarna(atas, bawah));
-            WindowInsetsControllerCompat bilah = WindowCompat.getInsetsController(jendela, jendela.getDecorView());
-            bilah.setAppearanceLightStatusBars(ColorUtils.calculateLuminance(atas) > 0.4);
-            bilah.setAppearanceLightNavigationBars(ColorUtils.calculateLuminance(bawah) > 0.4);
+            warnaAtas = atas;
+            warnaBawah = bawah;
+            Bilah.warnai(getActivity().getWindow(), atas, bawah);
             call.resolve();
         });
     }
@@ -151,38 +159,5 @@ public class PerangkatPlugin extends Plugin {
     protected void handleOnPause() {
         Vibrator v = penggetar();
         if (v != null) v.cancel();
-    }
-
-    /** Separuh atas mengisi bidang di balik bilah status, separuh bawah di balik bilah navigasi. Tengahnya selalu tertutup halaman. */
-    private static final class DuaWarna extends Drawable {
-
-        private final Paint cat = new Paint();
-        private final int atas;
-        private final int bawah;
-
-        DuaWarna(int atas, int bawah) {
-            this.atas = atas;
-            this.bawah = bawah;
-        }
-
-        @Override
-        public void draw(Canvas kanvas) {
-            Rect b = getBounds();
-            cat.setColor(atas);
-            kanvas.drawRect(b.left, b.top, b.right, b.exactCenterY(), cat);
-            cat.setColor(bawah);
-            kanvas.drawRect(b.left, b.exactCenterY(), b.right, b.bottom, cat);
-        }
-
-        @Override
-        public void setAlpha(int alfa) {}
-
-        @Override
-        public void setColorFilter(ColorFilter saringan) {}
-
-        @Override
-        public int getOpacity() {
-            return PixelFormat.OPAQUE;
-        }
     }
 }

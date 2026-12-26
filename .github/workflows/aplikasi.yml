@@ -54,6 +54,16 @@ jobs:
         with:
           name: apk-debug
           path: aplikasi/android/app/build/outputs/apk/debug/app-debug.apk
+      # Varian khusus uji: menerima WebView 113 bawaan gambar Android 14, supaya bilah sistemnya bisa diperiksa di sana
+      - run: |
+          sed -i 's/"minWebViewVersion": *114/"minWebViewVersion": 100/' app/src/main/assets/capacitor.config.json
+          grep -q '"minWebViewVersion": 100' app/src/main/assets/capacitor.config.json
+          ./gradlew assembleDebug --console=plain
+        working-directory: aplikasi/android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-webview-lama
+          path: aplikasi/android/app/build/outputs/apk/debug/app-debug.apk
   emulator:
     needs: bangun
     runs-on: ubuntu-latest
@@ -62,10 +72,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Android 15 dengan WebView 124, Android 17 dengan WebView baru, dan Android 9 yang WebView-nya terlalu lama
-          - { api: '35', gambar: '35', cara: penuh }
-          - { api: '36', gambar: '37.2', cara: penuh }
-          - { api: '28', gambar: '28', cara: lama }
+          # Android 15 dengan WebView 124, Android 17 dengan WebView baru, bilah sistem di Android 14, dan Android 7 serta 9 yang WebView-nya terlalu lama
+          - { api: '35', gambar: '35', cara: penuh, apk: apk-debug }
+          - { api: '36', gambar: '37.2', cara: penuh, apk: apk-debug }
+          - { api: '34', gambar: '34', cara: bilah, apk: apk-webview-lama }
+          - { api: '28', gambar: '28', cara: lama, apk: apk-debug }
+          - { api: '24', gambar: '24', cara: lama, apk: apk-debug }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -73,7 +85,7 @@ jobs:
           node-version: 24
       - uses: actions/download-artifact@v8
         with:
-          name: apk-debug
+          name: ${{ matrix.apk }}
       - name: Nyalakan KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

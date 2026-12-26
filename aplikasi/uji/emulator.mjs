@@ -1,7 +1,7 @@
 /**
  * Menjalankan APK debug di Android tiruan dan memakainya seperti orang: mengetuk layar, memberi izin, mengetik, menekan tombol kembali.
  * Halamannya dibaca lewat DevTools milik WebView, tetapi semua ketukan dikirim lewat Android, supaya lapisan sistemnya ikut teruji.
- * Pakai: node uji/emulator.mjs <berkas.apk> <folder hasil> [lama]
+ * Pakai: node uji/emulator.mjs <berkas.apk> <folder hasil> [penuh|bilah|lama]
  */
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
 const [apk, folder, cara = 'penuh'] = process.argv.slice(2); const ID = 'id.bacatanaman.app'; fs.mkdirSync(folder, { recursive: true });
@@ -63,6 +63,33 @@ if (cara === 'lama') {
   sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(9000); potret('perbarui'); cek('aplikasi tetap terbuka', diDepan()); cek('tidak mogok', !/FATAL EXCEPTION/.test(adb('logcat', '-d').toString())); process.exit(meleset.length ? 1 : 0);
 }
 sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed');
+/** Warna layar yang benar-benar tampil, seperempat lebar dari kiri, tepat di tepi atas dan tepi bawah. */
+function tepiLayar() {
+  const b = adb('exec-out', 'screencap'); const [w, h] = [b.readUInt32LE(0), b.readUInt32LE(4)]; const awal = b.length - w * h * 4;
+  return [5, h - 5].map((y) => '#' + b.subarray(awal + (y * w + (w >> 2)) * 4).subarray(0, 3).toString('hex'));
+}
+const cekBilah = async (nama, atas, bawah) => {
+  await tunggu(1500); potret(nama.replaceAll(' ', '-')); const t = tepiLayar(); const beda = (a, b) => [1, 3, 5].some((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) > 6);
+  cek(`warna bilah: ${nama}`, !beda(t[0], atas) && !beda(t[1], bawah), { tampil: t, harusnya: [atas, bawah] });
+  const ikon = sh('dumpsys', 'window').match(/mLastAppearance=([^\n]*)/)?.[1] ?? ''; const gelap = (w) => [1, 3, 5].every((i) => parseInt(w.slice(i, i + 2), 16) < 128);
+  cek(`ikon bilah terbaca: ${nama}`, /LIGHT_STATUS_BARS/.test(ikon) !== gelap(atas) && /LIGHT_NAVIGATION_BARS/.test(ikon) !== gelap(bawah), ikon);
+};
+const kodeWarna = { bunga: '#ffb3d1', putih: '#ffffff', malam: '#0a4a41' };
+if (cara === 'bilah') {
+  // Android 14 ke bawah menggambar bilahnya dengan cara lain. WebView di gambarnya sedikit terlalu lama, jadi APK-nya dibuat menerima WebView lama.
+  try {
+    sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(5000); await sambung(); await js("(localStorage.setItem('mulai', 'true'), localStorage.setItem('getaran', 'false'), 1)");
+    for (const tombol of ['threebutton', 'gestural']) {
+      sh('cmd', 'overlay', 'enable-exclusive', '--category', `com.android.internal.systemui.navbar.${tombol}`); await tunggu(4000); if (!diDepan()) sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(2500); await sambung();
+      const buka = async (alamat) => { await js(`(location.href = '${alamat}', 1)`); await tunggu(1500); await sampai(`${alamat} siap`, () => js("document.readyState === 'complete'")); };
+      await buka('/index.html'); await cekBilah(`beranda ${tombol}`, kodeWarna.bunga, kodeWarna.putih);
+      await buka('/belajar/listrik.html#rangkum'); await cekBilah(`rangkuman ${tombol}`, kodeWarna.malam, kodeWarna.malam);
+      sh('cmd', 'uimode', 'night', 'yes'); await cekBilah(`rangkuman mode malam ${tombol}`, kodeWarna.malam, kodeWarna.malam); sh('cmd', 'uimode', 'night', 'no');
+      await buka('/setelan.html'); await cekBilah(`setelan ${tombol}`, kodeWarna.putih, kodeWarna.putih);
+    }
+  } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); potret('berhenti-di-sini'); }
+  cek('tidak mogok', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman/.test(adb('logcat', '-d').toString())); console.log(`\n${lolos.length} lolos, ${meleset.length} meleset`); process.exit(meleset.length ? 1 : 0);
+}
 sh('am', 'start', '-n', `${ID}/.MainActivity`); for (const n of ['a', 'b', 'c']) { await tunggu(250); potret(`pembuka-${n}`); } await tunggu(3500);
 try {
   await sambung(); await sampai('layar perkenalan', async () => (await layar()).includes('mulai')); await tunggu(1500); potret('perkenalan');
@@ -101,7 +128,7 @@ try {
   await js("(location.href = '/index.html', 1)"); await sampai('beranda siap', () => js("location.pathname.includes('index') && document.readyState === 'complete'")); await tunggu(3000); await kembali(); await sampai('tombol kembali di beranda menutup aplikasi', () => !diDepan()); await tunggu(1500); sh('am', 'kill', ID); await tunggu(600); const mulai = sh('am', 'start', '-W', '-n', `${ID}/.MainActivity`); console.log('  buka ulang:', mulai.match(/TotalTime: \d+/)?.[0], mulai.match(/LaunchState: \w+/)?.[0]); await tunggu(3500); await sambung(); cek('data masih ada setelah dibuka ulang', (await js("localStorage.getItem('mulai')")) === 'true' && /^\/(index\.html)?$/.test(await layar()), await layar()); potret('buka-ulang');
   // Pemakai awam: menelusuri satu pelajaran penuh hanya dengan mengetuk
   await js("(localStorage.setItem('tingkat', 'santai'), localStorage.removeItem('langkah'), location.href = '/belajar/listrik.html', 1)"); await tunggu(1800); const jejak = []; for (let i = 0; i < 20; i++) { const l = await langkah(); jejak.push(l); if (l === 'rangkum') break; if ((await js("document.querySelector('.langkah.kini').dataset.jenis")) === 'tebak') { await js("(document.querySelector('.langkah.kini [data-benar], .langkah.kini input[type=radio]')?.click(), 1)"); await tunggu(400); } await ketuk('.ke-depan'); await tunggu(350); } console.log('  jejak:', jejak.join(' > ')); await tunggu(1200); cek('pelajaran tamat dengan ketukan', jejak.at(-1) === 'rangkum', jejak); potret('rangkuman');
-  const ikon = sh('dumpsys', 'window').match(/mLastAppearance=([^\n]*)/)?.[1] ?? ''; console.log('  ikon bilah di layar gelap:', ikon); cek('ikon bilah terang di layar gelap', !/LIGHT_(STATUS|NAVIGATION)_BARS/.test(ikon), ikon);
+  await cekBilah('layar gelap', kodeWarna.malam, kodeWarna.malam);
 } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); potret('berhenti-di-sini'); }
 const log = adb('logcat', '-d').toString(); fs.writeFileSync(path.join(folder, 'logcat.txt'), log.split('\n').filter((b) => /bacatanaman|Capacitor|chromium|AndroidRuntime|FATAL/.test(b)).slice(-1500).join('\n'));
 cek('tidak pernah mogok atau macet', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman|ANR in id\.bacatanaman/.test(log)); console.log(`  ketukan sampai dalam ${lama.sort((a, b) => a - b)[lama.length >> 1]} ms (tengah), ${lama.at(-1)} ms (terlama)`);
