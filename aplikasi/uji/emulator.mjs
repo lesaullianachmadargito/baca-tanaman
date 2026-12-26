@@ -9,7 +9,7 @@ const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 27 }); const sh =
 const tunggu = (ms) => new Promise((r) => setTimeout(r, ms)); let nomor = 0; const meleset = []; const lolos = [];
 const potret = (nama) => fs.writeFileSync(path.join(folder, `${String(++nomor).padStart(2, '0')}-${nama}.png`), adb('exec-out', 'screencap', '-p'));
 const cek = (nama, ya, lihat = '') => { (ya ? lolos : meleset).push(nama); console.log(ya ? '  ok   ' : 'MELESET', nama, ya ? '' : JSON.stringify(lihat)); };
-const sampai = async (nama, f, batas = 20000) => { const t = Date.now(); let v; while (Date.now() - t < batas) { try { v = await f(); if (v) return v; } catch (e) { v = e.message; } await tunggu(250); } cek(nama, false, v); return null; };
+const sampai = async (nama, f, batas = 30000) => { const t = Date.now(); let v; while (Date.now() - t < batas) { try { v = await f(); if (v) return v; } catch (e) { v = e.message; } await tunggu(250); } cek(nama, false, v); return null; };
 
 // Sambungan ke halaman di dalam aplikasi. Setiap pindah layar memakai halaman yang sama, jadi soketnya cukup satu.
 let geser = { x: 0, y: 0 };
@@ -32,11 +32,13 @@ async function sambung() {
   await kirim('Runtime.enable', {}, 60000); geser = letakHalaman();
 }
 const kirim = (method, params = {}, batas = 20000) => new Promise((r, x) => { const n = ++id; const j = setTimeout(() => { janji.delete(n); x(new Error(`${method} tidak dijawab`)); }, batas); janji.set(n, (d) => { clearTimeout(j); r(d.result); }); soket.send(JSON.stringify({ id: n, method, params })); });
-const js = async (kode) => { const h = await kirim('Runtime.evaluate', { expression: `(async () => (${kode}))()`, awaitPromise: true, returnByValue: true }); if (h.exceptionDetails) throw new Error(h.exceptionDetails.exception?.description ?? 'galat halaman'); return h.result.value; };
+// Perintah yang tiba tepat saat layarnya berganti bisa hilang bersama halaman lama, jadi dicoba sekali lagi
+const nilai = (kode) => kirim('Runtime.evaluate', { expression: `(async () => (${kode}))()`, awaitPromise: true, returnByValue: true }, 9000);
+const js = async (kode) => { const h = await nilai(kode).catch(() => nilai(kode)); if (h.exceptionDetails) throw new Error(h.exceptionDetails.exception?.description ?? 'galat halaman'); return h.result.value; };
 const ada = (s) => js(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(s)})].find((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); return !!e; })()`);
 /** Mengetuk elemen lewat Android. Gagal kalau elemennya tertutup sesuatu, karena jari orang juga akan gagal. */
 async function ketuk(s, teks) {
-  const t = await sampai(`ada ${teks ?? s}`, () => js(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(s)})].find((e) => e.getClientRects().length && (!${JSON.stringify(teks ?? '')} || e.textContent.includes(${JSON.stringify(teks ?? '')}))); if (!e) return null; const k0 = e.getBoundingClientRect(); if (k0.top < 60 || k0.bottom > innerHeight - 110) e.scrollIntoView({ block: 'center' }); const k = e.getBoundingClientRect(); const x = k.left + k.width / 2, y = k.top + k.height / 2; const kena = document.elementFromPoint(x, y); return { x: x * devicePixelRatio, y: y * devicePixelRatio, bebas: !!kena && (e.contains(kena) || kena.contains(e) || kena.closest('label') === e) , oleh: kena?.outerHTML?.slice(0, 90) }; })()`));
+  const t = await sampai(`ada ${teks ?? s}`, () => js(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(s)})].find((e) => e.checkVisibility({ contentVisibilityAuto: false, visibilityProperty: true }) && e.getClientRects().length && (!${JSON.stringify(teks ?? '')} || e.textContent.includes(${JSON.stringify(teks ?? '')}))); if (!e) return null; const k0 = e.getBoundingClientRect(); if (k0.top < 60 || k0.bottom > innerHeight - 110) e.scrollIntoView({ block: 'center' }); const k = e.getBoundingClientRect(); const x = k.left + k.width / 2, y = k.top + k.height / 2; const kena = document.elementFromPoint(x, y); return { x: x * devicePixelRatio, y: y * devicePixelRatio, bebas: !!kena && (e.contains(kena) || kena.contains(e) || kena.closest('label') === e) , oleh: kena?.outerHTML?.slice(0, 90) }; })()`));
   if (!t) return false; if (!t.bebas) cek(`${teks ?? s} tidak tertutup`, false, t.oleh);
   if (!diDepan()) { cek(`aplikasi di depan saat mengetuk ${teks ?? s}`, false); sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(2500); }
   // Android tiruan di Actions tidak punya GPU, jadi ketukan bisa baru sampai beberapa detik kemudian. Tunggu sampai halaman benar-benar menerimanya.
@@ -45,7 +47,7 @@ async function ketuk(s, teks) {
 }
 const kembali = async () => { sh('input', 'keyevent', '4'); await tunggu(900); };
 const layar = () => js('location.pathname'); const langkah = () => js("document.querySelector('.langkah.kini')?.id ?? null"); const diDepan = () => /ResumedActivity[^\n]*id\.bacatanaman\.app/.test(sh('dumpsys', 'activity', 'activities'));
-const luber = () => js('document.documentElement.scrollWidth - innerWidth');
+const luber = async () => { await sampai('halaman selesai dimuat', () => js("document.readyState === 'complete' && !!document.body")); return js('document.documentElement.scrollWidth - innerWidth'); };
 const ui = () => { sh('uiautomator', 'dump', '/sdcard/ui.xml'); return sh('cat', '/sdcard/ui.xml'); };
 const ketukSistem = async (pola) => { const m = await sampai(`tombol sistem ${pola}`, () => ui().match(new RegExp(`(?:text|resource-id)="[^"]*(?:${pola})[^"]*"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i')), 12000); if (!m) return false; sh('input', 'tap', (+m[1] + +m[3]) >> 1, (+m[2] + +m[4]) >> 1); await tunggu(900); return true; };
 
@@ -95,12 +97,12 @@ try {
   // Tautan sumber keluar ke peramban HP, bukan dimuat di dalam aplikasi
   await js("(location.href = '/sumber.html', 1)"); await tunggu(1500); await ketuk('main a[href^="http"], .layar-isi a[href^="http"]'); await tunggu(2500); potret('tautan-luar'); cek('tautan luar tidak dimuat di dalam aplikasi', (await layar().catch(() => 'sumber')).includes('sumber')); if (!diDepan()) { await kembali(); sh('am', 'start', '-n', `${ID}/.MainActivity`); await tunggu(1500); }
   // Dari beranda, tombol kembali menaruh aplikasi di belakang. Dibuka lagi, isinya masih ada
-  await js("(location.href = '/index.html', 1)"); await tunggu(2000); await kembali(); await tunggu(700); cek('tombol kembali di beranda menutup aplikasi', !diDepan()); sh('am', 'kill', ID); await tunggu(600); const mulai = sh('am', 'start', '-W', '-n', `${ID}/.MainActivity`); console.log('  buka ulang:', mulai.match(/TotalTime: \d+/)?.[0], mulai.match(/LaunchState: \w+/)?.[0]); await tunggu(3500); await sambung(); cek('data masih ada setelah dibuka ulang', (await js("localStorage.getItem('mulai')")) === 'true' && (await layar()).includes('index'), await layar()); potret('buka-ulang');
+  await js("(location.href = '/index.html', 1)"); await sampai('beranda siap', () => js("location.pathname.includes('index') && document.readyState === 'complete'")); await tunggu(3000); await kembali(); await sampai('tombol kembali di beranda menutup aplikasi', () => !diDepan()); await tunggu(1500); sh('am', 'kill', ID); await tunggu(600); const mulai = sh('am', 'start', '-W', '-n', `${ID}/.MainActivity`); console.log('  buka ulang:', mulai.match(/TotalTime: \d+/)?.[0], mulai.match(/LaunchState: \w+/)?.[0]); await tunggu(3500); await sambung(); cek('data masih ada setelah dibuka ulang', (await js("localStorage.getItem('mulai')")) === 'true' && (await layar()).includes('index'), await layar()); potret('buka-ulang');
   // Pemakai awam: menelusuri satu pelajaran penuh hanya dengan mengetuk
   await js("(localStorage.setItem('tingkat', 'santai'), localStorage.removeItem('langkah'), location.href = '/belajar/listrik.html', 1)"); await tunggu(1800); const jejak = []; for (let i = 0; i < 20; i++) { const l = await langkah(); jejak.push(l); if (l === 'rangkum') break; if ((await js("document.querySelector('.langkah.kini').dataset.jenis")) === 'tebak') { await js("(document.querySelector('.langkah.kini [data-benar], .langkah.kini input[type=radio]')?.click(), 1)"); await tunggu(400); } await ketuk('.ke-depan'); await tunggu(350); } console.log('  jejak:', jejak.join(' > ')); await tunggu(1200); cek('pelajaran tamat dengan ketukan', jejak.at(-1) === 'rangkum', jejak); potret('rangkuman');
 } catch (e) { cek('jalannya uji', false, e.stack?.split('\n').slice(0, 3).join(' ')); potret('berhenti-di-sini'); }
 const log = adb('logcat', '-d').toString(); fs.writeFileSync(path.join(folder, 'logcat.txt'), log.split('\n').filter((b) => /bacatanaman|Capacitor|chromium|AndroidRuntime|FATAL/.test(b)).slice(-1500).join('\n'));
 cek('tidak pernah mogok', !/FATAL EXCEPTION[\s\S]{0,400}bacatanaman/.test(log)); console.log(`  ketukan sampai dalam ${lama.sort((a, b) => a - b)[lama.length >> 1]} ms (tengah), ${lama.at(-1)} ms (terlama)`);
-// Animasi pindah layar boleh batal. Layarnya tetap pindah.
-const sungguhan = galat.filter((g) => !/Transition was (skipped|aborted)/.test(g)); cek('tidak ada galat halaman', !sungguhan.length, [...new Set(sungguhan)].slice(0, 8)); soket?.close();
+// Animasi pindah layar boleh batal, layarnya tetap pindah. Capacitor mencoba menulis jarak aman sebelum halamannya ada, lalu mengulanginya sendiri.
+const sungguhan = galat.filter((g) => !/Transition was (skipped|aborted)|Error injecting safe area CSS/.test(g)); cek('tidak ada galat halaman', !sungguhan.length, [...new Set(sungguhan)].slice(0, 8)); soket?.close();
 console.log(`\n${lolos.length} lolos, ${meleset.length} meleset${meleset.length ? ': ' + meleset.join('; ') : ''}`); process.exit(meleset.length ? 1 : 0);

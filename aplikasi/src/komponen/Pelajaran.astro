@@ -49,11 +49,14 @@ const urut = PELAJARAN.findIndex((p) => p.slug === slug); const ini = PELAJARAN[
     bilah.replaceChildren(...langkah.map(() => document.createElement('i'))); bilah.setAttribute('aria-valuemax', String(langkah.length));
     const tenang = matchMedia('(prefers-reduced-motion: reduce)');
     const tulisTombol = () => { const l = langkah[i]; const tanya = [...l.querySelectorAll<HTMLElement>('[data-tanya], [data-tebak]')]; const belum = l.dataset.jenis === 'tebak' && tanya.some((t) => !t.dataset.hasil); depan.querySelector('span')!.textContent = belum ? 'Lewati' : 'Lanjut'; depan.classList.toggle('gelap-t', !belum); };
+    // Dibaca dari jenis langkahnya, bukan dari backgroundColor, karena warna itu masih beranimasi saat langkahnya baru berganti
+    const warna = (n: string) => getComputedStyle(p).getPropertyValue(n).trim(); const [latar, malam] = [warna('--latar'), warna('--malam')];
+    const warnaBilah = (jenis?: string): [string, string] => (jenis === 'cerita' ? [latar, '#ffffff'] : jenis === 'coba' ? [latar, latar] : jenis === 'rangkum' ? [malam, malam] : ['#ffffff', '#ffffff']);
     const tampil = (ke: number, arah: 1 | -1 | 0) => {
       langkah[i].classList.remove('kini', 'dari-kanan', 'dari-kiri'); i = ke; const l = langkah[i]; l.classList.add('kini'); if (arah) l.classList.add(arah > 0 ? 'dari-kanan' : 'dari-kiri');
       p.dataset.jenis = l.dataset.jenis; gulung.scrollTop = 0; [...bilah.children].forEach((s, k) => s.classList.toggle('isi', k <= i)); bilah.setAttribute('aria-valuenow', String(i + 1)); bilah.setAttribute('aria-valuetext', `Langkah ${i + 1} dari ${langkah.length}`);
       belakang.disabled = i === 0; tulisTombol(); if (arah) l.focus({ preventScroll: true });
-      latarBilah(getComputedStyle(p).backgroundColor.replace(/rgb\((\d+), (\d+), (\d+)\)/, (_, a, b, c) => '#' + [a, b, c].map((x) => (+x).toString(16).padStart(2, '0')).join('')));
+      latarBilah(...warnaBilah(l.dataset.jenis));
       dispatchEvent(new CustomEvent('langkah', { detail: l.id }));
       if (l.id === 'rangkum') { tulisLangkah(slug, 0); if (tandaiSelesai(slug)) try { sessionStorage.setItem('baru', slug); } catch {} if (arah > 0) ketuk('tumbuh'); } else tulisLangkah(slug, i);
     };

@@ -1,12 +1,22 @@
 package id.bacatanaman.app;
 
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
+import android.view.Window;
+import androidx.core.graphics.ColorUtils;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -118,16 +128,21 @@ public class PerangkatPlugin extends Plugin {
 
     @PluginMethod
     public void latar(PluginCall call) {
-        String warna = call.getString("warna", "#ffffff");
-        int nilai;
+        int atas;
+        int bawah;
         try {
-            nilai = Color.parseColor(warna);
+            atas = Color.parseColor(call.getString("atas", "#ffffff"));
+            bawah = Color.parseColor(call.getString("bawah", "#ffffff"));
         } catch (IllegalArgumentException e) {
-            call.reject("Warna tidak dikenal: " + warna);
+            call.reject("Warna tidak dikenal");
             return;
         }
         getActivity().runOnUiThread(() -> {
-            getActivity().getWindow().getDecorView().setBackgroundColor(nilai);
+            Window jendela = getActivity().getWindow();
+            jendela.getDecorView().setBackground(new DuaWarna(atas, bawah));
+            WindowInsetsControllerCompat bilah = WindowCompat.getInsetsController(jendela, jendela.getDecorView());
+            bilah.setAppearanceLightStatusBars(ColorUtils.calculateLuminance(atas) > 0.4);
+            bilah.setAppearanceLightNavigationBars(ColorUtils.calculateLuminance(bawah) > 0.4);
             call.resolve();
         });
     }
@@ -136,5 +151,38 @@ public class PerangkatPlugin extends Plugin {
     protected void handleOnPause() {
         Vibrator v = penggetar();
         if (v != null) v.cancel();
+    }
+
+    /** Separuh atas mengisi bidang di balik bilah status, separuh bawah di balik bilah navigasi. Tengahnya selalu tertutup halaman. */
+    private static final class DuaWarna extends Drawable {
+
+        private final Paint cat = new Paint();
+        private final int atas;
+        private final int bawah;
+
+        DuaWarna(int atas, int bawah) {
+            this.atas = atas;
+            this.bawah = bawah;
+        }
+
+        @Override
+        public void draw(Canvas kanvas) {
+            Rect b = getBounds();
+            cat.setColor(atas);
+            kanvas.drawRect(b.left, b.top, b.right, b.exactCenterY(), cat);
+            cat.setColor(bawah);
+            kanvas.drawRect(b.left, b.exactCenterY(), b.right, b.bottom, cat);
+        }
+
+        @Override
+        public void setAlpha(int alfa) {}
+
+        @Override
+        public void setColorFilter(ColorFilter saringan) {}
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.OPAQUE;
+        }
     }
 }

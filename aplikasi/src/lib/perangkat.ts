@@ -6,7 +6,7 @@ interface Perangkat {
   kemampuan(): Promise<{ getar: boolean; kuat: boolean }>;
   getar(p: Pola): Promise<void>;
   henti(): Promise<void>;
-  latar(o: { warna: string }): Promise<void>;
+  latar(o: { atas: string; bawah: string }): Promise<void>;
 }
 const alat = registerPlugin<Perangkat>('Perangkat');
 export const diHP = Capacitor.isNativePlatform();
@@ -35,4 +35,5 @@ export async function ketuk(jenis: keyof typeof KETUK) {
   const m = await kemampuan(); if (!m.getar) return; const [waktu, kuat] = KETUK[jenis];
   await mainkan({ waktu: [...waktu], kuat: [...kuat] });
 }
-export const latarBilah = (warna: string) => { if (diHP) alat.latar({ warna }).catch(() => {}); };
+/** Warna di balik bilah status dan bilah navigasi. Ikon bilahnya ikut menjadi terang atau gelap. */
+export const latarBilah = (atas: string, bawah = atas) => { if (diHP) alat.latar({ atas, bawah }).catch(() => {}); };

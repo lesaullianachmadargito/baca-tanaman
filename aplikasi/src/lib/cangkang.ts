@@ -31,7 +31,8 @@ export function mundur() {
 if (diHP) App.addListener('backButton', mundur);
 addEventListener('pagehide', hentikan); document.addEventListener('visibilitychange', () => document.hidden && hentikan());
 
-latarBilah(getComputedStyle(akar).getPropertyValue('--dasar').trim() || '#ffffff');
+const dasar = getComputedStyle(akar).getPropertyValue('--dasar').trim() || '#ffffff';
+latarBilah(dasar, document.body.classList.contains('ada-bilah') ? '#ffffff' : dasar);
 
 // Arti istilah
 const kotak = document.querySelector<HTMLElement>('#kotak-arti');
