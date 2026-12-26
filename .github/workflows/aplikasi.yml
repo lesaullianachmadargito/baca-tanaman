@@ -62,9 +62,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 35, target: google_apis, cara: penuh }
-          - { api: 36, target: google_apis, cara: penuh }
-          - { api: 28, target: google_apis, cara: lama }
+          # Android 15 dengan WebView 124, Android 17 dengan WebView baru, dan Android 9 yang WebView-nya terlalu lama
+          - { api: '35', gambar: '35', cara: penuh }
+          - { api: '36', gambar: '37.2', cara: penuh }
+          - { api: '28', gambar: '28', cara: lama }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -80,7 +81,8 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          target: ${{ matrix.target }}
+          system-image-api-level: ${{ matrix.gambar }}
+          target: google_apis
           arch: x86_64
           profile: pixel_6
           cores: 4
@@ -91,5 +93,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: layar-api-${{ matrix.api }}
+          name: layar-api-${{ matrix.gambar }}
           path: hasil-uji

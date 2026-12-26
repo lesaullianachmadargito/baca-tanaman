@@ -36,7 +36,7 @@ button.kunci.kunci { min-height: 2.75rem; }
 
 /* Alat ukur: grafiknya di atas dan tetap terlihat selagi pilihannya diubah */
 #alat-ukur { gap: 1rem; } #alat-ukur > [data-g] { order: -1; position: sticky; top: -4.75rem; z-index: 2; } #alat-ukur grafik-listrik { --tinggi: 8.5rem !important; } #alat-ukur .bidang { height: 8.5rem; } #alat-ukur .hasil { order: -1; min-height: 4.6em; }
-#kebocoran .hasil { min-height: 6.6em; }
+#kebocoran .hasil { min-height: 6.6em; } #kebocoran .petak svg { background: var(--kabut); } .geseran output { white-space: nowrap; }
 
 /* Tumpukan kartu yang digeser ke samping. Pemilih diulang supaya menang dari gaya bawaan komponen situs. */
 .dek { display: grid; gap: 0.75rem; margin-inline: calc(var(--tepi) * -1); }

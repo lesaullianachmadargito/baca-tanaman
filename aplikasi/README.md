@@ -46,4 +46,4 @@ npm run apk               # hasilnya di folder hasil
 
 Kuncinya tidak pernah masuk repo. Simpan salinannya: pembaruan aplikasi harus ditandatangani dengan kunci yang sama. Untuk versi baru, naikkan `version` di `package.json` serta `versionName` dan `versionCode` di `android/app/build.gradle`.
 
-Setiap dorongan ke GitHub membangun APK percobaan, memasangnya di Android 15 dan 16 tiruan, lalu memakainya dengan ketukan sungguhan. Tangkapan layarnya tersimpan di halaman Actions.
+Setiap dorongan ke GitHub membangun APK percobaan, memasangnya di Android 15 dan 17 tiruan, lalu memakainya dengan ketukan sungguhan. Tangkapan layarnya tersimpan di halaman Actions.
