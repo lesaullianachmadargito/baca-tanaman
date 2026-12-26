@@ -32,7 +32,7 @@ const getar = { sentuh: simpangan(ES, [0, 9], 60, ES[0][1]).map((v) => +v.toFixe
     const kanvas = akar.querySelector('canvas')!; const kabar = akar.querySelector<HTMLElement>('.kabar')!; const lengkap = akar.classList.contains('lengkap'); const G: Record<Jenis, number[]> = JSON.parse(akar.dataset.getar!); const pilih = [...akar.querySelectorAll<HTMLButtonElement>('[data-r]')]; let jenis: Jenis = 'sentuh'; let hidup = false;
     const HASIL = { sentuh: lengkap ? 'Hanya daun itu yang terkulai. Sinyalnya berhenti sebelum batang.' : 'Sinyal listriknya sampai di engsel, lalu daun turun.', api: 'Semua daun terkulai. Denyut dan sinyal luka tembus sampai batang.' };
     const mulai = async () => {
-      if (hidup || !kanvas.clientWidth) return; hidup = true;
+      if (hidup || !kanvas.clientWidth) return; hidup = true; await (window as unknown as { layarTampil?: Promise<void> }).layarTampil;
       const [{ Panggung }, { Mimosa }] = await Promise.all([import('../../../src/lib/tiga/panggung'), import('../../../src/lib/tiga/mimosa')]);
       let p: InstanceType<typeof Panggung>; try { p = new Panggung(kanvas, { bayangan: 768 }); } catch { return; }
       const m = new Mimosa(); p.adegan.add(m.grup); p.lantai(0, 0.2); let tunggu: Jenis | null = null; let dipakai: Jenis = 'sentuh'; let putar = 0; let sasar = 0;
